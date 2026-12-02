@@ -98,7 +98,8 @@ const menuItems = (clase: IClase) => {
     },
   ]
 
-  if (verificarPermiso('Clases.Modificar.Archivos'))
+  // Lote 3: también lo ven los perfiles con el interruptor "Ver evidencias de clases"
+  if (verificarPermiso('Clases.Modificar.Archivos') || verificarPermiso('Clases.Ver.Evidencias'))
     items.push({
       label: 'Archivos de clase',
       icon: 'pi pi-file',
