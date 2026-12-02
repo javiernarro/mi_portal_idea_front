@@ -1,4 +1,5 @@
 import './assets/main.css'
+import { minimizarSesionGuardada } from './helper/sesionLocal'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import PrimeVue from 'primevue/config'
@@ -209,3 +210,6 @@ window.addEventListener('storage', (e) => {
     window.location.assign('/')
   }
 })
+
+// Lote 2 de seguridad: reduce lo guardado en el navegador por versiones anteriores
+minimizarSesionGuardada()

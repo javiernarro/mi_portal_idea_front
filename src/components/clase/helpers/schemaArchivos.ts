@@ -13,8 +13,8 @@ export const schemaArchivos = yup.object({
         .required()
         .test(
           'fileSize',
-          'Cada archivo debe pesar máximo 10MB',
-          (file) => !!file && file.size <= 10 * 1024 * 1024,
+          'Cada archivo debe pesar máximo 15MB',
+          (file) => !!file && file.size <= 15 * 1024 * 1024,
         )
         // Punto 22: solo PDF
         .test('soloPdf', MENSAJE_SOLO_PDF, (file) => !!file && esPdf(file)),

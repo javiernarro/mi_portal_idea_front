@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/vue-query'
+import { guardarSesion } from '@/helper/sesionLocal'
 import { auth, salir } from '../services/auth'
 import type { AxiosError } from 'axios'
 import { useAuthStore } from '@/stores/auth'
@@ -36,7 +37,7 @@ const useAuth = () => {
         group: 'br',
         life: 3000,
       })
-      localStorage.setItem('empleado', JSON.stringify(payload))
+      guardarSesion(payload)
       aplicarTemaDelUsuario()
       // Punto 10: primero cambia la contraseña que le asignó el Administrador
       if (payload.debeCambiarPassword) {

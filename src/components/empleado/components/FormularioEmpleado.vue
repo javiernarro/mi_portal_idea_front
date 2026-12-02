@@ -531,7 +531,7 @@ const onSubmit = handleSubmit((values) => {
           cancelLabel="Cancelar"
           :showUploadButton="false"
           :multiple="false"
-          accept="image/png,image/jpeg"
+          accept="image/png"
           @select="onFileSelect"
           @remove="onFileRemove"
           @clear="onFileRemove"

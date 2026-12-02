@@ -22,19 +22,22 @@ const idUsuarioActual = (): string | null => {
   }
 }
 
+// Bug conocido (antes de la auditoría): la pantalla de inicio de sesión siempre salía en claro.
+// Ahora, sin sesión, se usa el último tema elegido en este equipo.
+const ULTIMO = PREFIJO + 'ultimo'
+
 const leerPreferencia = (idUsuario: string | null): boolean => {
-  if (!idUsuario) return false
   try {
-    return localStorage.getItem(PREFIJO + idUsuario) === 'oscuro'
+    return localStorage.getItem(idUsuario ? PREFIJO + idUsuario : ULTIMO) === 'oscuro'
   } catch {
     return false
   }
 }
 
 const guardarPreferencia = (idUsuario: string | null, valor: boolean) => {
-  if (!idUsuario) return
   try {
-    localStorage.setItem(PREFIJO + idUsuario, valor ? 'oscuro' : 'claro')
+    localStorage.setItem(ULTIMO, valor ? 'oscuro' : 'claro')
+    if (idUsuario) localStorage.setItem(PREFIJO + idUsuario, valor ? 'oscuro' : 'claro')
   } catch {
     /* sin acceso a localStorage: el tema solo dura mientras la pagina este abierta */
   }
@@ -58,11 +61,12 @@ watch(oscuro, aplicar)
 /** Al iniciar sesion: aplica la preferencia guardada de ese usuario (o claro si no tiene). */
 export const aplicarTemaDelUsuario = () => {
   oscuro.value = leerPreferencia(idUsuarioActual())
+  guardarPreferencia(null, oscuro.value)
 }
 
-/** Al cerrar sesion: vuelve a claro sin borrar la preferencia del usuario. */
+/** Al cerrar sesion: la pantalla de inicio conserva el último tema de este equipo. */
 export const restablecerTemaClaro = () => {
-  oscuro.value = false
+  oscuro.value = leerPreferencia(null)
 }
 
 const useModoOscuro = () => {
