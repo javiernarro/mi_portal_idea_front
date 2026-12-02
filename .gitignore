@@ -28,3 +28,8 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+# Endurecimiento (lote 2): nunca subir variables de entorno
+.env
+.env.*
+!.env.example
