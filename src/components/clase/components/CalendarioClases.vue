@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import useClases from '../composables/useClases'
 import router from '@/router'
 import type { IClase } from '../interfaces/clase'
@@ -175,6 +176,19 @@ function addMonths(d: Date, n: number) {
   fin.value = moment(date).add(1, 'month').endOf('month').format('YYYY-MM-DD')
   return date
 }
+
+// Paso 2 (3-dic-2026): los avisos abren el calendario en el mes de la capacitación (?fecha=AAAA-MM-DD)
+const route = useRoute()
+const irAFecha = (fecha: unknown) => {
+  if (typeof fecha !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return
+  const d = parseLocalDate(fecha)
+  if (isNaN(d.getTime())) return
+  view.value = new Date(d.getFullYear(), d.getMonth(), 1)
+  selectedDate.value = new Date(d.getFullYear(), d.getMonth(), d.getDate())
+  inicio.value = moment(view.value).format('YYYY-MM-DD')
+  fin.value = moment(view.value).add(1, 'month').endOf('month').format('YYYY-MM-DD')
+}
+watch(() => route.query.fecha, irAFecha, { immediate: true })
 
 function prevMonth() {
   view.value = addMonths(view.value, -1)
