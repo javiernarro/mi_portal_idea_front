@@ -65,7 +65,7 @@ export const activar = async (payload: IEmpleado): Promise<string> => {
 
 export const desactivar = async (payload: IBitacoraEmpleado): Promise<string> => {
   // await timer()
-  const { data } = await api_mi_portal.put<string>(`/empleado/desactivar/${payload.id}`, payload)
+  const { data } = await api_mi_portal.put<string>(`/empleado/desactivar/${payload.empleadoId}`, payload)
   return data
 }
 
