@@ -75,7 +75,6 @@ const agregarInstructor = (payload: IEmpleado) => {
       v-if="
         clase.estatus !== 'en curso' &&
         clase.estatus !== 'finalizada' &&
-        !clase.calificada &&
         verificarPermiso('Clases.Eliminar.Instructor')
       "
     >
