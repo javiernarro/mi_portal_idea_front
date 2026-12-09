@@ -184,4 +184,13 @@ const router = createRouter({
   ],
 })
 
+// Lote 2: las pantallas se descargan al abrirlas. Si se publicó una versión nueva mientras la persona
+// tenía el portal abierto, los archivos viejos ya no existen: se recarga la página en la ruta pedida.
+router.onError((error, destino) => {
+  const mensaje = String((error as Error)?.message ?? '')
+  if (/dynamically imported module|Importing a module script failed|Failed to fetch/i.test(mensaje)) {
+    window.location.assign(destino.fullPath)
+  }
+})
+
 export default router
