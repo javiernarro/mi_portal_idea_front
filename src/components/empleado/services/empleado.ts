@@ -2,7 +2,7 @@ import { api_mi_portal } from '@/api'
 import type { IEmpleado } from '../interfaces/empleado'
 // import { timer } from '@/helper/timer'
 import type { IBitacoraEmpleado } from '../interfaces/bitacora'
-import type { IJerarquia } from '../interfaces/jerarquia'
+import type { IOrganigrama } from '../interfaces/jerarquia'
 import type { IKardex } from '../interfaces/kardex'
 import type { IClaseEmpleado } from '@/components/clase/interfaces/clase_empleado'
 
@@ -74,8 +74,8 @@ export const getBitacoraEmpleado = async (id: number): Promise<IBitacoraEmpleado
   return data
 }
 
-export const getJerarquia = async (id: number): Promise<IJerarquia[]> => {
-  const { data } = await api_mi_portal.get<IJerarquia[]>(`/jerarquia/${id}`)
+export const getJerarquia = async (id: number): Promise<IOrganigrama> => {
+  const { data } = await api_mi_portal.get<IOrganigrama>(`/jerarquia/${id}`)
   return data
 }
 

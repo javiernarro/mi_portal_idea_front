@@ -8,7 +8,7 @@ const visible = ref<boolean>(true)
 <template>
   <v-dialog
     v-model:visible="visible"
-    :style="{ width: '50%' }"
+    :style="{ width: '80%' }"
     v-on:after-hide="router.back()"
     header="Jerarquia empleado"
     :modal="true"
