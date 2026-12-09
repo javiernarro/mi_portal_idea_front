@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { EstadoCama, ICama, IHabitacion, IReserva } from '../interfaces/alimentosHospedaje'
+import type { EstadoCama, ICama, IHabitacion, IIncidencia, IReserva } from '../interfaces/alimentosHospedaje'
 import { ESTILO_ESTADO, TIPO_CAMA } from '../helpers/estados'
 
 const props = defineProps<{
@@ -9,7 +9,17 @@ const props = defineProps<{
   reservaEn: (camaId: string, noche: string) => IReserva | undefined
   noche: string
   seleccionada: string | null
+  incidencias?: IIncidencia[]
 }>()
+
+// Aviso en el plano: nota fija del dormitorio y sus incidencias abiertas (Javier, 9-dic-2026)
+const avisoDe = (h: IHabitacion) =>
+  [
+    h.tipo === 'compartida' ? h.nota : null,
+    ...(props.incidencias ?? []).filter((i) => i.habitacionId === h.id).map((i) => i.descripcion),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 
 const emit = defineEmits<{ seleccionar: [camaId: string] }>()
 
@@ -57,9 +67,9 @@ const titulo = (c: ICama) => {
             h.nombre
           }}</span>
           <i
-            v-if="h.nota && h.tipo === 'compartida'"
+            v-if="avisoDe(h)"
             class="pi pi-exclamation-triangle text-amber-500 text-xs"
-            v-tooltip.top="h.nota"
+            v-tooltip.top="avisoDe(h)"
           />
         </div>
         <div v-if="h.tipo === 'bodega'" class="text-xs text-neutral-400 dark:text-zinc-500">

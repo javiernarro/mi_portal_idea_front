@@ -154,6 +154,13 @@ const menu = computed(() => {
           hidden: !verificarPermiso('Requerimientos.Ver'),
         },
         {
+          // Javier 9-dic-2026: arriba de Consulta Re-Cat, con ícono distinto a la lupa
+          href: '/buscador-capacitaciones',
+          title: 'Buscador de capacitaciones',
+          icon: 'pi pi-filter',
+          hidden: !verificarPermiso('BuscadorCapacitaciones.Ver'),
+        },
+        {
           href: '/consulta-recat',
           title: 'Consulta Re-Cat',
           icon: 'pi pi-search',

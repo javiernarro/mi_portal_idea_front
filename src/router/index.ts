@@ -27,6 +27,7 @@ import { ubicacionRutas } from '@/components/ubicacion/router'
 import { createRouter, createWebHistory } from 'vue-router'
 import VerificarCuentaPage from '@/pages/VerificarCuentaPage.vue'
 import ConsultaReCatPage from '@/pages/ConsultaReCatPage.vue'
+import BuscadorCapacitacionesPage from '@/pages/BuscadorCapacitacionesPage.vue'
 import AlimentosHospedajePage from '@/pages/AlimentosHospedajePage.vue'
 import MiHospedajePage from '@/pages/MiHospedajePage.vue'
 import CambiarPasswordPage from '@/pages/CambiarPasswordPage.vue'
@@ -113,6 +114,16 @@ const router = createRouter({
     {
       ...requerimientoRutas,
       path: '/requerimientos',
+    },
+    {
+      // Buscador de capacitaciones (Javier, 9-dic-2026)
+      path: '/buscador-capacitaciones',
+      name: 'buscador-capacitaciones',
+      beforeEnter: [verificarAutenticacion],
+      meta: {
+        ruta_permitida: 'BuscadorCapacitaciones.Ver',
+      },
+      component: BuscadorCapacitacionesPage,
     },
     {
       path: '/consulta-recat',

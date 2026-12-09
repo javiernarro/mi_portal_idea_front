@@ -7,6 +7,7 @@ import DetalleCama from '@/components/alimentosHospedaje/components/DetalleCama.
 import LeyendaEstados from '@/components/alimentosHospedaje/components/LeyendaEstados.vue'
 import FormularioReserva from '@/components/alimentosHospedaje/components/FormularioReserva.vue'
 import FormularioBloqueo from '@/components/alimentosHospedaje/components/FormularioBloqueo.vue'
+import DialogoIncidencias from '@/components/alimentosHospedaje/components/DialogoIncidencias.vue'
 import FormularioGrupo from '@/components/alimentosHospedaje/components/FormularioGrupo.vue'
 import PanelSolicitudes from '@/components/alimentosHospedaje/components/PanelSolicitudes.vue'
 import DialogoCaseta from '@/components/alimentosHospedaje/components/DialogoCaseta.vue'
@@ -26,7 +27,8 @@ import {
 
 const { puedeModificar, puedeConsultar, esAdmin } = usePermisosAH()
 const verCaseta = ref(false)
-const { piso, habitaciones, camas, habitacionPorId, camasDe, etiquetaCama, isLoading } = usePiso()
+const { piso, habitaciones, camas, habitacionPorId, camasDe, etiquetaCama, incidencias, isLoading } = usePiso()
+const verIncidencias = ref(false)
 const {
   semanaInicio,
   noche,
@@ -183,6 +185,7 @@ const vistas = [
               :reservaEn="reservaEn"
               :noche="noche"
               :seleccionada="seleccionada"
+              :incidencias="incidencias"
               @seleccionar="seleccionar"
             />
             <CalendarioCamas
@@ -210,7 +213,9 @@ const vistas = [
               :reserva="reservaEn(cama.id, noche)"
               :bloqueo="bloqueoEn(cama, noche)"
               @reservar="verReserva = true"
+              :incidencias="incidencias"
               @bloquear="verBloqueo = true"
+              @incidencias="verIncidencias = true"
               @editar="editar"
             />
             <div v-else class="text-sm text-neutral-500 dark:text-zinc-400">
@@ -245,6 +250,13 @@ const vistas = [
     :opcionesCama="opcionesCama"
   />
   <DialogoCaseta v-if="verCaseta" v-model:visible="verCaseta" />
+  <DialogoIncidencias
+    v-if="habitacion"
+    v-model:visible="verIncidencias"
+    :habitacion="habitacion"
+    :camas="camasDe(habitacion.id)"
+    :camaId="cama?.id ?? null"
+  />
   <FormularioBloqueo
     v-if="cama && habitacion"
     v-model:visible="verBloqueo"

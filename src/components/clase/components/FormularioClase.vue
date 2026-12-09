@@ -17,14 +17,15 @@ import { formatearNombre } from '@/helper/formatearNombre'
 import { parseLocalDate } from '@/helper/parseLocalDate'
 import moment from 'moment'
 import { ErrorMessage, Field, useForm } from 'vee-validate'
-import { computed, onMounted, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
+import { VALORES_INICIALES_CLASE as INICIAL } from '../helpers/valoresIniciales'
 import { schema } from '../helpers/schema'
 import type { IClase } from '../interfaces/clase'
 import type { Props } from '../interfaces/props'
 
 const { clase, guardar } = defineProps<Props>()
 const { empresas, buscarEmpresa } = useEmpresasPorNombre()
-const { tipoClase, tipoCurso, tieneOrden } = useDatos()
+const { tipoClase, tipoCurso, tieneOrden, division } = useDatos()
 const { ubicaciones } = useUbicaciones()
 const { cursos, buscarCurso } = useCursosPorNombre()
 const { ocupaciones, buscarOcupacion } = useOcupacionesPorNombre()
@@ -98,6 +99,16 @@ const initialValues = computed(() => {
       }
     : {
         ...schema.getDefault(),
+        // Javier 9-dic-2026: Crear capacitación abre ya llenado con lo más común en capacitaciones internas
+        empresaId: INICIAL.empresa.id,
+        division: INICIAL.division,
+        tipo_curso: INICIAL.tipoCapacitacion,
+        tipo_clase: INICIAL.modalidad,
+        ubicacionId: INICIAL.ubicacion.id,
+        ocupacionId: INICIAL.ocupacion.id,
+        areaTematicaId: INICIAL.areaTematica.id,
+        representanteEmpresaId: INICIAL.representanteEmpresa.id,
+        representanteEmpleadosId: INICIAL.representanteEmpleados.id,
         fechaInicio: new Date(),
         horaInicio: moment().add(1, 'hour').format('HH:mm'),
         fechaFinalizacion: new Date(),
@@ -162,13 +173,49 @@ watch(
   { deep: true },
 )
 
+// Texto que muestra cada buscador: el de la capacitación al modificar, o el valor inicial al crear
+const nombreEmpresa = ref<string>(clase ? (clase.empresa?.razonSocial ?? '') : INICIAL.empresa.nombre)
+const nombreOcupacion = ref<string>(clase ? (clase.ocupacion?.nombre ?? '') : INICIAL.ocupacion.nombre)
+const nombreAreaTematica = ref<string>(clase ? (clase.areaTematica?.nombre ?? '') : INICIAL.areaTematica.nombre)
+const nombreRepresentanteEmpresa = ref<string>(
+  clase ? formatearNombre(clase.representanteEmpresa!) : INICIAL.representanteEmpresa.nombre,
+)
+const nombreRepresentanteEmpleados = ref<string>(
+  clase ? formatearNombre(clase.representanteEmpleados!) : INICIAL.representanteEmpleados.nombre,
+)
+
 const seleccionarRepresentanteEmpresa = (empleado: IEmpleado) => {
   setFieldValue('representanteEmpresaId', empleado.id)
+  nombreRepresentanteEmpresa.value = formatearNombre(empleado)
 }
 
 const seleccionarRepresentanteEmpleados = (empleado: IEmpleado) => {
   setFieldValue('representanteEmpleadosId', empleado.id)
+  nombreRepresentanteEmpleados.value = formatearNombre(empleado)
 }
+
+// Javier 9-dic-2026: si la empresa es KOMATSU MAQUINARIAS MEXICO, los representantes son Alan y Hugo
+const seleccionarEmpresa = (empresa: IEmpresa) => {
+  setFieldValue('empresaId', empresa.id)
+  nombreEmpresa.value = empresa.razonSocial
+  if (empresa.id === INICIAL.empresa.id) {
+    setFieldValue('representanteEmpresaId', INICIAL.representanteEmpresa.id)
+    nombreRepresentanteEmpresa.value = INICIAL.representanteEmpresa.nombre
+    setFieldValue('representanteEmpleadosId', INICIAL.representanteEmpleados.id)
+    nombreRepresentanteEmpleados.value = INICIAL.representanteEmpleados.nombre
+  }
+}
+
+// Javier 9-dic-2026: al marcar que tiene orden de trabajo, el área temática es 1000 PRODUCCION GENERAL
+watch(
+  () => values.tieneOrden,
+  (conOrden, antes) => {
+    if (conOrden && antes === false) {
+      setFieldValue('areaTematicaId', INICIAL.areaTematica.id)
+      nombreAreaTematica.value = INICIAL.areaTematica.nombre
+    }
+  },
+)
 
 const submit = handleSubmit((values: IClase) => {
   const datos = {
@@ -234,15 +281,14 @@ onMounted(() => {
         <label for="empresaId">Empresa</label>
         <v-autocomplete
           fluid
-          :modelValue="clase?.empresa?.razonSocial"
+          :modelValue="nombreEmpresa"
           :suggestions="empresas"
           @complete="buscarEmpresa"
           optionLabel="razonSocial"
           @update:modelValue="
-            (empresa: IEmpresa) => {
-              if (typeof empresa === 'object') {
-                setFieldValue('empresaId', empresa.id)
-              }
+            (empresa: IEmpresa | string) => {
+              if (typeof empresa === 'object' && empresa) seleccionarEmpresa(empresa)
+              else nombreEmpresa = empresa ?? ''
             }
           "
           :invalid="meta.touched && errors.length > 0"
@@ -323,7 +369,7 @@ onMounted(() => {
       </Field>
 
       <Field name="duracion" v-slot="{ field, meta, errors }">
-        <div class="col-span-2">
+        <div>
           <label for="duracion">Duracion</label>
           <v-inputtext
             fluid
@@ -335,11 +381,29 @@ onMounted(() => {
           <ErrorMessage name="duracion" class="text-red-500" />
         </div>
       </Field>
+
+      <!-- Javier 9-dic-2026: División (EMS o Servicios) -->
+      <Field name="division" v-slot="{ field, meta, errors }">
+        <div>
+          <label for="division">División</label>
+          <v-select
+            fluid
+            optionLabel="item"
+            optionValue="value"
+            :options="division"
+            :modelValue="field.value"
+            @update:modelValue="field.onChange"
+            :invalid="meta.touched && errors.length > 0"
+            :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+          />
+          <ErrorMessage name="division" class="text-red-500" />
+        </div>
+      </Field>
     </div>
 
     <Field name="tipo_clase" v-slot="{ field, meta, errors }">
       <div>
-        <label for="tipo_clase">Tipo de clase</label>
+        <label for="tipo_clase">Modalidad de capacitación</label>
         <v-select
           fluid
           optionLabel="item"
@@ -356,7 +420,7 @@ onMounted(() => {
 
     <Field name="tipo_curso" v-slot="{ field, meta, errors }">
       <div>
-        <label for="tipo_curso">Tipo de curso</label>
+        <label for="tipo_curso">Tipo de capacitación</label>
         <v-select
           fluid
           optionLabel="item"
@@ -490,15 +554,16 @@ onMounted(() => {
         <label for="ocupacionId">Ocupacion especifica</label>
         <v-autocomplete
           fluid
-          :modelValue="clase?.ocupacion.nombre"
+          :modelValue="nombreOcupacion"
           :suggestions="ocupaciones"
           @complete="buscarOcupacion"
           optionLabel="nombre"
           @update:modelValue="
-            (ocupacion: IOcupacion) => {
-              if (typeof ocupacion === 'object') {
+            (ocupacion: IOcupacion | string) => {
+              if (typeof ocupacion === 'object' && ocupacion) {
                 setFieldValue('ocupacionId', ocupacion.id)
-              }
+                nombreOcupacion = ocupacion.nombre
+              } else nombreOcupacion = ocupacion ?? ''
             }
           "
           :invalid="meta.touched && errors.length > 0"
@@ -513,15 +578,16 @@ onMounted(() => {
         <label for="areaTematicaId">Area tematica</label>
         <v-autocomplete
           fluid
-          :modelValue="clase?.areaTematica.nombre"
+          :modelValue="nombreAreaTematica"
           :suggestions="areasTematicas"
           @complete="buscarAreaTematica"
           optionLabel="nombre"
           @update:modelValue="
-            (areaTematica: IAreaTematica) => {
-              if (typeof areaTematica === 'object') {
+            (areaTematica: IAreaTematica | string) => {
+              if (typeof areaTematica === 'object' && areaTematica) {
                 setFieldValue('areaTematicaId', areaTematica.id)
-              }
+                nombreAreaTematica = areaTematica.nombre
+              } else nombreAreaTematica = areaTematica ?? ''
             }
           "
           :invalid="meta.touched && errors.length > 0"
@@ -535,7 +601,7 @@ onMounted(() => {
       <div>
         <label for="representanteEmpresaId">Representante empresa</label>
         <BusquedaEmpleados
-          :nombre="formatearNombre(clase?.representanteEmpresa!)"
+          :nombre="nombreRepresentanteEmpresa"
           :seleccionar-empleado="seleccionarRepresentanteEmpresa"
           :boton="false"
           :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
@@ -549,7 +615,7 @@ onMounted(() => {
       <div>
         <label for="representanteEmpleadosId">Representante trabajadores</label>
         <BusquedaEmpleados
-          :nombre="formatearNombre(clase?.representanteEmpleados!)"
+          :nombre="nombreRepresentanteEmpleados"
           :seleccionar-empleado="seleccionarRepresentanteEmpleados"
           :boton="false"
           :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"

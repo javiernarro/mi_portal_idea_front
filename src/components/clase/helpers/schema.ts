@@ -12,7 +12,9 @@ export const schema = yup.object({
   horaFinalizacion: yup.mixed().required('El campo es requerido'),
   duracion: yup.string().required('El campo es requerido'),
   tipo_clase: yup.string().default('presencial').required('El campo es requerido'),
-  tipo_curso: yup.string().required('El campo es requerido'),
+  tipo_curso: yup.string().default('interno').required('El campo es requerido'),
+  // Javier 9-dic-2026: División; las capacitaciones anteriores pueden no tenerla
+  division: yup.string().nullable().default('servicios'),
   cursoId: yup.number().required('El campo es requerido'),
   modeloId: yup.number().nullable(),
   ubicacionId: yup.number().nullable().required('El campo es requerido'),

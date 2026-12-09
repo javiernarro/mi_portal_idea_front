@@ -19,6 +19,8 @@ import type {
   IReserva,
   IResultadoReserva,
   ISemana,
+  IIncidencia,
+  ElementoIncidencia,
 } from '../interfaces/alimentosHospedaje'
 
 const base = '/alimentos-hospedaje'
@@ -226,4 +228,29 @@ export const getReglamento = async (paraAceptar = false): Promise<IReglamento> =
 /** Avisa al servidor que el reglamento se recorrió hasta el final (punto 15). */
 export const postReglamentoLeido = async () => {
   await api_mi_portal.post('/mi-hospedaje/reglamento/leido')
+}
+
+// ---------- Incidencias (Javier, 9-dic-2026) ----------
+
+export const getIncidencias = async (habitacionId: string): Promise<IIncidencia[]> => {
+  const { data } = await api_mi_portal.get<IIncidencia[]>(`${base}/incidencias`, { params: { habitacionId } })
+  return data
+}
+
+export const postIncidencia = async (i: {
+  habitacionId: string
+  elemento: ElementoIncidencia
+  camaId: string | null
+  descripcion: string
+}): Promise<{ id: number }> => {
+  const { data } = await api_mi_portal.post<{ id: number }>(`${base}/incidencias`, i)
+  return data
+}
+
+export const patchIncidencia = async (
+  id: number,
+  cierre: { resultado: 'RESUELTA' | 'NO_RESUELTA'; justificacion: string },
+): Promise<{ id: number }> => {
+  const { data } = await api_mi_portal.patch<{ id: number }>(`${base}/incidencias/${id}`, cierre)
+  return data
 }

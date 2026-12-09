@@ -53,6 +53,12 @@ const useDatos = () => {
     { item: 'Webinar', value: 'webinar' },
   ])
 
+  // Javier 9-dic-2026: División de la capacitación
+  const division = ref<{ item: string; value: 'servicios' | 'ems' }[]>([
+    { item: 'Servicios', value: 'servicios' },
+    { item: 'EMS', value: 'ems' },
+  ])
+
   const tieneOrden = ref([
     { item: 'Si', value: true },
     { item: 'No', value: false },
@@ -68,6 +74,7 @@ const useDatos = () => {
     opcionesInstructor,
     tipoClase,
     tieneOrden,
+    division,
     tipoCurso,
     tipoEmpleadoRequerimiento,
   }

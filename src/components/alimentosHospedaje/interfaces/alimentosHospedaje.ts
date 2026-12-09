@@ -25,9 +25,26 @@ export interface ICama {
   orden: number
 }
 
+// Incidencias de dormitorio, cama o regadera VIP (Javier, 9-dic-2026)
+export type ElementoIncidencia = 'dormitorio' | 'cama' | 'regadera'
+export interface IIncidencia {
+  id: number
+  habitacionId: string
+  camaId: string | null
+  elemento: ElementoIncidencia
+  descripcion: string
+  estado: 'ABIERTA' | 'RESUELTA' | 'NO_RESUELTA'
+  justificacion: string | null
+  creadoPor: string | null
+  creadoEn: string
+  cerradoPor: string | null
+  cerradoEn: string | null
+}
+
 export interface IPiso {
   habitaciones: IHabitacion[]
   camas: ICama[]
+  incidencias?: IIncidencia[]
   configuracion: {
     entradaHora: string
     salidaHora: string

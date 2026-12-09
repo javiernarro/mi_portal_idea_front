@@ -52,8 +52,9 @@ export const verificarSiMostrarCapacitacion = () => {
   const clases = verificarPermiso('Clases.Ver')
   const requerimientos = verificarPermiso('Requerimientos.Ver')
   const consultaReCat = verificarPermiso('ConsultaReCat.Ver')
+  const buscador = verificarPermiso('BuscadorCapacitaciones.Ver')
 
-  if (cursos || clases || requerimientos || consultaReCat) {
+  if (cursos || clases || requerimientos || consultaReCat || buscador) {
     return true
   }
   return false

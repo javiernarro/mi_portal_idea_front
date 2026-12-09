@@ -6,6 +6,7 @@ import type {
   IBloqueo,
   ICama,
   IHabitacion,
+  IIncidencia,
   IReserva,
 } from '../interfaces/alimentosHospedaje'
 import { useAccionesAH, usePermisosAH, useReserva } from '../composables/useAlimentosHospedaje'
@@ -19,8 +20,19 @@ const props = defineProps<{
   estado: EstadoCama
   reserva: IReserva | undefined
   bloqueo: IBloqueo | undefined
+  // Incidencias abiertas del dormitorio (Javier, 9-dic-2026)
+  incidencias?: IIncidencia[]
 }>()
-const emit = defineEmits<{ reservar: []; bloquear: []; editar: [reserva: IReserva] }>()
+const emit = defineEmits<{ reservar: []; bloquear: []; editar: [reserva: IReserva]; incidencias: [] }>()
+
+// Avisos de esta cama: los del dormitorio completo, la regadera (VIP) y los de esta cama
+const avisos = computed(() =>
+  (props.incidencias ?? []).filter(
+    (i) => i.habitacionId === props.habitacion.id && (i.elemento !== 'cama' || i.camaId === props.cama.id),
+  ),
+)
+const textoAviso = (i: IIncidencia) =>
+  i.elemento === 'regadera' ? `Regadera: ${i.descripcion}` : i.descripcion
 
 const { puedeConsultar, puedeModificar, esAdmin } = usePermisosAH()
 const { cambiarEstado, quitarBloqueo } = useAccionesAH()
@@ -100,6 +112,19 @@ const quitar = async () => {
     <div v-if="habitacion.nota" class="text-xs text-amber-700 dark:text-amber-300">
       <i class="pi pi-info-circle text-xs" /> {{ habitacion.nota }}
     </div>
+    <div v-for="i in avisos" :key="i.id" class="text-xs text-amber-700 dark:text-amber-300">
+      <i class="pi pi-exclamation-triangle text-xs" /> {{ textoAviso(i) }}
+    </div>
+    <v-button
+      v-if="habitacion.tipo !== 'bodega'"
+      class="self-start"
+      :label="avisos.length ? `Incidencias (${avisos.length})` : 'Incidencias'"
+      icon="pi pi-wrench"
+      severity="secondary"
+      text
+      size="small"
+      @click="emit('incidencias')"
+    />
 
     <!-- Fuera de servicio -->
     <template v-if="bloqueo">

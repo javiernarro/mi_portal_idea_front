@@ -5,7 +5,10 @@ import { mensajeError } from '@/helper/mensajes'
 import { verificarPermiso } from '@/guards/verificarPermiso'
 import {
   deleteBloqueo,
+  getIncidencias,
   getPiso,
+  patchIncidencia,
+  postIncidencia,
   getReserva,
   getSemana,
   patchEstado,
@@ -68,7 +71,39 @@ export const usePiso = () => {
     habitacionPorId,
     camasDe,
     etiquetaCama,
+    incidencias: computed(() => data.value?.incidencias ?? []),
     isLoading: computed(() => isLoading.value),
+  }
+}
+
+/** Historial de incidencias de un dormitorio y acciones para registrar y cerrar (Javier, 9-dic-2026). */
+export const useIncidencias = (habitacionId: () => string | null) => {
+  const queryClient = useQueryClient()
+  const { data, isLoading } = useQuery({
+    queryKey: ['ahIncidencias', computed(habitacionId)],
+    queryFn: () => getIncidencias(habitacionId()!),
+    enabled: () => !!habitacionId(),
+  })
+  const refrescar = () => {
+    queryClient.invalidateQueries({ queryKey: ['ahIncidencias'] })
+    queryClient.invalidateQueries({ queryKey: ['ahPiso'] })
+  }
+  const registrar = useMutation({
+    mutationFn: postIncidencia,
+    onSuccess: refrescar,
+    onError: mostrarError,
+  })
+  const cerrar = useMutation({
+    mutationFn: (p: { id: number; resultado: 'RESUELTA' | 'NO_RESUELTA'; justificacion: string }) =>
+      patchIncidencia(p.id, { resultado: p.resultado, justificacion: p.justificacion }),
+    onSuccess: refrescar,
+    onError: mostrarError,
+  })
+  return {
+    incidencias: computed(() => data.value ?? []),
+    isLoading: computed(() => isLoading.value),
+    registrar,
+    cerrar,
   }
 }
 

@@ -25,6 +25,7 @@ export interface IClase {
   enlazada: boolean
   padre: boolean
   empresaId: number
+  division?: 'ems' | 'servicios' | null
   empresa: IEmpresa
   archivos: boolean
 
