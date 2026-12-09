@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import router from '@/router'
+import NavBar from '@/layout/NavBar.vue'
 </script>
 
 <template>
-  <div class="h-[100vh] w-full flex flex-col justify-center items-center">
+  <!-- Javier 9-dic-2026: la barra de arriba (nombre, avisos y cerrar sesión) también se ve aquí -->
+  <NavBar titulo="Sin autorización" />
+  <div class="h-[calc(100vh-10rem)] w-full flex flex-col justify-center items-center">
     <i class="pi pi-eye-slash" style="font-size: 6rem"></i>
     <span class="text-5xl! font-bold mt-5">¡Lo sentimos!</span>
     <span class="text-5xl! font-bold mt-5 text-center!">
