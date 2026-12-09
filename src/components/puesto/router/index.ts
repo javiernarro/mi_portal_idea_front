@@ -1,15 +1,10 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import PuestosPage from '@/pages/PuestosPage.vue'
 import type { RouteRecordRaw } from 'vue-router'
-import ListaPuestos from '../ui/ListaPuestos.vue'
-import CrearPuesto from '../ui/CrearPuesto.vue'
-import ModificarPuesto from '../ui/ModificarPuesto.vue'
-import BitacoraPuesto from '../ui/BitacoraPuesto.vue'
 
 export const puestoRutas: RouteRecordRaw = {
   path: '/puestos',
   name: 'puestos',
-  component: PuestosPage,
+  component: () => import('@/pages/PuestosPage.vue'),
   redirect: { name: 'lista-puestos' },
   children: [
     {
@@ -19,7 +14,7 @@ export const puestoRutas: RouteRecordRaw = {
         ruta_permitida: 'Puestos.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaPuestos,
+      component: () => import('../ui/ListaPuestos.vue'),
       children: [
         {
           path: '/crear-puesto',
@@ -28,7 +23,7 @@ export const puestoRutas: RouteRecordRaw = {
             ruta_permitida: 'Puestos.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearPuesto,
+          component: () => import('../ui/CrearPuesto.vue'),
         },
         {
           path: '/modificar-puesto/:id',
@@ -37,7 +32,7 @@ export const puestoRutas: RouteRecordRaw = {
             ruta_permitida: 'Puestos.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarPuesto,
+          component: () => import('../ui/ModificarPuesto.vue'),
         },
         {
           path: '/bitacora-puesto/:id',
@@ -46,7 +41,7 @@ export const puestoRutas: RouteRecordRaw = {
             ruta_permitida: 'Puestos.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraPuesto,
+          component: () => import('../ui/BitacoraPuesto.vue'),
         },
       ],
     },

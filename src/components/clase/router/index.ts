@@ -1,22 +1,10 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import ClasesPage from '@/pages/ClasesPage.vue'
-import ListaClases from '../ui/ListaClases.vue'
-import VerClase from '../ui/VerClase.vue'
-import CrearClase from '../ui/CrearClase.vue'
-import ModificarClase from '../ui/ModificarClase.vue'
-import EnlazarClases from '../ui/EnlazarClases.vue'
-import ListaClasesPadres from '../ui/ListaClasesPadres.vue'
-import CalificarClase from '../ui/CalificarClase.vue'
-import ArchivosClase from '../ui/ArchivosClase.vue'
-import ListaInstructores from '../ui/ListaInstructores.vue'
-import ListaAlumnos from '../ui/ListaAlumnos.vue'
-import BitacoraClase from '../ui/BitacoraClase.vue'
 
 export const claseRutas = {
   path: '/clases',
   name: 'clases',
   redirect: { name: 'lista-clases' },
-  component: ClasesPage,
+  component: () => import('@/pages/ClasesPage.vue'),
   children: [
     {
       path: '/lista-clases',
@@ -25,7 +13,7 @@ export const claseRutas = {
         ruta_permitida: 'Clases.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaClases,
+      component: () => import('../ui/ListaClases.vue'),
       children: [
         {
           path: '/ver-clase/:id',
@@ -34,7 +22,7 @@ export const claseRutas = {
             ruta_permitida: 'Clases.Ver',
           },
           beforeEnter: [verificarAutenticacion],
-          component: VerClase,
+          component: () => import('../ui/VerClase.vue'),
         },
         {
           path: '/crear-clase',
@@ -43,7 +31,7 @@ export const claseRutas = {
             ruta_permitida: 'Clases.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearClase,
+          component: () => import('../ui/CrearClase.vue'),
         },
         {
           path: '/modificar-clase/:id',
@@ -52,12 +40,12 @@ export const claseRutas = {
             ruta_permitida: 'Clases.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarClase,
+          component: () => import('../ui/ModificarClase.vue'),
         },
         {
           path: '/enlazar-clases',
           name: 'enlazar-clases',
-          component: EnlazarClases,
+          component: () => import('../ui/EnlazarClases.vue'),
         },
         {
           path: '/enlazar-clase/:id',
@@ -66,7 +54,7 @@ export const claseRutas = {
             ruta_permitida: 'Clases.Enlazar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ListaClasesPadres,
+          component: () => import('../ui/ListaClasesPadres.vue'),
         },
         {
           path: '/calificar-clase/:id',
@@ -75,29 +63,29 @@ export const claseRutas = {
             ruta_permitida: 'Clases.Calificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CalificarClase,
+          component: () => import('../ui/CalificarClase.vue'),
           children: [
             {
               path: '/subir-archivos-clase/:id',
               name: 'subir-archivos-clase',
-              component: ArchivosClase,
+              component: () => import('../ui/ArchivosClase.vue'),
             },
           ],
         },
         {
           path: '/lista-instructore/:id',
           name: 'lista-instructores',
-          component: ListaInstructores,
+          component: () => import('../ui/ListaInstructores.vue'),
         },
         {
           path: '/archivos-clase/:id',
           name: 'archivos-clase',
-          component: ArchivosClase,
+          component: () => import('../ui/ArchivosClase.vue'),
         },
         {
           path: '/lista-alumnos/:id',
           name: 'lista-alumnos',
-          component: ListaAlumnos,
+          component: () => import('../ui/ListaAlumnos.vue'),
         },
         {
           path: '/bitacora-clase/:id',
@@ -106,7 +94,7 @@ export const claseRutas = {
             ruta_permitida: 'Clases.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraClase,
+          component: () => import('../ui/BitacoraClase.vue'),
         },
       ],
     },

@@ -1,11 +1,5 @@
-import NotFound from '@/components/notfound/NotFound.vue'
-import HomePage from '@/pages/HomePage.vue'
 import { verificarEmpleado } from '@/guards/verificarEmpleado'
-import LoginPage from '@/pages/LoginPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
-import UnauthorizedPage from '@/pages/UnauthorizedPage.vue'
-import RecuperarPassworPage from '@/pages/RecuperarPassworPage.vue'
-import PasswordOlvidadaPage from '@/pages/PasswordOlvidadaPage.vue'
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
 import { areaTemaricaRutas } from '@/components/areaTematica/router'
 import { cargoRutas } from '@/components/cargo/router'
@@ -25,12 +19,6 @@ import { requerimientoRutas } from '@/components/requerimiento/router'
 import { sucursalRutas } from '@/components/sucursal/router'
 import { ubicacionRutas } from '@/components/ubicacion/router'
 import { createRouter, createWebHistory } from 'vue-router'
-import VerificarCuentaPage from '@/pages/VerificarCuentaPage.vue'
-import ConsultaReCatPage from '@/pages/ConsultaReCatPage.vue'
-import BuscadorCapacitacionesPage from '@/pages/BuscadorCapacitacionesPage.vue'
-import AlimentosHospedajePage from '@/pages/AlimentosHospedajePage.vue'
-import MiHospedajePage from '@/pages/MiHospedajePage.vue'
-import CambiarPasswordPage from '@/pages/CambiarPasswordPage.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -40,20 +28,20 @@ const router = createRouter({
       name: 'login',
       // Con sesión abierta, la dirección principal lleva a Inicio (si la sesión ya venció, el portal regresa aquí)
       beforeEnter: async () => ((await verificarEmpleado()) ? '/home' : true),
-      component: LoginPage,
+      component: () => import('@/pages/LoginPage.vue'),
     },
     {
       path: '/home',
       name: 'home',
       beforeEnter: [verificarAutenticacion],
-      component: HomePage,
+      component: () => import('@/pages/HomePage.vue'),
     },
     {
       // Punto 10: Mi cuenta > Cambiar contraseña (cualquier persona con sesión)
       path: '/cambiar-password',
       name: 'cambiar-password',
       beforeEnter: [verificarAutenticacion],
-      component: CambiarPasswordPage,
+      component: () => import('@/pages/CambiarPasswordPage.vue'),
     },
     {
       ...areaTemaricaRutas,
@@ -123,7 +111,7 @@ const router = createRouter({
       meta: {
         ruta_permitida: 'BuscadorCapacitaciones.Ver',
       },
-      component: BuscadorCapacitacionesPage,
+      component: () => import('@/pages/BuscadorCapacitacionesPage.vue'),
     },
     {
       path: '/consulta-recat',
@@ -132,14 +120,14 @@ const router = createRouter({
       meta: {
         ruta_permitida: 'ConsultaReCat.Ver',
       },
-      component: ConsultaReCatPage,
+      component: () => import('@/pages/ConsultaReCatPage.vue'),
     },
     {
       // Cualquier persona con sesion: solo ve su propio hospedaje
       path: '/mi-hospedaje',
       name: 'mi-hospedaje',
       beforeEnter: [verificarAutenticacion],
-      component: MiHospedajePage,
+      component: () => import('@/pages/MiHospedajePage.vue'),
     },
     {
       path: '/alimentos-hospedaje',
@@ -148,7 +136,7 @@ const router = createRouter({
       meta: {
         ruta_permitida: 'AlimentosHospedaje.Ver',
       },
-      component: AlimentosHospedajePage,
+      component: () => import('@/pages/AlimentosHospedajePage.vue'),
     },
     {
       ...sucursalRutas,
@@ -161,22 +149,22 @@ const router = createRouter({
     {
       path: '/verificar-cuenta',
       name: 'verificar-cuenta',
-      component: VerificarCuentaPage,
+      component: () => import('@/pages/VerificarCuentaPage.vue'),
     },
     {
       path: '/password-olvidada',
       name: 'password-olvidada',
-      component: PasswordOlvidadaPage,
+      component: () => import('@/pages/PasswordOlvidadaPage.vue'),
     },
     {
       path: '/recuperar-password',
       name: 'recuperar-password',
-      component: RecuperarPassworPage,
+      component: () => import('@/pages/RecuperarPassworPage.vue'),
     },
     {
       path: '/unauthorized',
       name: 'unauthorized',
-      component: UnauthorizedPage,
+      component: () => import('@/pages/UnauthorizedPage.vue'),
       beforeEnter: [verificarAutenticacion],
     },
     {
@@ -189,7 +177,7 @@ const router = createRouter({
         {
           path: '/:pathMatch(.*)*',
           name: 'notFound',
-          component: NotFound,
+          component: () => import('@/components/notfound/NotFound.vue'),
         },
       ],
     },

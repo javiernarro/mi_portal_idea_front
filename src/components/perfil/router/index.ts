@@ -1,16 +1,11 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import PerfilesPage from '@/pages/PerfilesPage.vue'
 import type { RouteRecordRaw } from 'vue-router'
-import ListaPerfiles from '../ui/ListaPerfiles.vue'
-import CrearPerfil from '../ui/CrearPerfil.vue'
-import ModificarPerfil from '../ui/ModificarPerfil.vue'
-import BitacoraPerfil from '../ui/BitacoraPerfil.vue'
 
 export const perfilRutas: RouteRecordRaw = {
   path: '/perfiles',
   name: 'perfiles',
   redirect: { name: 'lista-perfiles' },
-  component: PerfilesPage,
+  component: () => import('@/pages/PerfilesPage.vue'),
   children: [
     {
       path: '/lista-perfiles',
@@ -19,7 +14,7 @@ export const perfilRutas: RouteRecordRaw = {
         ruta_permitida: 'Perfiles.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaPerfiles,
+      component: () => import('../ui/ListaPerfiles.vue'),
       children: [
         {
           path: '/crear-perfil',
@@ -28,7 +23,7 @@ export const perfilRutas: RouteRecordRaw = {
             ruta_permitida: 'Perfiles.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearPerfil,
+          component: () => import('../ui/CrearPerfil.vue'),
         },
         {
           path: '/modificar-perfil/:id',
@@ -37,7 +32,7 @@ export const perfilRutas: RouteRecordRaw = {
             ruta_permitida: 'Perfiles.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarPerfil,
+          component: () => import('../ui/ModificarPerfil.vue'),
         },
         {
           path: '/bitacora-perfil/:id',
@@ -46,7 +41,7 @@ export const perfilRutas: RouteRecordRaw = {
             ruta_permitida: 'Perfiles.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraPerfil,
+          component: () => import('../ui/BitacoraPerfil.vue'),
         },
       ],
     },

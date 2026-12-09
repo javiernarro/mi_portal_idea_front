@@ -1,16 +1,11 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import OrdenesPage from '@/pages/OrdenesPage.vue'
 import type { RouteRecordRaw } from 'vue-router'
-import ListaOrdenes from '../ui/ListaOrdenes.vue'
-import CrearOrden from '../ui/CrearOrden.vue'
-import ModificarOrden from '../ui/ModificarOrden.vue'
-import BitacoraOrden from '../ui/BitacoraOrden.vue'
 
 export const ordenRutas: RouteRecordRaw = {
   path: '/ordenes',
   name: 'ordenes',
   redirect: { name: 'lista-ordenes' },
-  component: OrdenesPage,
+  component: () => import('@/pages/OrdenesPage.vue'),
   children: [
     {
       path: '/lista-ordenes',
@@ -19,7 +14,7 @@ export const ordenRutas: RouteRecordRaw = {
         ruta_permitida: 'Ordenes.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaOrdenes,
+      component: () => import('../ui/ListaOrdenes.vue'),
       children: [
         {
           path: '/crear-orden',
@@ -28,7 +23,7 @@ export const ordenRutas: RouteRecordRaw = {
             ruta_permitida: 'Ordenes.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearOrden,
+          component: () => import('../ui/CrearOrden.vue'),
         },
         {
           path: '/modificar-orden/:id',
@@ -37,7 +32,7 @@ export const ordenRutas: RouteRecordRaw = {
             ruta_permitida: 'Ordenes.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarOrden,
+          component: () => import('../ui/ModificarOrden.vue'),
         },
         {
           path: '/bitacora-orden/:id',
@@ -46,7 +41,7 @@ export const ordenRutas: RouteRecordRaw = {
             ruta_permitida: 'Ordenes.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraOrden,
+          component: () => import('../ui/BitacoraOrden.vue'),
         },
       ],
     },

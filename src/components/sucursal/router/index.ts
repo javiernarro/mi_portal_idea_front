@@ -1,16 +1,11 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import SucursalesPage from '@/pages/SucursalesPage.vue'
 import type { RouteRecordRaw } from 'vue-router'
-import ListaSucursales from '../ui/ListaSucursales.vue'
-import CrearSucursal from '../ui/CrearSucursal.vue'
-import ModificarSucursal from '../ui/ModificarSucursal.vue'
-import BitacoraSucursal from '../ui/BitacoraSucursal.vue'
 
 export const sucursalRutas: RouteRecordRaw = {
   path: '/sucursales',
   name: 'sucursales',
   redirect: { name: 'lista-sucursales' },
-  component: SucursalesPage,
+  component: () => import('@/pages/SucursalesPage.vue'),
   children: [
     {
       path: '/lista-sucursales',
@@ -19,7 +14,7 @@ export const sucursalRutas: RouteRecordRaw = {
         ruta_permitida: 'Sucursales.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaSucursales,
+      component: () => import('../ui/ListaSucursales.vue'),
       children: [
         {
           path: '/crear-sucursal',
@@ -28,7 +23,7 @@ export const sucursalRutas: RouteRecordRaw = {
             ruta_permitida: 'Sucursales.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearSucursal,
+          component: () => import('../ui/CrearSucursal.vue'),
         },
         {
           path: '/modificar-sucursal/:id',
@@ -37,7 +32,7 @@ export const sucursalRutas: RouteRecordRaw = {
             ruta_permitida: 'Sucursales.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarSucursal,
+          component: () => import('../ui/ModificarSucursal.vue'),
         },
         {
           path: '/bitacora-sucursal/:id',
@@ -46,7 +41,7 @@ export const sucursalRutas: RouteRecordRaw = {
             ruta_permitida: 'Sucursales.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraSucursal,
+          component: () => import('../ui/BitacoraSucursal.vue'),
         },
       ],
     },

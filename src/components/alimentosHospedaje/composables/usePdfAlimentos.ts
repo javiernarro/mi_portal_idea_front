@@ -1,6 +1,5 @@
 import type { Content, TableCell, TDocumentDefinitions } from 'pdfmake/interfaces'
-import pdfMake from 'pdfmake/build/pdfmake'
-import 'pdfmake/build/vfs_fonts'
+import { cargarPdfMake } from '@/helper/cargarPdfMake'
 import type {
   IFueraServicio,
   IServicio,
@@ -51,7 +50,7 @@ const marcas = (servicios: IServicio[], fechas: string[]) =>
   )
 
 /** Solicitud de alimentos en PDF: mismas columnas que la plantilla (domingo a viernes; sábado si se pidió). */
-export const pdfSolicitud = (s: ISolicitudDetalle) => {
+export const pdfSolicitud = async (s: ISolicitudDetalle) => {
   const todos = [
     ...s.huespedes.flatMap((h) => h.servicios),
     ...s.comensales.flatMap((c) => c.servicios),
@@ -159,10 +158,11 @@ export const pdfSolicitud = (s: ISolicitudDetalle) => {
     ],
     defaultStyle: { fontSize: 7 },
   }
+  const pdfMake = await cargarPdfMake()
   pdfMake.createPdf(doc).download(`${s.folio}.pdf`)
 }
 
-export const pdfFueraServicio = (r: IFueraServicio) => {
+export const pdfFueraServicio = async (r: IFueraServicio) => {
   const doc: TDocumentDefinitions = {
     pageSize: 'LETTER',
     pageMargins: [36, 36, 36, 36],
@@ -198,11 +198,12 @@ export const pdfFueraServicio = (r: IFueraServicio) => {
         : { text: 'Sin camas fuera de servicio esta semana.', color: GRIS, italics: true },
     ],
   }
+  const pdfMake = await cargarPdfMake()
   pdfMake.createPdf(doc).download(`${r.nombre}.pdf`)
 }
 
 /** Hoja para imprimir y colocar en Caseta: un solo QR para llegada y salida. */
-export const pdfQrCaseta = (url: string, vence?: string | null) => {
+export const pdfQrCaseta = async (url: string, vence?: string | null) => {
   const doc: TDocumentDefinitions = {
     pageSize: 'LETTER',
     pageMargins: [48, 60, 48, 48],
@@ -239,5 +240,6 @@ export const pdfQrCaseta = (url: string, vence?: string | null) => {
         : []),
     ],
   }
+  const pdfMake = await cargarPdfMake()
   pdfMake.createPdf(doc).download('QR_CASETA_HOSPEDAJE.pdf')
 }

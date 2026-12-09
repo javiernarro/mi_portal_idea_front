@@ -1,16 +1,11 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import RequerimientosPage from '@/pages/RequerimientosPage.vue'
 import type { RouteRecordRaw } from 'vue-router'
-import ListaRequerimientos from '../ui/ListaRequerimientos.vue'
-import CrearRequerimiento from '../ui/CrearRequerimiento.vue'
-import ModificarRequerimiento from '../ui/ModificarRequerimiento.vue'
-import BitacoraRequerimiento from '../ui/BitacoraRequerimiento.vue'
 
 export const requerimientoRutas: RouteRecordRaw = {
   path: '/requerimientos',
   name: 'requerimientos',
   redirect: { name: 'lista-requerimientos' },
-  component: RequerimientosPage,
+  component: () => import('@/pages/RequerimientosPage.vue'),
   children: [
     {
       meta: {
@@ -19,7 +14,7 @@ export const requerimientoRutas: RouteRecordRaw = {
       beforeEnter: [verificarAutenticacion],
       path: '/lista-requerimientos',
       name: 'lista-requerimientos',
-      component: ListaRequerimientos,
+      component: () => import('../ui/ListaRequerimientos.vue'),
       children: [
         {
           path: '/crear-requerimiento',
@@ -28,7 +23,7 @@ export const requerimientoRutas: RouteRecordRaw = {
             ruta_permitida: 'Requerimientos.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearRequerimiento,
+          component: () => import('../ui/CrearRequerimiento.vue'),
         },
         {
           path: '/modificar-requerimiento/:id',
@@ -37,7 +32,7 @@ export const requerimientoRutas: RouteRecordRaw = {
             ruta_permitida: 'Requerimientos.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarRequerimiento,
+          component: () => import('../ui/ModificarRequerimiento.vue'),
         },
         {
           path: '/bitacora-requerimiento/:id',
@@ -46,7 +41,7 @@ export const requerimientoRutas: RouteRecordRaw = {
             ruta_permitida: 'Requerimientos.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraRequerimiento,
+          component: () => import('../ui/BitacoraRequerimiento.vue'),
         },
       ],
     },

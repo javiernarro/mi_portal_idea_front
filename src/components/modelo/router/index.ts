@@ -1,16 +1,11 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import ModelosPage from '@/pages/ModelosPage.vue'
 import type { RouteRecordRaw } from 'vue-router'
-import ListaModelos from '../ui/ListaModelos.vue'
-import CrearModelo from '../ui/CrearModelo.vue'
-import ModificarModelo from '../ui/ModificarModelo.vue'
-import BitacoraModelo from '../ui/BitacoraModelo.vue'
 
 export const modeloRutas: RouteRecordRaw = {
   path: '/modelos',
   name: 'modelos',
   redirect: { name: 'lista-modelos' },
-  component: ModelosPage,
+  component: () => import('@/pages/ModelosPage.vue'),
   children: [
     {
       path: '/lista-modelos',
@@ -19,7 +14,7 @@ export const modeloRutas: RouteRecordRaw = {
         ruta_permitida: 'Modelos.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaModelos,
+      component: () => import('../ui/ListaModelos.vue'),
       children: [
         {
           path: '/crear-modelo',
@@ -28,7 +23,7 @@ export const modeloRutas: RouteRecordRaw = {
             ruta_permitida: 'Modelos.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearModelo,
+          component: () => import('../ui/CrearModelo.vue'),
         },
         {
           path: '/modificar-modelo/:id',
@@ -37,7 +32,7 @@ export const modeloRutas: RouteRecordRaw = {
             ruta_permitida: 'Modelos.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarModelo,
+          component: () => import('../ui/ModificarModelo.vue'),
         },
         {
           path: '/bitacora-modelo/:id',
@@ -46,7 +41,7 @@ export const modeloRutas: RouteRecordRaw = {
             ruta_permitida: 'Modelos.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraModelo,
+          component: () => import('../ui/BitacoraModelo.vue'),
         },
       ],
     },

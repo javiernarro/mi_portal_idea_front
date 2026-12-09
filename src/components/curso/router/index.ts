@@ -1,15 +1,10 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import CursosPage from '@/pages/CursosPage.vue'
-import ListaCursos from '../ui/ListaCursos.vue'
-import CrearCurso from '../ui/CrearCurso.vue'
-import ModificarCurso from '../ui/ModificarCurso.vue'
-import BitacoraCurso from '../ui/BitacoraCurso.vue'
 
 export const cursoRutas = {
   path: '/cursos',
   name: 'cursos',
   redirect: { name: 'lista-cursos' },
-  component: CursosPage,
+  component: () => import('@/pages/CursosPage.vue'),
   children: [
     {
       path: '/lista-cursos',
@@ -18,7 +13,7 @@ export const cursoRutas = {
         ruta_permitida: 'Cursos.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaCursos,
+      component: () => import('../ui/ListaCursos.vue'),
       children: [
         {
           path: '/crear-curso',
@@ -27,7 +22,7 @@ export const cursoRutas = {
             ruta_permitida: 'Cursos.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearCurso,
+          component: () => import('../ui/CrearCurso.vue'),
         },
         {
           path: '/modificar-curso/:id',
@@ -36,7 +31,7 @@ export const cursoRutas = {
             ruta_permitida: 'Cursos.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarCurso,
+          component: () => import('../ui/ModificarCurso.vue'),
         },
         {
           path: '/bitacora-curso/:id',
@@ -45,7 +40,7 @@ export const cursoRutas = {
             ruta_permitida: 'Cursos.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraCurso,
+          component: () => import('../ui/BitacoraCurso.vue'),
         },
       ],
     },

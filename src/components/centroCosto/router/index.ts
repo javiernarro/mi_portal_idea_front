@@ -1,14 +1,9 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import CentrosCostosPage from '@/pages/CentrosCostosPage.vue'
-import ListaCentrosCostos from '../ui/ListaCentrosCostos.vue'
-import CrearCentroCosto from '../ui/CrearCentroCosto.vue'
-import ModificarCentroCosto from '../ui/ModificarCentroCosto.vue'
-import BitacoraCentroCosto from '../ui/BitacoraCentroCosto.vue'
 
 export const centroCostosRutas = {
   path: '/centros-costos',
   name: 'centros-costos',
-  component: CentrosCostosPage,
+  component: () => import('@/pages/CentrosCostosPage.vue'),
   redirect: { name: 'lista-centros-costos' },
   children: [
     {
@@ -18,7 +13,7 @@ export const centroCostosRutas = {
         ruta_permitida: 'CentrosCostos.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaCentrosCostos,
+      component: () => import('../ui/ListaCentrosCostos.vue'),
       children: [
         {
           path: '/crear-centro-costo',
@@ -27,7 +22,7 @@ export const centroCostosRutas = {
             ruta_permitida: 'CentrosCostos.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearCentroCosto,
+          component: () => import('../ui/CrearCentroCosto.vue'),
         },
         {
           path: '/modificar-centro-costo/:id',
@@ -36,7 +31,7 @@ export const centroCostosRutas = {
             ruta_permitida: 'CentrosCostos.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarCentroCosto,
+          component: () => import('../ui/ModificarCentroCosto.vue'),
         },
         {
           path: '/bitacora-centro-costo/:id',
@@ -45,7 +40,7 @@ export const centroCostosRutas = {
             ruta_permitida: 'CentrosCostos.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraCentroCosto,
+          component: () => import('../ui/BitacoraCentroCosto.vue'),
         },
       ],
     },

@@ -1,16 +1,11 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import DepartamentosPage from '@/pages/DepartamentosPage.vue'
-import ListaDepartamentos from '../ui/ListaDepartamentos.vue'
-import CrearDepartamento from '../ui/CrearDepartamento.vue'
-import ModificarDepartamento from '../ui/ModificarDepartamento.vue'
-import BitacoraDepartamento from '../ui/BitacoraDepartamento.vue'
 import type { RouteRecordRaw } from 'vue-router'
 
 export const departamentoRouter: RouteRecordRaw = {
   path: '/departamentos',
   name: 'departamentos',
   redirect: { name: 'lista-departamentos' },
-  component: DepartamentosPage,
+  component: () => import('@/pages/DepartamentosPage.vue'),
   children: [
     {
       path: '/lista-departamentos',
@@ -19,7 +14,7 @@ export const departamentoRouter: RouteRecordRaw = {
         ruta_permitida: 'Departamentos.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaDepartamentos,
+      component: () => import('../ui/ListaDepartamentos.vue'),
       children: [
         {
           path: '/crear-departamento',
@@ -28,7 +23,7 @@ export const departamentoRouter: RouteRecordRaw = {
             ruta_permitida: 'Departamentos.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearDepartamento,
+          component: () => import('../ui/CrearDepartamento.vue'),
         },
         {
           path: '/modificar-departamento/:id',
@@ -37,7 +32,7 @@ export const departamentoRouter: RouteRecordRaw = {
             ruta_permitida: 'Departamentos.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarDepartamento,
+          component: () => import('../ui/ModificarDepartamento.vue'),
         },
         {
           path: '/bitacora-departamento/:id',
@@ -46,7 +41,7 @@ export const departamentoRouter: RouteRecordRaw = {
             ruta_permitida: 'Departamentos.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraDepartamento,
+          component: () => import('../ui/BitacoraDepartamento.vue'),
         },
       ],
     },

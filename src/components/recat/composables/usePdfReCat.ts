@@ -1,6 +1,5 @@
 import type { Content, TableCell, TDocumentDefinitions } from 'pdfmake/interfaces'
-import pdfMake from 'pdfmake/build/pdfmake'
-import 'pdfmake/build/vfs_fonts'
+import { cargarPdfMake } from '@/helper/cargarPdfMake'
 import moment from 'moment'
 import { mismoNombre, type IFichaReCat, type IRequisitoReCat } from '../interfaces/recat'
 
@@ -413,7 +412,7 @@ const contenidoFicha = (f: IFichaReCat, primera: boolean): Content[] => {
 }
 
 const usePdfReCat = () => {
-  const descargarFichas = (fichas: IFichaReCat[]) => {
+  const descargarFichas = async (fichas: IFichaReCat[]) => {
     if (!fichas.length) return
     const doc: TDocumentDefinitions = {
       pageSize: 'LETTER',
@@ -433,6 +432,7 @@ const usePdfReCat = () => {
       fichas.length === 1
         ? `Ficha ReCat ${fichas[0]!.empleado.numero} ${fichas[0]!.empleado.nombre}`
         : `Fichas ReCat ${fichas.length} tecnicos ${moment().format('YYYY-MM-DD')}`
+    const pdfMake = await cargarPdfMake()
     pdfMake.createPdf(doc).download(`${nombre}.pdf`)
   }
 

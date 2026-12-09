@@ -3,8 +3,7 @@ import { conSesion } from '@/api/archivos'
 import { useQuery } from '@tanstack/vue-query'
 import { getDatosPdf } from '../services/pdf'
 import { computed, ref, watch } from 'vue'
-import pdfMake from 'pdfmake/build/pdfmake'
-import 'pdfmake/build/vfs_fonts'
+import { cargarPdfMake } from '@/helper/cargarPdfMake'
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces'
 import moment from 'moment'
 import { formatearNombre } from '@/helper/formatearNombre'
@@ -666,6 +665,8 @@ const usePdfCertificado = () => {
         },
       },
     } as TDocumentDefinitions
+
+    const pdfMake = await cargarPdfMake()
 
     const pdfDocGenerator = pdfMake.createPdf(docDefinition.value)
 

@@ -1,16 +1,11 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import AreasTematicasPage from '@/pages/AreasTematicasPage.vue'
 import type { RouteRecordRaw } from 'vue-router'
-import ListaAreasTematicas from '../ui/ListaAreasTematicas.vue'
-import CrearAreaTematica from '../ui/CrearAreaTematica.vue'
-import ModificarAreaTematica from '../ui/ModificarAreaTematica.vue'
-import BitacoraAreaTematica from '../ui/BitacoraAreaTematica.vue'
 
 export const areaTemaricaRutas: RouteRecordRaw = {
   path: '/areas-tematicas',
   name: 'areas-tematicas',
   redirect: { name: 'lista-areas-tematicas' },
-  component: AreasTematicasPage,
+  component: () => import('@/pages/AreasTematicasPage.vue'),
   children: [
     {
       path: '/lista-areas-tematicas',
@@ -19,7 +14,7 @@ export const areaTemaricaRutas: RouteRecordRaw = {
         ruta_permitida: 'AreasTematicas.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaAreasTematicas,
+      component: () => import('../ui/ListaAreasTematicas.vue'),
       children: [
         {
           path: '/crear-area-tematica',
@@ -28,7 +23,7 @@ export const areaTemaricaRutas: RouteRecordRaw = {
             ruta_permitida: 'AreasTematicas.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearAreaTematica,
+          component: () => import('../ui/CrearAreaTematica.vue'),
         },
         {
           path: '/modificar-area-tematica/:id',
@@ -37,7 +32,7 @@ export const areaTemaricaRutas: RouteRecordRaw = {
             ruta_permitida: 'AreasTematicas.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarAreaTematica,
+          component: () => import('../ui/ModificarAreaTematica.vue'),
         },
         {
           path: '/bitacora-area-tematica/:id',
@@ -46,7 +41,7 @@ export const areaTemaricaRutas: RouteRecordRaw = {
             ruta_permitida: 'AreasTematicas.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraAreaTematica,
+          component: () => import('../ui/BitacoraAreaTematica.vue'),
         },
       ],
     },

@@ -1,20 +1,11 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import EmpleadosPage from '@/pages/EmpleadosPage.vue'
 import type { RouteRecordRaw } from 'vue-router'
-import ListaEmpleados from '../ui/ListaEmpleados.vue'
-import CrearEmpleado from '../ui/CrearEmpleado.vue'
-import ModificarEmpleado from '../ui/ModificarEmpleado.vue'
-import JerarquiaEmpleado from '../ui/JerarquiaEmpleado.vue'
-import KardexEmpleado from '../ui/KardexEmpleado.vue'
-import CursosEmpleado from '../ui/CursosEmpleado.vue'
-import CertificadoEmpleadoPDF from '../ui/CertificadoEmpleadoPDF.vue'
-import BitacoraEmpleado from '@/components/empleado/ui/BitacoraEmpleado.vue'
 
 export const empleadoRutas: RouteRecordRaw = {
   path: '/empleados',
   name: 'empleados',
   redirect: { name: 'lista-empleados' },
-  component: EmpleadosPage,
+  component: () => import('@/pages/EmpleadosPage.vue'),
   children: [
     {
       path: '/lista-empleados',
@@ -23,7 +14,7 @@ export const empleadoRutas: RouteRecordRaw = {
         ruta_permitida: 'Empleados.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaEmpleados,
+      component: () => import('../ui/ListaEmpleados.vue'),
       children: [
         {
           path: '/crear-empleado',
@@ -32,7 +23,7 @@ export const empleadoRutas: RouteRecordRaw = {
             ruta_permitida: 'Empleados.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearEmpleado,
+          component: () => import('../ui/CrearEmpleado.vue'),
         },
         {
           path: '/modificar-empleado/:id',
@@ -41,17 +32,17 @@ export const empleadoRutas: RouteRecordRaw = {
             ruta_permitida: 'Empleados.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarEmpleado,
+          component: () => import('../ui/ModificarEmpleado.vue'),
         },
         {
           path: '/bitacora-empleado/:id',
           name: 'bitacora-empleado',
-          component: BitacoraEmpleado,
+          component: () => import('@/components/empleado/ui/BitacoraEmpleado.vue'),
         },
         {
           path: '/jerarquia/:id',
           name: 'jerarquia',
-          component: JerarquiaEmpleado,
+          component: () => import('../ui/JerarquiaEmpleado.vue'),
         },
         {
           path: '/kardex/:id',
@@ -60,7 +51,7 @@ export const empleadoRutas: RouteRecordRaw = {
             ruta_permitida: 'Empleados.Kardex.Ver',
           },
           beforeEnter: [verificarAutenticacion],
-          component: KardexEmpleado,
+          component: () => import('../ui/KardexEmpleado.vue'),
         },
         {
           path: '/cursos-empleado/:id',
@@ -69,12 +60,12 @@ export const empleadoRutas: RouteRecordRaw = {
             ruta_permitida: 'Empleados.Ver',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CursosEmpleado,
+          component: () => import('../ui/CursosEmpleado.vue'),
           children: [
             {
               path: '/certificado-empleado-pdf/:id',
               name: 'certificado-empleado-pdf',
-              component: CertificadoEmpleadoPDF,
+              component: () => import('../ui/CertificadoEmpleadoPDF.vue'),
             },
           ],
         },

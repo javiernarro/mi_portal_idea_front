@@ -1,16 +1,11 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import CargosPage from '@/pages/CargosPage.vue'
 import type { RouteRecordRaw } from 'vue-router'
-import ListaCargos from '../ui/ListaCargos.vue'
-import CrearCargo from '../ui/CrearCargo.vue'
-import ModificarCargo from '../ui/ModificarCargo.vue'
-import BitacoraCargo from '../ui/BitacoraCargo.vue'
 
 export const cargoRutas: RouteRecordRaw = {
   path: '/cargos',
   name: 'cargos',
   redirect: { name: 'lista-cargos' },
-  component: CargosPage,
+  component: () => import('@/pages/CargosPage.vue'),
   children: [
     {
       path: '/lista-cargos',
@@ -19,7 +14,7 @@ export const cargoRutas: RouteRecordRaw = {
         ruta_permitida: 'Cargos.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaCargos,
+      component: () => import('../ui/ListaCargos.vue'),
       children: [
         {
           path: '/crear-cargo',
@@ -28,7 +23,7 @@ export const cargoRutas: RouteRecordRaw = {
             ruta_permitida: 'Cargos.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearCargo,
+          component: () => import('../ui/CrearCargo.vue'),
         },
         {
           path: '/modificar-cargo/:id',
@@ -37,7 +32,7 @@ export const cargoRutas: RouteRecordRaw = {
             ruta_permitida: 'Cargos.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarCargo,
+          component: () => import('../ui/ModificarCargo.vue'),
         },
         {
           path: '/bitacora-cargo/:id',
@@ -46,7 +41,7 @@ export const cargoRutas: RouteRecordRaw = {
             ruta_permitida: 'Cargos.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraCargo,
+          component: () => import('../ui/BitacoraCargo.vue'),
         },
       ],
     },

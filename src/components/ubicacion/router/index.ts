@@ -1,15 +1,10 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import UbicacionPage from '@/pages/UbicacionPage.vue'
 import type { RouteRecordRaw } from 'vue-router'
-import ListaUbicaciones from '../ui/ListaUbicaciones.vue'
-import CrearUbicacion from '../ui/CrearUbicacion.vue'
-import ModificarUbicacion from '../ui/ModificarUbicacion.vue'
-import BitacoraUbicacion from '../ui/BitacoraUbicacion.vue'
 
 export const ubicacionRutas: RouteRecordRaw = {
   path: '/ubicaciones',
   name: 'ubicaciones',
-  component: UbicacionPage,
+  component: () => import('@/pages/UbicacionPage.vue'),
   redirect: { name: 'lista-ubicaciones' },
   children: [
     {
@@ -19,7 +14,7 @@ export const ubicacionRutas: RouteRecordRaw = {
         ruta_permitida: 'Ubicaciones.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaUbicaciones,
+      component: () => import('../ui/ListaUbicaciones.vue'),
       children: [
         {
           path: '/crear-ubicacion',
@@ -28,7 +23,7 @@ export const ubicacionRutas: RouteRecordRaw = {
             ruta_permitida: 'Ubicaciones.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearUbicacion,
+          component: () => import('../ui/CrearUbicacion.vue'),
         },
         {
           path: '/modificar-ubicacion/:id',
@@ -37,7 +32,7 @@ export const ubicacionRutas: RouteRecordRaw = {
             ruta_permitida: 'Ubicaciones.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarUbicacion,
+          component: () => import('../ui/ModificarUbicacion.vue'),
         },
         {
           path: '/bitacora-ubicacion/:id',
@@ -46,7 +41,7 @@ export const ubicacionRutas: RouteRecordRaw = {
             ruta_permitida: 'Ubicaciones.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraUbicacion,
+          component: () => import('../ui/BitacoraUbicacion.vue'),
         },
       ],
     },

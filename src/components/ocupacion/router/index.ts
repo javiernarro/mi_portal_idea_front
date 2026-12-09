@@ -1,16 +1,11 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import OcupacionesPage from '@/pages/OcupacionesPage.vue'
 import type { RouteRecordRaw } from 'vue-router'
-import ListaOcupaciones from '../ui/ListaOcupaciones.vue'
-import CrearOcupacion from '../ui/CrearOcupacion.vue'
-import ModificarOcupacion from '../ui/ModificarOcupacion.vue'
-import BitacoraOcupacion from '../ui/BitacoraOcupacion.vue'
 
 export const ocupacionRutas: RouteRecordRaw = {
   path: '/ocupaciones',
   name: 'ocupaciones',
   redirect: { name: 'lista-ocupaciones' },
-  component: OcupacionesPage,
+  component: () => import('@/pages/OcupacionesPage.vue'),
   children: [
     {
       path: '/lista-ocupaciones',
@@ -19,7 +14,7 @@ export const ocupacionRutas: RouteRecordRaw = {
         ruta_permitida: 'Ocupaciones.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaOcupaciones,
+      component: () => import('../ui/ListaOcupaciones.vue'),
       children: [
         {
           path: '/crear-ocupacion',
@@ -28,7 +23,7 @@ export const ocupacionRutas: RouteRecordRaw = {
             ruta_permitida: 'Ocupaciones.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearOcupacion,
+          component: () => import('../ui/CrearOcupacion.vue'),
         },
         {
           path: '/modificar-ocupacion/:id',
@@ -37,7 +32,7 @@ export const ocupacionRutas: RouteRecordRaw = {
             ruta_permitida: 'Ocupaciones.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarOcupacion,
+          component: () => import('../ui/ModificarOcupacion.vue'),
         },
         {
           path: '/bitacora-ocupacion/:id',
@@ -46,7 +41,7 @@ export const ocupacionRutas: RouteRecordRaw = {
             ruta_permitida: 'Ocupaciones.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraOcupacion,
+          component: () => import('../ui/BitacoraOcupacion.vue'),
         },
       ],
     },

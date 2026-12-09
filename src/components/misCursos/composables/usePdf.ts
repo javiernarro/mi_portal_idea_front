@@ -5,7 +5,7 @@ import type { IClaseEmpleado } from '@/components/clase/interfaces/clase_emplead
 import { formatearNombre } from '@/helper/formatearNombre'
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces'
 import { ref } from 'vue'
-import pdfMake from 'pdfmake/build/pdfmake'
+import { cargarPdfMake } from '@/helper/cargarPdfMake'
 import moment from 'moment'
 
 const usePdf = () => {
@@ -656,6 +656,8 @@ const usePdf = () => {
         },
       },
     } as TDocumentDefinitions
+
+    const pdfMake = await cargarPdfMake()
 
     const pdfDocGenerator = pdfMake.createPdf(docDefinition.value)
     const nombre = `${empleado.value.toUpperCase()}_${payload.clase!.curso.nombre.toUpperCase()}_${payload.clase!.areaTematica.nombre.toUpperCase()}`

@@ -1,16 +1,11 @@
 import { verificarAutenticacion } from '@/guards/verificarAutenticacion'
-import EmpresasPage from '@/pages/EmpresasPage.vue'
 import type { RouteRecordRaw } from 'vue-router'
-import ListaEmpresas from '../ui/ListaEmpresas.vue'
-import CrearEmpresa from '../ui/CrearEmpresa.vue'
-import ModificarEmpresa from '../ui/ModificarEmpresa.vue'
-import BitacoraEmpresa from '../ui/BitacoraEmpresa.vue'
 
 export const empresaRutas: RouteRecordRaw = {
   path: '/empresas',
   name: 'empresas',
   redirect: { name: 'lista-empresas' },
-  component: EmpresasPage,
+  component: () => import('@/pages/EmpresasPage.vue'),
   children: [
     {
       path: '/lista-empresas',
@@ -19,7 +14,7 @@ export const empresaRutas: RouteRecordRaw = {
         ruta_permitida: 'Empresas.Ver',
       },
       beforeEnter: [verificarAutenticacion],
-      component: ListaEmpresas,
+      component: () => import('../ui/ListaEmpresas.vue'),
       children: [
         {
           path: '/crear-empresa',
@@ -28,7 +23,7 @@ export const empresaRutas: RouteRecordRaw = {
             ruta_permitida: 'Empresas.Crear',
           },
           beforeEnter: [verificarAutenticacion],
-          component: CrearEmpresa,
+          component: () => import('../ui/CrearEmpresa.vue'),
         },
         {
           path: '/modificar-empresa/:id',
@@ -37,7 +32,7 @@ export const empresaRutas: RouteRecordRaw = {
             ruta_permitida: 'Empresas.Modificar',
           },
           beforeEnter: [verificarAutenticacion],
-          component: ModificarEmpresa,
+          component: () => import('../ui/ModificarEmpresa.vue'),
         },
         {
           path: '/bitacora-empresa/:id',
@@ -46,7 +41,7 @@ export const empresaRutas: RouteRecordRaw = {
             ruta_permitida: 'Empresas.Bitacora',
           },
           beforeEnter: [verificarAutenticacion],
-          component: BitacoraEmpresa,
+          component: () => import('../ui/BitacoraEmpresa.vue'),
         },
       ],
     },
