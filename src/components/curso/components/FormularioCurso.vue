@@ -11,7 +11,7 @@ import { useToast } from 'primevue'
 import useDatos from '@/composables/useDatos'
 
 const { curso, guardar } = defineProps<Props>()
-const { activo, tipoCurso } = useDatos()
+const { activo, tipoCurso, modalidadCurso } = useDatos()
 const toast = useToast()
 
 const initialValues = computed(() => {
@@ -74,21 +74,40 @@ const submit = handleSubmit((values: ICurso) => {
     :validation-schema="schema"
     class="grid grid-cols-1 gap-3"
   >
-    <Field name="tipo" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="tipo">Tipo de curso</label>
-        <v-select
-          fluid
-          :options="tipoCurso"
-          optionLabel="item"
-          optionValue="value"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="tipo" class="text-red-500" />
-      </div>
-    </Field>
+    <!-- Javier 10-dic-2026: tipo y modalidad en un renglón, como en Crear capacitación -->
+    <div class="grid grid-cols-2 gap-3">
+      <Field name="tipo" v-slot="{ field, meta, errors }">
+        <div>
+          <label for="tipo">Tipo de curso</label>
+          <v-select
+            fluid
+            :options="tipoCurso"
+            optionLabel="item"
+            optionValue="value"
+            :modelValue="field.value"
+            @update:modelValue="field.onChange"
+            :invalid="meta.touched && errors.length > 0"
+          />
+          <ErrorMessage name="tipo" class="text-red-500" />
+        </div>
+      </Field>
+
+      <Field name="modalidad" v-slot="{ field, meta, errors }">
+        <div>
+          <label for="modalidad">Modalidad</label>
+          <v-select
+            fluid
+            :options="modalidadCurso"
+            optionLabel="item"
+            optionValue="value"
+            :modelValue="field.value"
+            @update:modelValue="field.onChange"
+            :invalid="meta.touched && errors.length > 0"
+          />
+          <ErrorMessage name="modalidad" class="text-red-500" />
+        </div>
+      </Field>
+    </div>
 
     <Field name="nombre" v-slot="{ field, meta, errors }">
       <div>

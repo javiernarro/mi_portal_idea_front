@@ -8,6 +8,12 @@ export const schema = yup.object({
     .nullable()
     .default('interno')
     .required('El campo es requerido.'),
+  modalidad: yup
+    .string()
+    .oneOf(['cek', 'elearning'])
+    .nullable()
+    .default('cek')
+    .required('El campo es requerido.'),
   nombre: yup.string().required('El campo es requerido'),
   estatus: yup.boolean().default(true).required('El campo es requerido'),
   requerimientosCursos: yup.array<IRequerimientoCurso[]>().when('tipo', (tipo, schema) => {

@@ -26,6 +26,12 @@ const useDatos = () => {
     { item: 'Externo', value: 'externo' },
   ])
 
+  // Javier 10-dic-2026: modalidad del curso
+  const modalidadCurso = ref<{ item: string; value: 'cek' | 'elearning' }[]>([
+    { item: 'CEK', value: 'cek' },
+    { item: 'E-learning (Rankmi)', value: 'elearning' },
+  ])
+
   const opcionesTipoEmpleado = ref<{ item: string; value: 'interno' | 'externo' | 'todos' }[]>([
     { item: 'Interno', value: 'interno' },
     { item: 'Externo', value: 'externo' },
@@ -76,6 +82,7 @@ const useDatos = () => {
     tieneOrden,
     division,
     tipoCurso,
+    modalidadCurso,
     tipoEmpleadoRequerimiento,
   }
 }

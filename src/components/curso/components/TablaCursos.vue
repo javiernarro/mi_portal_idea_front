@@ -46,6 +46,12 @@ const { eliminar } = useEliminar()
 
     <v-column field="id" header="ID" sortable />
     <v-column field="nombre" header="Nombre del curso" sortable />
+    <!-- Javier 10-dic-2026 -->
+    <v-column field="modalidad" header="Modalidad" sortable>
+      <template #body="{ data }: { data: ICurso }">
+        {{ data.modalidad === 'elearning' ? 'E-learning (Rankmi)' : 'CEK' }}
+      </template>
+    </v-column>
 
     <v-column header="Requerimientos">
       <template #body="{ data }: { data: ICurso }">
