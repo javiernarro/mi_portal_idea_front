@@ -45,6 +45,7 @@ export interface IRequisitoReCat {
 
 export interface IBloqueReCat {
   numero: number
+  modalidad: 'cek' | 'elearning'
   nombre: string
   categoria: CategoriaReCat
   evidencia: string
@@ -54,10 +55,20 @@ export interface IBloqueReCat {
   estado: 'Cumple' | 'Falta' | 'No aplica'
 }
 
+// Javier 10-dic-2026: avance CEK y E-learning (Rankmi) por separado
+export interface IAvanceModalidadReCat {
+  modalidad: 'cek' | 'elearning'
+  nombre: string
+  requisitos: number
+  cumplidos: number
+  avance: number
+}
+
 export interface IFichaReCat {
   empleado: IEmpleadoReCat
   indicadores: IIndicadoresReCat
   cumple: boolean
+  porModalidad: IAvanceModalidadReCat[]
   bloques: IBloqueReCat[]
   faltantes: IRequisitoReCat[]
   noAcreditadas: IRequisitoReCat[]

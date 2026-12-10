@@ -320,6 +320,21 @@ const contenidoFicha = (f: IFichaReCat, primera: boolean): Content[] => {
     },
     { ...(barra(ind.avance, ANCHO_UTIL, 5) as object), margin: [0, 2, 0, 0] } as Content,
 
+    // Javier 10-dic-2026: avance CEK y E-learning por separado
+    titulo('AVANCE POR MODALIDAD'),
+    tablaSimple(
+      ['Modalidad', 'Requisitos que aplican', 'Cumplidos', 'Avance', ''],
+      (f.porModalidad ?? []).map((m) => [
+        { text: m.nombre, bold: true },
+        { text: `${m.requisitos}`, alignment: 'center' },
+        { text: `${m.cumplidos}`, alignment: 'center' },
+        { text: `${m.avance}%`, alignment: 'center', bold: true, color: AZUL },
+        barra(m.avance, 110, 7),
+      ]),
+      ['*', 90, 60, 50, 112],
+      '',
+    ),
+
     titulo('AVANCE POR BLOQUE'),
     tablaSimple(
       ['#', 'Bloque', 'Se cumple en cat.', 'Avance', 'Estado', ''],

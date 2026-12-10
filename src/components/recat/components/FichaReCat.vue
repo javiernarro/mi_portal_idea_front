@@ -48,6 +48,18 @@ const severidadBloque = (b: IBloqueReCat) =>
       </v-column>
     </v-datatable>
 
+    <!-- Javier 10-dic-2026: avance CEK y E-learning por separado -->
+    <v-fieldset legend="Avance por modalidad">
+      <v-datatable :value="ficha.porModalidad" showGridlines size="small">
+        <v-column field="nombre" header="Modalidad" />
+        <v-column field="requisitos" header="Requisitos que aplican" />
+        <v-column field="cumplidos" header="Cumplidos" />
+        <v-column field="avance" header="Avance">
+          <template #body="{ data }">{{ data.avance }}%</template>
+        </v-column>
+      </v-datatable>
+    </v-fieldset>
+
     <v-fieldset legend="Avance por bloque">
       <v-datatable :value="ficha.bloques" showGridlines size="small">
         <v-column field="numero" header="#" />
