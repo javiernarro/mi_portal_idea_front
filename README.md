@@ -1,54 +1,43 @@
-# mi-portal-idea
+# Mi Portal IDEA · Página
 
-This template should help get you started developing with Vue 3 in Vite.
+Página web de Mi Portal IDEA (https://miportalidea.mx), la aplicación interna de Komatsu Maquinarias México para administrar la capacitación del personal.
 
-## Recommended IDE Setup
+Este repositorio contiene la **página** que usa el personal. El servidor (API) y la documentación técnica completa (arquitectura, tecnologías, perfiles, validaciones e historial de versiones) están en el repositorio `mi_portal_idea`.
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+| Dato | Valor |
+|---|---|
+| Responsable técnico | Luis Javier Rodríguez Narro, Coordinador de Capacitación, Centro de Entrenamiento Komatsu |
+| Versión | Producción del 10-dic-2026 |
+| Tecnologías | Vue 3, Vite, TypeScript, PrimeVue, Tailwind CSS |
+| Visibilidad del repositorio | Privado, cuenta `ljaviernarro` (registrada con el correo institucional de Microsoft 365 de Komatsu Maquinarias México), sin colaboradores |
 
-## Recommended Browser Setup
+## Estructura
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd) 
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+| Carpeta | Contenido |
+|---|---|
+| `src/pages/` | Pantallas del portal |
+| `src/components/` | Componentes reutilizables (tablas, formularios, ventanas) |
+| `src/layout/` | Estructura general: menú lateral, barra superior, menú de cuenta |
+| `src/router/` y `src/guards/` | Direcciones de cada pantalla y revisión de sesión y permisos |
+| `src/api/` | Llamadas a la API |
+| `src/stores/` | Datos de la sesión (usuario y permisos) |
+| `src/composables/`, `src/helper/` | Funciones de apoyo |
+| `public/` | Imágenes y archivos estáticos |
 
-## Type Support for `.vue` Imports in TS
+## Uso en desarrollo
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
-
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-npm install
-```
-
-### Compile and Hot-Reload for Development
+Requisitos: Node.js 26 y pnpm 10.
 
 ```sh
-npm run dev
+pnpm install
+pnpm dev          # corre la página en modo desarrollo
+pnpm type-check   # revisa errores de tipos
+pnpm build        # compila los archivos finales a dist/
 ```
 
-### Type-Check, Compile and Minify for Production
+La dirección de la API se indica en la variable `VITE_API_URL` al compilar.
 
-```sh
-npm run build
-```
+## Reglas del repositorio
 
-### Run Unit Tests with [Vitest](https://vitest.dev/)
-
-```sh
-npm run test:unit
-```
-
-### Lint with [ESLint](https://eslint.org/)
-
-```sh
-npm run lint
-```
+- No se suben claves, respaldos ni datos personales.
+- Ningún cambio llega a producción sin pasar antes por el ambiente de pruebas.
