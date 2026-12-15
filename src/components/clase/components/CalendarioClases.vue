@@ -136,9 +136,19 @@ const menuItems = (clase: IClase) => {
       },
     })
 
-  if (verificarPermiso('Clases.Calificar') && finalizada)
+  // Agentes externos (Javier, 15-dic-2026): no se califica; se cargan las DC-3 del agente
+  if (clase.agenteId && verificarPermiso('Clases.Cargar.DocumentosAgente'))
     items.push({
-      label: clase.calificada ? 'Ver calificaciones' : 'Subir calificaciones',
+      label: 'Documentos del agente',
+      icon: 'pi pi-file-check',
+      command: () => {
+        router.push({ name: 'documentos-agente', params: { id: clase.id } })
+      },
+    })
+
+  if (verificarPermiso('Clases.Calificar') && finalizada && (!clase.agenteId || clase.calificada))
+    items.push({
+      label: clase.calificada || clase.agenteId ? 'Ver calificaciones' : 'Subir calificaciones',
       icon: 'pi pi-check',
       command: () => {
         router.push({ name: 'calificar-clase', params: { id: clase.id } })

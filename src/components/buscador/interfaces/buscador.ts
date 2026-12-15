@@ -6,6 +6,8 @@ export interface IFiltrosBuscador {
   texto: string
   empresaId: number | null
   instructorId: number | null
+  // Agente capacitador (Javier, 15-dic-2026): id del agente o 'kmex' = impartidas por Komatsu
+  agenteId: number | 'kmex' | null
   cursoId: number | null
   modeloId: number | null
   anio: number | null
@@ -32,6 +34,7 @@ export interface IOpcion {
 export interface IOpcionesBuscador {
   empresas: IOpcion[]
   instructores: IOpcion[]
+  agentes: { id: number | 'kmex'; nombre: string }[]
   cursos: IOpcion[]
   modelos: IOpcion[]
   ubicaciones: IOpcion[]
@@ -50,6 +53,7 @@ interface IFilaComun {
   duracion: string
   estatus: string
   instructor: string | null
+  agente: string
   empresa: string | null
   tipoCapacitacion: string
   modalidad: string

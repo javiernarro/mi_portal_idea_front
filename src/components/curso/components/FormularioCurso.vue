@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import type { Props } from '../interfaces/props'
 import { schema } from '../helpers/schema'
 import { ErrorMessage, Field, useForm } from 'vee-validate'
@@ -62,8 +62,15 @@ const eliminarRequerimiento = (id: number) => {
   setFieldValue('requerimientosCursos', [...filtro])
 }
 
+// Licencia (Javier, 15-dic-2026): algunos cursos otorgan licencia con vigencia; avisos a los 90, 60 y 30 días
+const otorgaLicencia = ref<boolean>(!!curso?.licenciaMeses)
+const opcionesLicencia = [
+  { item: 'No', value: false },
+  { item: 'Sí', value: true },
+]
+
 const submit = handleSubmit((values: ICurso) => {
-  guardar(values)
+  guardar({ ...values, licenciaMeses: otorgaLicencia.value ? (values.licenciaMeses ?? null) : null })
 })
 </script>
 
@@ -137,6 +144,27 @@ const submit = handleSubmit((values: ICurso) => {
         <ErrorMessage name="tipo" class="text-red-500" />
       </div>
     </Field>
+
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label for="otorgaLicencia">Otorga licencia</label>
+        <v-select fluid :options="opcionesLicencia" optionLabel="item" optionValue="value" v-model="otorgaLicencia" />
+      </div>
+      <Field name="licenciaMeses" v-slot="{ field, meta, errors }" v-if="otorgaLicencia">
+        <div>
+          <label for="licenciaMeses">Vigencia (meses)</label>
+          <v-inputnumber
+            fluid
+            :min="1"
+            :max="120"
+            :modelValue="field.value"
+            @update:modelValue="field.onChange"
+            :invalid="meta.touched && errors.length > 0"
+          />
+          <ErrorMessage name="licenciaMeses" class="text-red-500" />
+        </div>
+      </Field>
+    </div>
 
     <Field name="requerimientosCursos">
       <RequerimientosCurso

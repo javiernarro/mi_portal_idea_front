@@ -2,3 +2,6 @@ allowBuilds:
   '@tsparticles/engine': true
   esbuild: true
   vue-demi: true
+# Agentes externos (Javier, 15-dic-2026): pdfjs-dist se usa en el navegador; no se instala su canvas nativo (Node).
+overrides:
+  "@napi-rs/canvas": "-"

@@ -15,6 +15,8 @@ export const schema = yup.object({
   tipo_curso: yup.string().default('interno').required('El campo es requerido'),
   // Javier 9-dic-2026: División; las capacitaciones anteriores pueden no tenerla
   division: yup.string().nullable().default('servicios'),
+  // Agentes externos (Javier, 15-dic-2026): null = impartida por Komatsu
+  agenteId: yup.number().nullable().default(null),
   cursoId: yup.number().required('El campo es requerido'),
   modeloId: yup.number().nullable(),
   ubicacionId: yup.number().nullable().required('El campo es requerido'),

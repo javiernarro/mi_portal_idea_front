@@ -6,6 +6,8 @@ import { FilterMatchMode } from '@primevue/core/api'
 import { pregunta } from '@/helper/mensajes'
 import usePdfsCertificados from '../composables/usePdfsCertificados'
 import { verificarPermiso } from '@/guards/verificarPermiso'
+import { guardarPdf } from '@/components/agente/helpers/descargar'
+import moment from 'moment'
 
 const { misCursos } = defineProps<PropsTabla>()
 
@@ -15,8 +17,25 @@ const aceptados = ref(new Set<number>())
 const tieneComentarios = (x: IClaseEmpleado) => x.comentarios !== null
 const comentariosPendientes = (x: IClaseEmpleado) =>
   tieneComentarios(x) && !aceptados.value.has(x.id!)
+// Agentes externos (Javier, 15-dic-2026): la DC-3 es la hoja que entregó el agente (si ya se cargó)
+const deAgente = (x: IClaseEmpleado) => !!x.clase?.agenteId
+const documento = (x: IClaseEmpleado, tipo: 'DC3' | 'DIPLOMA') => x.documentos?.some((d) => d.tipo === tipo)
 const puedeDescargar = (x: IClaseEmpleado) =>
-  !!x.aprobado && !!x.clase?.calificada && !comentariosPendientes(x)
+  deAgente(x)
+    ? !!x.aprobado && !!x.clase?.calificada && !!documento(x, 'DC3')
+    : !!x.aprobado && !!x.clase?.calificada && !comentariosPendientes(x)
+const agente = (x: IClaseEmpleado) => x.clase?.agente?.razonSocial ?? 'KOMATSU MAQUINARIAS MEXICO'
+const nombreArchivo = (x: IClaseEmpleado, tipo: string) => `${tipo} ${x.clase?.curso?.nombre ?? ''}`
+const bajarDeAgente = (x: IClaseEmpleado, tipo: 'DC3' | 'DIPLOMA') =>
+  guardarPdf(`/${tipo === 'DC3' ? 'constancia' : 'diploma'}-agente/${x.id}`, nombreArchivo(x, tipo === 'DC3' ? 'DC-3' : 'Diploma'))
+
+// Licencia (Javier, 15-dic-2026): vence = fin de la capacitación + meses del curso, solo si acreditó
+const vencimiento = (x: IClaseEmpleado) => {
+  const meses = x.clase?.curso?.licenciaMeses
+  if (!meses || !x.aprobado || !x.clase?.calificada || !x.clase?.fechaFinalizacion) return null
+  return moment(String(x.clase.fechaFinalizacion).slice(0, 10)).add(meses, 'months')
+}
+const diasLicencia = (x: IClaseEmpleado) => vencimiento(x)?.diff(moment().startOf('day'), 'days') ?? null
 const aceptarComentarios = (x: IClaseEmpleado) => {
   pregunta('Comentarios del instructor', `${x.comentarios}`).then(() => {
     aceptados.value = new Set(aceptados.value).add(x.id!)
@@ -27,14 +46,11 @@ const { descargarCertificados, descargando } = usePdfsCertificados()
 const certificadosSeleccionados = ref<IClaseEmpleado[]>([])
 
 const descargar = () => {
-  const certificados = certificadosSeleccionados.value
-    .map((x) => {
-      if (puedeDescargar(x)) {
-        return x.id
-      }
-    })
-    .filter((id): id is number => id !== undefined)
-  descargarCertificados(certificados)
+  const elegidos = certificadosSeleccionados.value.filter((x) => puedeDescargar(x))
+  descargarCertificados(
+    elegidos.filter((x) => !deAgente(x)).map((x) => x.id!),
+    elegidos.filter((x) => deAgente(x)).map((x) => ({ id: x.id!, nombre: nombreArchivo(x, 'DC-3') })),
+  )
 }
 
 const selectableItems = computed(() => {
@@ -131,6 +147,12 @@ const filters = ref({
         {{ data.clase!.fechaInicio }}
       </template>
     </v-column>
+    <v-column
+      header="Agente capacitador"
+      sortable
+      :field="(d: IClaseEmpleado) => agente(d)"
+      :sortField="(d: IClaseEmpleado) => agente(d)"
+    />
     <v-column header="Progreso" sortable>
       <template #body="{ data }: { data: IClaseEmpleado }">
         <v-tag :value="estatusClase(data.clase!.estatus)" severity="info" class="w-full" />
@@ -139,7 +161,7 @@ const filters = ref({
 
     <v-column header="Calificacion" sortable>
       <template #body="{ data }: { data: IClaseEmpleado }">
-        {{ data.calificacion }}
+        {{ deAgente(data) && (data.calificacion === null || data.calificacion === undefined) ? '—' : data.calificacion }}
       </template>
     </v-column>
     <v-column header="Estado" sortable>
@@ -154,6 +176,17 @@ const filters = ref({
       </template>
     </v-column>
 
+    <v-column header="Licencia" v-if="misCursos?.some((x) => x.clase?.curso?.licenciaMeses)">
+      <template #body="{ data }: { data: IClaseEmpleado }">
+        <v-tag
+          v-if="vencimiento(data)"
+          class="w-full"
+          :severity="diasLicencia(data)! < 0 ? 'danger' : diasLicencia(data)! <= 90 ? 'warn' : 'success'"
+          :value="`${diasLicencia(data)! < 0 ? 'Vencida' : 'Vence'} ${vencimiento(data)!.format('DD/MM/YYYY')}`"
+        />
+      </template>
+    </v-column>
+
     <v-column header="Comentarios" :style="{ width: '300px' }">
       <template #body="{ data }: { data: IClaseEmpleado }">
         <v-textarea fluid v-model="data.comentarios" disabled />
@@ -163,12 +196,29 @@ const filters = ref({
     <v-column header="Descargar DC3" v-if="verificarPermiso('Empleados.Descargar.DC3')">
       <template #body="{ data }: { data: IClaseEmpleado }">
         <div class="flex justify-center">
+          <template v-if="deAgente(data)">
+            <v-button
+              icon="pi pi-file-pdf"
+              severity="danger"
+              size="small"
+              v-if="puedeDescargar(data)"
+              @click="bajarDeAgente(data, 'DC3')"
+            />
+            <v-button
+              icon="pi pi-trophy"
+              size="small"
+              text
+              v-if="documento(data, 'DIPLOMA')"
+              v-tooltip.top="'Diploma'"
+              @click="bajarDeAgente(data, 'DIPLOMA')"
+            />
+          </template>
           <router-link
             :to="{
               name: !empleado ? 'certificado-pdf' : 'certificado-empleado-pdf',
               params: { id: data.id },
             }"
-            v-if="puedeDescargar(data)"
+            v-else-if="puedeDescargar(data)"
           >
             <v-button icon="pi pi-file-pdf" severity="danger" size="small" />
           </router-link>
@@ -176,7 +226,7 @@ const filters = ref({
             icon="pi pi-check"
             size="small"
             @click="aceptarComentarios(data)"
-            v-if="comentariosPendientes(data) && data.clase?.calificada"
+            v-if="!deAgente(data) && comentariosPendientes(data) && data.clase?.calificada"
           />
         </div>
       </template>

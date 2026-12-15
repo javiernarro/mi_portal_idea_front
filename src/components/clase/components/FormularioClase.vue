@@ -22,6 +22,8 @@ import { VALORES_INICIALES_CLASE as INICIAL } from '../helpers/valoresIniciales'
 import { schema } from '../helpers/schema'
 import type { IClase } from '../interfaces/clase'
 import type { Props } from '../interfaces/props'
+import { verificarPermiso } from '@/guards/verificarPermiso'
+import { useAgentesActivos } from '@/components/agente/composables/useAgentes'
 
 const { clase, guardar } = defineProps<Props>()
 const { empresas, buscarEmpresa } = useEmpresasPorNombre()
@@ -32,6 +34,18 @@ const { ocupaciones, buscarOcupacion } = useOcupacionesPorNombre()
 const { areasTematicas, buscarAreaTematica } = useAreasTematicasPorNombre()
 const { ordenes, estatus } = useOrdenes()
 const { modelos, buscarModelo } = useModelosPorNombre()
+
+// Agentes capacitadores externos (Javier, 15-dic-2026): solo quien carga sus documentos elige el agente
+const puedeElegirAgente = verificarPermiso('Clases.Cargar.DocumentosAgente')
+const { data: agentesActivos } = useAgentesActivos(puedeElegirAgente)
+const opcionesAgente = computed(() => [
+  { item: 'KOMATSU MAQUINARIAS MEXICO', value: null },
+  ...(agentesActivos.value ?? []).map((a) => ({ item: a.razonSocial, value: a.id })),
+  // Si la capacitación ya tiene un agente que hoy está desactivado, se sigue mostrando
+  ...(clase?.agenteId && !(agentesActivos.value ?? []).some((a) => a.id === clase.agenteId)
+    ? [{ item: clase.agente?.razonSocial ?? `Agente #${clase.agenteId}`, value: clase.agenteId }]
+    : []),
+])
 
 estatus.value = clase?.estatus === undefined ? 'Liberada' : 'Cerrada'
 
@@ -224,7 +238,10 @@ const submit = handleSubmit((values: IClase) => {
     fechaFinalizacion: normalizarFecha(values.fechaFinalizacion),
     horaInicio: normalizarHora(values.horaInicio, 1),
     horaFinalizacion: normalizarHora(values.horaFinalizacion, 2),
-  }
+  } as Record<string, unknown>
+  // Sin el permiso no se manda el agente (el servidor lo rechazaría); se conserva el que tenga la capacitación
+  if (!puedeElegirAgente) delete datos.agenteId
+  else datos.agenteId = values.agenteId ?? null
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   guardar?.(datos as any)
 })
@@ -295,6 +312,25 @@ onMounted(() => {
           :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
         />
         <ErrorMessage name="empresaId" class="text-red-500" />
+      </div>
+    </Field>
+
+    <Field name="agenteId" v-slot="{ field, meta, errors }" v-if="puedeElegirAgente">
+      <div>
+        <label for="agenteId">Impartida por (agente capacitador)</label>
+        <v-select
+          fluid
+          :options="opcionesAgente"
+          optionLabel="item"
+          optionValue="value"
+          :modelValue="field.value ?? null"
+          @update:modelValue="field.onChange"
+          :invalid="meta.touched && errors.length > 0"
+        />
+        <small v-if="values.agenteId">
+          Los instructores deben ser del agente. No se califica: se cargan sus DC-3 al terminar.
+        </small>
+        <ErrorMessage name="agenteId" class="text-red-500" />
       </div>
     </Field>
 

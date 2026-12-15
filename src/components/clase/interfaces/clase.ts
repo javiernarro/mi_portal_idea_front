@@ -28,6 +28,9 @@ export interface IClase {
   division?: 'ems' | 'servicios' | null
   empresa: IEmpresa
   archivos: boolean
+  // Agente capacitador externo (Javier, 15-dic-2026); null = Komatsu
+  agenteId?: number | null
+  agente?: { id: number; razonSocial: string } | null
 
   representanteEmpresaId: number
   representanteEmpresa: IEmpleado

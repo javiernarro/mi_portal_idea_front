@@ -11,6 +11,8 @@ export interface IClaseEmpleado {
   aprobado?: boolean
   comentarios?: string
   aceptarComentarios?: boolean
+  // DC-3 / diploma del agente capacitador (Javier, 15-dic-2026)
+  documentos?: { id: number; tipo: 'DC3' | 'DIPLOMA' }[]
   createdAt?: Date
   updatedAt?: Date
 }

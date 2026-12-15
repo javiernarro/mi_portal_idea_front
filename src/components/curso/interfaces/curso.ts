@@ -7,5 +7,7 @@ export interface ICurso {
   modalidad: 'cek' | 'elearning'
   nombre: string
   estatus: boolean
+  // Javier 15-dic-2026: algunos cursos otorgan licencia con vigencia (p. ej. montacargas 12 meses)
+  licenciaMeses?: number | null
   requerimientosCursos: IRequerimientoCurso[]
 }

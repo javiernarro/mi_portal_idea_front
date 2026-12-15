@@ -9,6 +9,7 @@ const vacios = (): IFiltrosBuscador => ({
   texto: '',
   empresaId: null,
   instructorId: null,
+  agenteId: null,
   cursoId: null,
   modeloId: null,
   anio: null,
@@ -30,6 +31,7 @@ const vacios = (): IFiltrosBuscador => ({
 /** Filtros que solo están en la búsqueda avanzada (para mostrar cuántos hay puestos). */
 const AVANZADOS: (keyof IFiltrosBuscador)[] = [
   'tipoCapacitacion',
+  'agenteId',
   'modalidad',
   'division',
   'ubicacionId',
@@ -54,9 +56,9 @@ export const aParametros = (f: IFiltrosBuscador): Record<string, string> => {
   return p
 }
 
-export const useBuscador = () => {
+export const useBuscador = (inicial: Partial<IFiltrosBuscador> = {}) => {
   // Lo que está escrito en pantalla, y lo que se buscó (el texto espera a que se deje de escribir)
-  const filtros = reactive<IFiltrosBuscador>(vacios())
+  const filtros = reactive<IFiltrosBuscador>({ ...vacios(), ...inicial })
   const aplicados = ref<Record<string, string>>(aParametros(filtros))
   let espera: ReturnType<typeof setTimeout> | undefined
 

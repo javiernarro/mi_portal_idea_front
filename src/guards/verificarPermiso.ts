@@ -27,6 +27,7 @@ export const verificarSiMostrarGestion = () => {
   const areasTematicas = verificarPermiso('AreasTematicas.Ver')
   const modelos = verificarPermiso('Modelos.Ver')
   const ordenes = verificarPermiso('Ordenes.Ver')
+  const agentes = verificarPermiso('Agentes.Ver')
 
   if (
     empleados ||
@@ -40,7 +41,8 @@ export const verificarSiMostrarGestion = () => {
     ocupacionesEspecificas ||
     areasTematicas ||
     modelos ||
-    ordenes
+    ordenes ||
+    agentes
   ) {
     return true
   }

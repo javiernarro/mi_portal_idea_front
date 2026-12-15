@@ -28,6 +28,7 @@
     "fflate": "0.8.2",
     "moment": "^2.30.1",
     "oh-vue-icons": "^1.0.0-rc3",
+    "pdfjs-dist": "6.5.438",
     "pdfmake": "^0.2.20",
     "pinia": "^3.0.3",
     "primeicons": "^7.0.0",

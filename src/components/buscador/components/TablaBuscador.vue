@@ -2,12 +2,13 @@
 // Buscador de capacitaciones (Javier, 9-dic-2026): búsqueda sencilla arriba y búsqueda avanzada en ventana.
 // Mismo diseño que las tablas de Empleados y Consulta Re-Cat.
 import { computed, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { verificarPermiso } from '@/guards/verificarPermiso'
 import { useBuscador } from '../composables/useBuscador'
 import type { IFilaCapacitacion, IFilaPersona } from '../interfaces/buscador'
 
 const router = useRouter()
+const cursoDelAviso = String(useRoute().query.cursoId ?? '')
 const puedeExportar = verificarPermiso('BuscadorCapacitaciones.Exportar')
 const puedeVerCalendario = verificarPermiso('Clases.Ver')
 
@@ -22,7 +23,8 @@ const {
   cargando,
   exportar,
   exportando,
-} = useBuscador()
+  // Aviso de licencias por vencer (Javier, 15-dic-2026): llega con ?cursoId= para ver a quién reprogramar
+} = useBuscador(/^\d{1,9}$/.test(cursoDelAviso) ? { cursoId: Number(cursoDelAviso), vista: 'persona' } : {})
 
 const avanzada = ref(false)
 const buscarAvanzada = () => {
@@ -221,6 +223,7 @@ const verEnCalendario = (fila: { fechaInicio: string }) =>
       </template>
     </v-column>
     <v-column field="instructor" header="Instructor" sortable />
+    <v-column field="agente" header="Agente capacitador" sortable />
     <v-column field="empresa" header="Empresa" sortable />
     <v-column field="tipoCapacitacion" header="Tipo de capacitación" sortable />
     <v-column field="modalidad" header="Modalidad" sortable />
@@ -274,6 +277,7 @@ const verEnCalendario = (fila: { fechaInicio: string }) =>
       </template>
     </v-column>
     <v-column field="instructor" header="Instructor" sortable />
+    <v-column field="agente" header="Agente capacitador" sortable />
     <v-column field="empresa" header="Empresa" sortable />
     <v-column field="modalidad" header="Modalidad" sortable />
     <v-column field="division" header="División" sortable />
@@ -285,6 +289,10 @@ const verEnCalendario = (fila: { fechaInicio: string }) =>
       <div>
         <label>Tipo de capacitación</label>
         <v-select fluid v-model="filtros.tipoCapacitacion" :options="opcionesTipo" optionLabel="item" optionValue="value" showClear />
+      </div>
+      <div>
+        <label>Agente capacitador</label>
+        <v-select fluid v-model="filtros.agenteId" :options="opciones?.agentes ?? []" optionLabel="nombre" optionValue="id" showClear filter />
       </div>
       <div>
         <label>Modalidad de capacitación</label>

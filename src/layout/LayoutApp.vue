@@ -81,6 +81,12 @@ const menu = computed(() => {
           hidden: !verificarPermiso('Empresas.Ver'),
         },
         {
+          href: '/agentes',
+          title: 'Agentes capacitadores',
+          icon: 'pi pi-verified',
+          hidden: !verificarPermiso('Agentes.Ver'),
+        },
+        {
           href: '/sucursales',
           title: 'Sucursales',
           icon: 'pi pi-warehouse',

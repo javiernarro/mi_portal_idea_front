@@ -4,6 +4,15 @@ import type { IClaseEmpleado } from '@/components/clase/interfaces/clase_emplead
 import { zipSync } from 'fflate'
 import moment from 'moment'
 import usePdf from './usePdf'
+import { descargarPdf } from '@/components/agente/services/agente'
+
+/** DC-3 de agente capacitador: el PDF que entregó el agente (se pide con la sesión y el permiso). */
+export interface DeAgente {
+  id: number
+  nombre: string
+}
+const bytesDeAgente = async (x: DeAgente) =>
+  new Uint8Array(await (await descargarPdf(`/constancia-agente/${x.id}`)).arrayBuffer())
 
 // Caracteres que Windows no acepta en nombres de archivo (y "/" que crearía carpetas dentro del .zip)
 const limpiarNombre = (nombre: string) =>
@@ -33,7 +42,7 @@ const guardarArchivo = (bytes: Uint8Array, nombre: string, tipo: string) => {
 const usePdfsCertificados = () => {
   const { descargar, bytesPdf } = usePdf()
 
-  const armarZip = async (data: IClaseEmpleado[]) => {
+  const armarZip = async (data: IClaseEmpleado[], agentes: DeAgente[] = []) => {
     const archivos: Record<string, [Uint8Array, { level: 0 }]> = {}
     const personas = new Set<string>()
     // Uno por uno para no saturar la memoria del navegador
@@ -47,6 +56,12 @@ const usePdfsCertificados = () => {
       // Los PDF ya vienen comprimidos: se guardan tal cual (más rápido, mismo tamaño)
       archivos[archivo] = [bytes, { level: 0 }]
     }
+    for (const x of agentes) {
+      const base = limpiarNombre(x.nombre)
+      let archivo = `${base}.pdf`
+      for (let n = 2; archivos[archivo]; n++) archivo = `${base} (${n}).pdf`
+      archivos[archivo] = [await bytesDeAgente(x), { level: 0 }]
+    }
     const fecha = moment().format('YYYY-MM-DD')
     const quien = personas.size === 1 ? `${[...personas][0]} ` : ''
     guardarArchivo(zipSync(archivos), `DC-3 ${quien}${fecha}.zip`, 'application/zip')
@@ -54,16 +69,18 @@ const usePdfsCertificados = () => {
 
   const certificados = useMutation({
     mutationKey: ['getCertificadosPdf'],
-    mutationFn: async (payload: number[]) => {
-      const data = await getCertificadosPdf(payload)
-      if (data.length === 1) await descargar(data[0]!)
-      else if (data.length > 1) await armarZip(data)
+    mutationFn: async ({ internos, agentes }: { internos: number[]; agentes: DeAgente[] }) => {
+      const data = internos.length ? await getCertificadosPdf(internos) : []
+      if (data.length === 1 && !agentes.length) await descargar(data[0]!)
+      else if (!data.length && agentes.length === 1) {
+        guardarArchivo(await bytesDeAgente(agentes[0]!), `${limpiarNombre(agentes[0]!.nombre)}.pdf`, 'application/pdf')
+      } else if (data.length + agentes.length > 1) await armarZip(data, agentes)
       return data
     },
   })
 
-  const descargarCertificados = (payload: number[]) => {
-    certificados.mutate(payload)
+  const descargarCertificados = (internos: number[], agentes: DeAgente[] = []) => {
+    certificados.mutate({ internos, agentes })
   }
 
   return {

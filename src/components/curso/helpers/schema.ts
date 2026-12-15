@@ -16,6 +16,13 @@ export const schema = yup.object({
     .required('El campo es requerido.'),
   nombre: yup.string().required('El campo es requerido'),
   estatus: yup.boolean().default(true).required('El campo es requerido'),
+  licenciaMeses: yup
+    .number()
+    .integer('Solo meses completos')
+    .min(1, 'Mínimo 1 mes')
+    .max(120, 'Máximo 120 meses')
+    .nullable()
+    .default(null),
   requerimientosCursos: yup.array<IRequerimientoCurso[]>().when('tipo', (tipo, schema) => {
     // if (tipo[0] === 'interno') {
     //   return schema.min(1, 'Debe tener al menos una ocupación')

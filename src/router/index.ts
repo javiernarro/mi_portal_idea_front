@@ -9,6 +9,7 @@ import { cursoRutas } from '@/components/curso/router'
 import { departamentoRouter } from '@/components/departamento/router'
 import { empleadoRutas } from '@/components/empleado/router'
 import { empresaRutas } from '@/components/empresa/router'
+import { agenteRutas, documentosAgenteRuta } from '@/components/agente/router'
 import { misCursosRutas } from '@/components/misCursos/router'
 import { modeloRutas } from '@/components/modelo/router'
 import { ocupacionRutas } from '@/components/ocupacion/router'
@@ -75,6 +76,12 @@ const router = createRouter({
       ...empresaRutas,
       path: '/empresas',
     },
+    {
+      // Agentes capacitadores externos (Javier, 15-dic-2026)
+      ...agenteRutas,
+      path: '/agentes',
+    },
+    documentosAgenteRuta,
     {
       ...misCursosRutas,
       path: '/mis-cursos',
