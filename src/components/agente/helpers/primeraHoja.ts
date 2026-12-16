@@ -3,7 +3,7 @@
 export const dibujarPrimeraHoja = async (archivo: File, canvas: HTMLCanvasElement, anchoMax = 700) => {
   const pdfjs = await import('pdfjs-dist')
   pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
-  const tarea = pdfjs.getDocument({ data: new Uint8Array(await archivo.arrayBuffer()) })
+  const tarea = pdfjs.getDocument({ data: new Uint8Array(await archivo.arrayBuffer()), isEvalSupported: false })
   try {
     const doc = await tarea.promise
     const hoja = await doc.getPage(1)
@@ -21,7 +21,7 @@ export const dibujarPrimeraHoja = async (archivo: File, canvas: HTMLCanvasElemen
 export const contarHojas = async (archivo: File) => {
   const pdfjs = await import('pdfjs-dist')
   pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
-  const tarea = pdfjs.getDocument({ data: new Uint8Array(await archivo.arrayBuffer()) })
+  const tarea = pdfjs.getDocument({ data: new Uint8Array(await archivo.arrayBuffer()), isEvalSupported: false })
   try {
     return (await tarea.promise).numPages
   } finally {

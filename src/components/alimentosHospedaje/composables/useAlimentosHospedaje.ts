@@ -1,3 +1,4 @@
+import { leerSesion } from '@/helper/sesionLocal'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, type Ref } from 'vue'
 import type { AxiosError } from 'axios'
@@ -31,12 +32,7 @@ import { hoyISO, inicioSemana, sumarDias } from '../helpers/fechas'
 
 /** Perfil de la sesion. Editar reservas y pedir alimentos de fin de semana es solo del administrador. */
 const esAdministrador = () => {
-  try {
-    const data = JSON.parse(localStorage.getItem('empleado') || 'null')?.data
-    return data?.perfil?.nombre === 'ADMIN'
-  } catch {
-    return false
-  }
+  return leerSesion()?.data.perfil.nombre === 'ADMIN'
 }
 
 export const usePermisosAH = () => ({

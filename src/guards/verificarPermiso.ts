@@ -1,18 +1,8 @@
-import type { IEmpleado } from '@/components/empleado/interfaces/empleado'
+import { leerSesion } from '@/helper/sesionLocal'
 
-export const verificarPermiso = (permiso: string) => {
-  const storage = localStorage.getItem('empleado')
-  if (storage === null) {
-    return false
-  }
-  const data = JSON.parse(storage || '').data as IEmpleado
-  const permisos = data.perfil.perfilesPermisos
-  const verificar = permisos.find((x) => x.permiso!.nombre === permiso)
-  if (verificar === undefined) {
-    return false
-  }
-  return true
-}
+// Revisión F12 (16-dic-2026): los permisos vienen del servidor y viven solo en memoria (ver sesionLocal.ts)
+export const verificarPermiso = (permiso: string) =>
+  !!leerSesion()?.data.perfil.perfilesPermisos.some((x) => x.permiso.nombre === permiso)
 
 export const verificarSiMostrarGestion = () => {
   const empleados = verificarPermiso('Empleados.Ver')
@@ -64,9 +54,5 @@ export const verificarSiMostrarCapacitacion = () => {
 
 /** true si la sesión es del perfil ADMIN (Administrador). */
 export const esAdmin = () => {
-  try {
-    return JSON.parse(localStorage.getItem('empleado') || 'null')?.data?.perfil?.nombre === 'ADMIN'
-  } catch {
-    return false
-  }
+  return leerSesion()?.data.perfil.nombre === 'ADMIN'
 }

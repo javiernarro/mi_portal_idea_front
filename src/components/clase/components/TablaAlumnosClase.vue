@@ -70,7 +70,8 @@ const agregarAlumno = (payload: IEmpleado) => {
         </span>
       </template>
     </v-column>
-    <v-column field="empleado.curp" header="CURP" sortable />
+    <!-- Javier, 16-dic-2026: la CURP de los demás solo con "Clases.Ver.CURP" (el servidor tampoco la envía) -->
+    <v-column v-if="verificarPermiso('Clases.Ver.CURP')" field="empleado.curp" header="CURP" sortable />
     <v-column field="empleado.cargo.nombre" header="Cargo" sortable />
     <v-column field="empleado.sucursal.nombre" header="Sucursal" sortable />
 

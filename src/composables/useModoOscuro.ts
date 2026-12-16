@@ -1,55 +1,44 @@
 import { ref, watch } from 'vue'
+import { api_mi_portal } from '@/api'
+import { actualizarSesion, leerSesion } from '@/helper/sesionLocal'
 
 // Modo oscuro solo de la interfaz. Los PDF (DC-3, certificados) no se ven afectados.
 //
-// Reglas:
-// - Predeterminado: CLARO (primera vez, otro usuario, incognito o sin sesion).
-//   No se copia el tema del sistema operativo ni del navegador.
-// - La preferencia se guarda en ESTE navegador y POR USUARIO (no en la base de datos).
-// - Al iniciar sesion se aplica la preferencia de ese usuario; al salir vuelve a claro.
-const PREFIJO = 'mi-portal-tema:'
-const CLAVE_ANTERIOR = 'mi-portal-modo-oscuro' // version previa (global, sin usuario)
+// Revisión F12 (Javier, 16-dic-2026, punto 5): la preferencia de cada usuario se guarda en SU CUENTA (servidor),
+// ya no en el navegador por número de usuario. Así no quedan en el equipo los ids de quienes lo usaron, y el tema
+// sigue a la persona en cualquier computadora.
+// - En el navegador solo queda "el último tema usado en este equipo" (sin id), para la pantalla de inicio de sesión
+//   y para pintar sin parpadeo antes de que llegue la sesión (public/tema-inicial.js).
+// - Predeterminado: CLARO. No se copia el tema del sistema operativo ni del navegador.
+const ULTIMO = 'mi-portal-tema'
+const ANTERIORES = /^mi-portal-(tema:|modo-oscuro$)/ // claves de versiones anteriores (con id de usuario)
 const CLASE = 'app-dark'
 
-const idUsuarioActual = (): string | null => {
+const leerUltimo = (): boolean => {
   try {
-    const guardado = localStorage.getItem('empleado')
-    if (!guardado) return null
-    const id = JSON.parse(guardado)?.data?.id
-    return id === undefined || id === null ? null : String(id)
-  } catch {
-    return null
-  }
-}
-
-// Bug conocido (antes de la auditoría): la pantalla de inicio de sesión siempre salía en claro.
-// Ahora, sin sesión, se usa el último tema elegido en este equipo.
-const ULTIMO = PREFIJO + 'ultimo'
-
-const leerPreferencia = (idUsuario: string | null): boolean => {
-  try {
-    return localStorage.getItem(idUsuario ? PREFIJO + idUsuario : ULTIMO) === 'oscuro'
+    return localStorage.getItem(ULTIMO) === 'oscuro'
   } catch {
     return false
   }
 }
 
-const guardarPreferencia = (idUsuario: string | null, valor: boolean) => {
+const guardarUltimo = (valor: boolean) => {
   try {
     localStorage.setItem(ULTIMO, valor ? 'oscuro' : 'claro')
-    if (idUsuario) localStorage.setItem(PREFIJO + idUsuario, valor ? 'oscuro' : 'claro')
   } catch {
     /* sin acceso a localStorage: el tema solo dura mientras la pagina este abierta */
   }
 }
 
 try {
-  localStorage.removeItem(CLAVE_ANTERIOR)
+  Object.keys(localStorage)
+    .filter((k) => ANTERIORES.test(k))
+    .forEach((k) => localStorage.removeItem(k))
 } catch {
   /* sin acceso a localStorage */
 }
 
-const oscuro = ref<boolean>(leerPreferencia(idUsuarioActual()))
+const oscuro = ref<boolean>(leerUltimo())
 
 const aplicar = (valor: boolean) => {
   document.documentElement.classList.toggle(CLASE, valor)
@@ -58,21 +47,27 @@ const aplicar = (valor: boolean) => {
 aplicar(oscuro.value)
 watch(oscuro, aplicar)
 
-/** Al iniciar sesion: aplica la preferencia guardada de ese usuario (o claro si no tiene). */
+/** Al iniciar sesión o abrir el portal con sesión: aplica el tema guardado en la cuenta. */
 export const aplicarTemaDelUsuario = () => {
-  oscuro.value = leerPreferencia(idUsuarioActual())
-  guardarPreferencia(null, oscuro.value)
+  const s = leerSesion()
+  if (!s) return
+  oscuro.value = s.tema === 'oscuro'
+  guardarUltimo(oscuro.value)
 }
 
 /** Al cerrar sesion: la pantalla de inicio conserva el último tema de este equipo. */
 export const restablecerTemaClaro = () => {
-  oscuro.value = leerPreferencia(null)
+  oscuro.value = leerUltimo()
 }
 
 const useModoOscuro = () => {
   const alternar = () => {
     oscuro.value = !oscuro.value
-    guardarPreferencia(idUsuarioActual(), oscuro.value)
+    guardarUltimo(oscuro.value)
+    const tema = oscuro.value ? 'oscuro' : 'claro'
+    actualizarSesion({ tema })
+    // Solo se escribe cuando la persona cambia el tema (no en cada página)
+    if (leerSesion()) api_mi_portal.put('/sesion/tema', { tema }).catch(() => undefined)
   }
   return { oscuro, alternar }
 }

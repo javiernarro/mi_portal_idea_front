@@ -1,3 +1,4 @@
+import { actualizarSesion, leerSesion } from '@/helper/sesionLocal'
 import * as yup from 'yup'
 
 // Punto 10: las mismas reglas que revisa el servidor (el servidor además revisa datos personales e historial)
@@ -34,18 +35,9 @@ export const schemaCambiarPassword = yup.object({
 
 /** true si el inicio de sesión indicó que debe cambiar la contraseña antes de continuar. */
 export const debeCambiarPassword = () => {
-  try {
-    return !!JSON.parse(localStorage.getItem('empleado') ?? 'null')?.debeCambiarPassword
-  } catch {
-    return false
-  }
+  return !!leerSesion()?.debeCambiarPassword
 }
 
 export const marcarPasswordCambiada = () => {
-  try {
-    const e = JSON.parse(localStorage.getItem('empleado') ?? 'null')
-    if (e) localStorage.setItem('empleado', JSON.stringify({ ...e, debeCambiarPassword: false }))
-  } catch {
-    /* sin sesión guardada */
-  }
+  actualizarSesion({ debeCambiarPassword: false })
 }

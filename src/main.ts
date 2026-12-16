@@ -1,5 +1,6 @@
 import './assets/main.css'
-import { minimizarSesionGuardada } from './helper/sesionLocal'
+import { cargarSesionDelServidor, escucharSalidaEnOtrasPestanas } from './helper/sesionLocal'
+import { aplicarTemaDelUsuario } from '@/composables/useModoOscuro'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import PrimeVue from 'primevue/config'
@@ -200,16 +201,17 @@ app.component('v-fileupload', FileUpload)
 
 app.use(createPinia())
 
-app.use(router)
-
-app.mount('#app')
+// Revisión F12 (16-dic-2026): antes de abrir cualquier pantalla se pide la sesión al servidor
+// (el navegador ya no guarda perfil ni permisos)
+const iniciar = async () => {
+  await cargarSesionDelServidor()
+  aplicarTemaDelUsuario()
+  app.use(router)
+  app.mount('#app')
+}
+void iniciar()
 
 // P1: al salir (o cerrarse la sesión) en una pestaña, las demás pestañas del portal también se cierran
-window.addEventListener('storage', (e) => {
-  if (e.key === 'empleado' && e.newValue === null && window.location.pathname !== '/') {
-    window.location.assign('/')
-  }
+escucharSalidaEnOtrasPestanas(() => {
+  if (window.location.pathname !== '/') window.location.assign('/')
 })
-
-// Lote 2 de seguridad: reduce lo guardado en el navegador por versiones anteriores
-minimizarSesionGuardada()

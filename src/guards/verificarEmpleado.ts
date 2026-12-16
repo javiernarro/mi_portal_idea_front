@@ -1,9 +1,4 @@
-export const verificarEmpleado = async () => {
-  const storage = localStorage.getItem('empleado')
-  if (storage === null) {
-    return false
-  }
+import { leerSesion } from '@/helper/sesionLocal'
 
-  const user_data = JSON.parse(storage || '')
-  return user_data
-}
+/** La sesión abierta (en memoria, pedida al servidor al abrir el portal) o false. */
+export const verificarEmpleado = async () => leerSesion() ?? false

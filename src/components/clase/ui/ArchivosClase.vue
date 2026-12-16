@@ -7,17 +7,12 @@ import useGuardarArchivosClase from '../composables/useGuardarArchivosClase'
 import TablaArchivosClase from '../components/TablaArchivosClase.vue'
 import { useRoute } from 'vue-router'
 import { verificarPermiso } from '@/guards/verificarPermiso'
+import { leerSesion } from '@/helper/sesionLocal'
 
 const visible = ref<boolean>(true)
 const { params } = useRoute()
 const { archivosClase, isLoading } = useArchivosClase(+params.id!)
-const esAdmin = () => {
-  try {
-    return JSON.parse(localStorage.getItem('empleado') ?? 'null')?.data?.perfil?.nombre === 'ADMIN'
-  } catch {
-    return false
-  }
-}
+const esAdmin = () => leerSesion()?.data.perfil.nombre === 'ADMIN'
 // Solo los perfiles con permiso para subir archivos ven el formulario de carga;
 // los demas (p. ej. Consulta o Jefe) solo ven y descargan la lista.
 // Punto 21: la carga es una sola vez; despues solo el Administrador puede agregar mas.

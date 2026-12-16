@@ -37,6 +37,9 @@ const { modelos, buscarModelo } = useModelosPorNombre()
 
 // Agentes capacitadores externos (Javier, 15-dic-2026): solo quien carga sus documentos elige el agente
 const puedeElegirAgente = verificarPermiso('Clases.Cargar.DocumentosAgente')
+// Javier, 16-dic-2026: los demás ven quién impartió la capacitación (solo lectura) si su perfil tiene "Clases.Ver.Agente"
+const soloVerAgente = !puedeElegirAgente && verificarPermiso('Clases.Ver.Agente')
+const impartidaPor = computed(() => clase?.agente?.razonSocial ?? 'KOMATSU MAQUINARIAS MEXICO')
 const { data: agentesActivos } = useAgentesActivos(puedeElegirAgente)
 // PrimeVue no muestra una opción cuyo valor es null: KMex usa 0 en pantalla y se guarda como null
 const AGENTE_KMEX = 0
@@ -336,6 +339,11 @@ onMounted(() => {
         <ErrorMessage name="agenteId" class="text-red-500" />
       </div>
     </Field>
+
+    <div v-if="soloVerAgente && clase">
+      <label for="impartidaPor">Impartida por (agente capacitador)</label>
+      <v-inputtext id="impartidaPor" fluid :modelValue="impartidaPor" disabled />
+    </div>
 
     <div class="grid grid-cols-2 gap-3">
       <Field name="fechaInicio" v-slot="{ field, meta, errors }">

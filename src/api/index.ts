@@ -1,5 +1,6 @@
 import axios from 'axios'
 import Swal from 'sweetalert2'
+import { borrarSesion, leerSesion } from '@/helper/sesionLocal'
 
 export const apiUrl = import.meta.env.VITE_API_URL
 
@@ -12,8 +13,8 @@ export const api_mi_portal = axios.create({
 
 /** La sesión se cerró en el servidor (inactividad, otro dispositivo, etc.): se avisa y vuelve al inicio. */
 export const sesionCerrada = (mensaje?: string) => {
-  const habia = localStorage.getItem('empleado') !== null
-  localStorage.removeItem('empleado')
+  const habia = leerSesion() !== null
+  borrarSesion()
   if (!habia || window.location.pathname === '/') return
   Swal.fire({
     icon: 'info',
