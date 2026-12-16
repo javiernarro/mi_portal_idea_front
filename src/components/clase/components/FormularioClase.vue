@@ -326,6 +326,7 @@ onMounted(() => {
           optionLabel="item"
           optionValue="value"
           :modelValue="field.value ?? AGENTE_KMEX"
+          :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
           @update:modelValue="(v: number | null) => field.onChange(v || null)"
           :invalid="meta.touched && errors.length > 0"
         />
