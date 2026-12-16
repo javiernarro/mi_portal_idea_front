@@ -143,6 +143,17 @@ const { handleSubmit, values, setFieldValue } = useForm<IClase>({
   validationSchema: schema,
 })
 
+// Javier 16-dic-2026: si el curso es de Almacén, la División es Almacén y no se cambia; Almacén solo con esos cursos
+const cursoAlmacen = ref<boolean>(clase?.curso?.division === 'almacen')
+const opcionesDivision = computed(() =>
+  cursoAlmacen.value ? [{ item: 'Almacén', value: 'almacen' }] : division.value,
+)
+const elegirCursoDivision = (curso: ICurso) => {
+  cursoAlmacen.value = curso.division === 'almacen'
+  if (cursoAlmacen.value) setFieldValue('division', 'almacen')
+  else if (values.division === 'almacen') setFieldValue('division', 'servicios')
+}
+
 const horaAMinutos = (valor: unknown): number | null => {
   if (!valor) return null
   if (valor instanceof Date) return valor.getHours() * 60 + valor.getMinutes()
@@ -429,7 +440,7 @@ onMounted(() => {
         </div>
       </Field>
 
-      <!-- Javier 9-dic-2026: División (EMS o Servicios) -->
+      <!-- Javier 9-dic-2026: División (EMS o Servicios). 16-dic-2026: Almacén la pone el curso -->
       <Field name="division" v-slot="{ field, meta, errors }">
         <div>
           <label for="division">División</label>
@@ -437,11 +448,11 @@ onMounted(() => {
             fluid
             optionLabel="item"
             optionValue="value"
-            :options="division"
+            :options="opcionesDivision"
             :modelValue="field.value"
             @update:modelValue="field.onChange"
             :invalid="meta.touched && errors.length > 0"
-            :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+            :disabled="cursoAlmacen || clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
           />
           <ErrorMessage name="division" class="text-red-500" />
         </div>
@@ -528,6 +539,7 @@ onMounted(() => {
               (curso: ICurso) => {
                 if (typeof curso === 'object') {
                   setFieldValue('cursoId', curso.id)
+                  elegirCursoDivision(curso)
                 }
               }
             "

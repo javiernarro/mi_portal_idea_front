@@ -11,7 +11,7 @@ import { useToast } from 'primevue'
 import useDatos from '@/composables/useDatos'
 
 const { curso, guardar } = defineProps<Props>()
-const { activo, tipoCurso, modalidadCurso } = useDatos()
+const { activo, tipoCurso, modalidadCurso, divisionCurso } = useDatos()
 const toast = useToast()
 
 const initialValues = computed(() => {
@@ -129,21 +129,42 @@ const submit = handleSubmit((values: ICurso) => {
       </div>
     </Field>
 
-    <Field name="estatus" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="estatus">Estatus</label>
-        <v-select
-          fluid
-          :options="activo"
-          optionLabel="item"
-          optionValue="value"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="tipo" class="text-red-500" />
-      </div>
-    </Field>
+    <!-- Javier 16-dic-2026: estatus y División en un renglón -->
+    <div class="grid grid-cols-2 gap-3">
+      <Field name="estatus" v-slot="{ field, meta, errors }">
+        <div>
+          <label for="estatus">Estatus</label>
+          <v-select
+            fluid
+            :options="activo"
+            optionLabel="item"
+            optionValue="value"
+            :modelValue="field.value"
+            @update:modelValue="field.onChange"
+            :invalid="meta.touched && errors.length > 0"
+          />
+          <ErrorMessage name="tipo" class="text-red-500" />
+        </div>
+      </Field>
+
+      <Field name="division" v-slot="{ field, meta, errors }">
+        <div>
+          <label for="division">División</label>
+          <v-select
+            fluid
+            :options="divisionCurso"
+            optionLabel="item"
+            optionValue="value"
+            placeholder="Sin definir"
+            showClear
+            :modelValue="field.value"
+            @update:modelValue="(v: unknown) => field.onChange(v ?? null)"
+            :invalid="meta.touched && errors.length > 0"
+          />
+          <ErrorMessage name="division" class="text-red-500" />
+        </div>
+      </Field>
+    </div>
 
     <div class="grid grid-cols-2 gap-3">
       <div>

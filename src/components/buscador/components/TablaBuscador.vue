@@ -66,6 +66,7 @@ const opcionesModalidad = [
 const opcionesDivision = [
   { item: 'Servicios', value: 'servicios' },
   { item: 'EMS', value: 'ems' },
+  { item: 'Almacén', value: 'almacen' },
   { item: 'Sin definir', value: 'sin' },
 ]
 const opcionesResultado = [

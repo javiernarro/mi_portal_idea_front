@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { verificarPermiso } from '@/guards/verificarPermiso'
-import useCursos from '../composables/useCursos'
+import useCursos, { OPCIONES_DIVISION_CURSO } from '../composables/useCursos'
 import useEliminar from '../composables/useEliminar'
 import type { ICurso } from '../interfaces/curso'
 
-const { cursos, isLoading: obteniendo, filters } = useCursos()
+const { cursos, isLoading: obteniendo, filters, division } = useCursos()
 const { eliminar } = useEliminar()
 </script>
 
@@ -16,7 +16,7 @@ const { eliminar } = useEliminar()
     class="p-datatable-sm"
     responsiveLayout="scroll"
     v-model:filters="filters"
-    :globalFilterFields="['clave', 'nombre']"
+    :globalFilterFields="['clave', 'nombre', 'divisionTexto']"
     paginator
     :rows="20"
     :rowsPerPageOptions="[20, 40, 60]"
@@ -24,12 +24,24 @@ const { eliminar } = useEliminar()
   >
     <template #header>
       <div class="flex justify-between items-center">
-        <v-iconfield>
-          <v-inputicon>
-            <i class="pi pi-search" />
-          </v-inputicon>
-          <v-inputtext v-model="filters['global'].value" placeholder="Buscar..." />
-        </v-iconfield>
+        <div class="flex gap-3 items-center">
+          <v-iconfield>
+            <v-inputicon>
+              <i class="pi pi-search" />
+            </v-inputicon>
+            <v-inputtext v-model="filters['global'].value" placeholder="Buscar..." />
+          </v-iconfield>
+          <!-- Javier 16-dic-2026: filtro por División -->
+          <v-select
+            v-model="division"
+            :options="OPCIONES_DIVISION_CURSO"
+            optionLabel="item"
+            optionValue="value"
+            placeholder="División: todas"
+            showClear
+            class="w-48"
+          />
+        </div>
         <router-link :to="{ path: 'crear-curso' }" v-if="verificarPermiso('Cursos.Crear')">
           <v-button icon="pi pi-plus" label="Crear curso" size="small" />
         </router-link>
@@ -52,6 +64,9 @@ const { eliminar } = useEliminar()
         {{ data.modalidad === 'elearning' ? 'E-learning (Rankmi)' : 'CEK' }}
       </template>
     </v-column>
+
+    <!-- Javier 16-dic-2026 -->
+    <v-column field="divisionTexto" header="División" sortable />
 
     <v-column header="Requerimientos">
       <template #body="{ data }: { data: ICurso }">

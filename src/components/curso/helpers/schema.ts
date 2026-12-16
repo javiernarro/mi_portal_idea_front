@@ -14,6 +14,8 @@ export const schema = yup.object({
     .nullable()
     .default('cek')
     .required('El campo es requerido.'),
+  // Javier 16-dic-2026: División del curso (vacío = sin definir). Almacén limita quién se inscribe.
+  division: yup.string().oneOf(['servicios', 'ems', 'almacen']).nullable().default(null),
   nombre: yup.string().required('El campo es requerido'),
   estatus: yup.boolean().default(true).required('El campo es requerido'),
   licenciaMeses: yup

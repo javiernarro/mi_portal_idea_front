@@ -9,5 +9,8 @@ export interface ICurso {
   estatus: boolean
   // Javier 15-dic-2026: algunos cursos otorgan licencia con vigencia (p. ej. montacargas 12 meses)
   licenciaMeses?: number | null
+  // Javier 16-dic-2026: División del curso; null = sin definir
+  division?: 'servicios' | 'ems' | 'almacen' | null
+  divisionTexto?: string
   requerimientosCursos: IRequerimientoCurso[]
 }

@@ -25,7 +25,7 @@ export interface IClase {
   enlazada: boolean
   padre: boolean
   empresaId: number
-  division?: 'ems' | 'servicios' | null
+  division?: 'ems' | 'servicios' | 'almacen' | null
   empresa: IEmpresa
   archivos: boolean
   // Agente capacitador externo (Javier, 15-dic-2026); null = Komatsu

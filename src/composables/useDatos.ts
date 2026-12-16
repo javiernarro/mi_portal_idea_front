@@ -60,9 +60,16 @@ const useDatos = () => {
   ])
 
   // Javier 9-dic-2026: División de la capacitación
-  const division = ref<{ item: string; value: 'servicios' | 'ems' }[]>([
+  const division = ref<{ item: string; value: 'servicios' | 'ems' | 'almacen' }[]>([
     { item: 'Servicios', value: 'servicios' },
     { item: 'EMS', value: 'ems' },
+  ])
+
+  // Javier 16-dic-2026: División del curso. Almacén: solo almacenistas con puesto ADMINISTRATIVO
+  const divisionCurso = ref<{ item: string; value: 'servicios' | 'ems' | 'almacen' }[]>([
+    { item: 'Servicios', value: 'servicios' },
+    { item: 'EMS', value: 'ems' },
+    { item: 'Almacén', value: 'almacen' },
   ])
 
   const tieneOrden = ref([
@@ -81,6 +88,7 @@ const useDatos = () => {
     tipoClase,
     tieneOrden,
     division,
+    divisionCurso,
     tipoCurso,
     modalidadCurso,
     tipoEmpleadoRequerimiento,
