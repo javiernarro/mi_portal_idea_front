@@ -7,6 +7,8 @@ import { api_mi_portal } from '@/api'
 // al recargar; de cualquier forma el servidor revisa los permisos reales en cada petición.
 const CLAVE_ANTERIOR = 'empleado' // versiones anteriores la guardaban en localStorage
 const CANAL = 'mi-portal-sesion'
+// Esperas (ms) entre reintentos de GET /sesion cuando no hay respuesta del servidor
+const ESPERAS_REINTENTO = [500, 1500]
 
 export interface Sesion {
   data: {
@@ -92,11 +94,19 @@ export const cargarSesionDelServidor = async () => {
   } catch {
     /* sin acceso a localStorage */
   }
-  try {
-    const { data } = await api_mi_portal.get('/sesion')
-    sesion = sesionMinima(data)
-  } catch {
-    sesion = null
+  // Si falla la conexión (sin respuesta del servidor) se reintenta antes de mandar al inicio de sesión,
+  // para que un corte breve de red no parezca una sesión cerrada. Si el servidor responde (p. ej. 401),
+  // no se reintenta.
+  for (let intento = 0; intento < ESPERAS_REINTENTO.length + 1; intento++) {
+    try {
+      const { data } = await api_mi_portal.get('/sesion')
+      sesion = sesionMinima(data)
+      return sesion
+    } catch (error: any) {
+      sesion = null
+      if (error?.response || intento === ESPERAS_REINTENTO.length) break
+      await new Promise((r) => setTimeout(r, ESPERAS_REINTENTO[intento]))
+    }
   }
   return sesion
 }
