@@ -16,3 +16,15 @@ export const dibujarPrimeraHoja = async (archivo: File, canvas: HTMLCanvasElemen
     await tarea.destroy()
   }
 }
+
+/** Número de hojas de un PDF (para ubicar una hoja cuando se juntan varios PDF en una carga). */
+export const contarHojas = async (archivo: File) => {
+  const pdfjs = await import('pdfjs-dist')
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString()
+  const tarea = pdfjs.getDocument({ data: new Uint8Array(await archivo.arrayBuffer()) })
+  try {
+    return (await tarea.promise).numPages
+  } finally {
+    await tarea.destroy()
+  }
+}

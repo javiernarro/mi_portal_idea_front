@@ -1,14 +1,17 @@
 <script setup lang="ts">
 // Buscador de capacitaciones (Javier, 9-dic-2026): búsqueda sencilla arriba y búsqueda avanzada en ventana.
 // Mismo diseño que las tablas de Empleados y Consulta Re-Cat.
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { verificarPermiso } from '@/guards/verificarPermiso'
 import { useBuscador } from '../composables/useBuscador'
 import type { IFilaCapacitacion, IFilaPersona } from '../interfaces/buscador'
+import { AVISO_MISMA_PAGINA } from '@/components/notificaciones/servicios'
 
 const router = useRouter()
-const cursoDelAviso = String(useRoute().query.cursoId ?? '')
+const route = useRoute()
+const cursoValido = (v: unknown) => (/^\d{1,9}$/.test(String(v ?? '')) ? Number(v) : null)
+const cursoDelAviso = cursoValido(route.query.cursoId)
 const puedeExportar = verificarPermiso('BuscadorCapacitaciones.Exportar')
 const puedeVerCalendario = verificarPermiso('Clases.Ver')
 
@@ -24,7 +27,23 @@ const {
   exportar,
   exportando,
   // Aviso de licencias por vencer (Javier, 15-dic-2026): llega con ?cursoId= para ver a quién reprogramar
-} = useBuscador(/^\d{1,9}$/.test(cursoDelAviso) ? { cursoId: Number(cursoDelAviso), vista: 'persona' } : {})
+} = useBuscador(cursoDelAviso ? { cursoId: cursoDelAviso, vista: 'persona' } : {})
+
+// Si el aviso se abre estando ya en el Buscador, la página no se vuelve a montar: se aplica aquí el curso
+// del aviso con los demás filtros limpios, igual que al entrar desde otra pantalla
+const aplicarAviso = (valor: unknown) => {
+  const cursoId = cursoValido(valor)
+  if (!cursoId) return
+  limpiar()
+  filtros.vista = 'persona'
+  filtros.cursoId = cursoId
+  buscar()
+}
+watch(() => route.query.cursoId, aplicarAviso)
+// El mismo aviso abierto otra vez (la dirección no cambia)
+const alAvisoRepetido = () => aplicarAviso(route.query.cursoId)
+onMounted(() => window.addEventListener(AVISO_MISMA_PAGINA, alAvisoRepetido))
+onBeforeUnmount(() => window.removeEventListener(AVISO_MISMA_PAGINA, alAvisoRepetido))
 
 const avanzada = ref(false)
 const buscarAvanzada = () => {

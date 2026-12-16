@@ -31,6 +31,8 @@ const bajar = (a: Alumno, tipo: TipoDocumento) =>
 
 // Informe final con listas de asistencia: se sube tal cual (no se separa ni se firma)
 const informes = ref<File[]>([])
+// Al terminar la subida se vuelve a crear el selector para que no quede el nombre del archivo ya subido
+const selectorInforme = ref(0)
 const subir = useAccion('subirInformeAgente', (f: File[]) => subirInforme(datos.clase.id, f), ['getDocumentosAgente'])
 const elegirInforme = (e: FileUploadSelectEvent) => {
   const files: File[] = Array.isArray(e.files) ? e.files : [e.files]
@@ -40,7 +42,12 @@ const elegirInforme = (e: FileUploadSelectEvent) => {
 const subirInformes = async () => {
   if (!informes.value.length) return mensajeWarning('Selecciona el PDF del informe final.')
   await pregunta('¿Subir el informe final?', 'Se agrega a los archivos de la capacitación.', 'Aceptar', 'Cancelar')
-  subir.mutation.mutate(informes.value, { onSuccess: () => (informes.value = []) })
+  subir.mutation.mutate(informes.value, {
+    onSuccess: () => {
+      informes.value = []
+      selectorInforme.value++
+    },
+  })
 }
 </script>
 
@@ -85,7 +92,7 @@ const subirInformes = async () => {
   <v-fieldset legend="Informe final (con listas de asistencia)">
     <div class="flex flex-wrap gap-3 items-center">
       <v-tag :severity="datos.clase.archivos ? 'success' : 'warn'" :value="datos.clase.archivos ? 'La capacitación tiene archivos' : 'Sin archivos'" />
-      <v-fileupload mode="basic" chooseLabel="Seleccionar PDF" accept=".pdf,application/pdf" :multiple="true" :auto="false" customUpload @select="elegirInforme($event)" />
+      <v-fileupload :key="selectorInforme" mode="basic" chooseLabel="Seleccionar PDF" accept=".pdf,application/pdf" :multiple="true" :auto="false" customUpload @select="elegirInforme($event)" />
       <v-button icon="pi pi-upload" label="Subir informe" size="small" :loading="subir.isPending.value" @click="subirInformes" />
       <router-link :to="{ name: 'archivos-clase', params: { id: datos.clase.id } }">
         <v-button icon="pi pi-folder-open" label="Ver archivos de la capacitación" size="small" text />

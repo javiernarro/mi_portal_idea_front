@@ -31,6 +31,8 @@ export interface IAnalisis {
   cargaId: number
   tipo: TipoDocumento
   paginas: number
+  /** El PDF no parece del tipo elegido (por ejemplo, el informe final en lugar del DC-3). */
+  aviso: string | null
   propuestas: IPropuesta[]
   alumnos: IAlumnoAgente[]
   yaTienen: number[]

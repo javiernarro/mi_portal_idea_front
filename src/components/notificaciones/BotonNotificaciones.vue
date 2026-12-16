@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { getNotificaciones, getPendientes, marcarLeidas, type INotificacion } from './servicios'
+import { AVISO_MISMA_PAGINA, getNotificaciones, getPendientes, marcarLeidas, type INotificacion } from './servicios'
 import { verificarPermiso } from '@/guards/verificarPermiso'
 
 // Bandeja de notificaciones: sin número, solo un punto rojo cuando hay algo sin leer.
@@ -78,7 +78,11 @@ const destino = (n: INotificacion) => {
 const ir = (n: INotificacion) => {
   panel.value.hide()
   const enlace = destino(n)
-  if (enlace) router.push(enlace)
+  if (!enlace) return
+  // Si ya se está en esa misma dirección, la página no cambia: se le avisa para que vuelva a aplicar el aviso
+  if (router.resolve(enlace).fullPath === router.currentRoute.value.fullPath)
+    window.dispatchEvent(new CustomEvent(AVISO_MISMA_PAGINA, { detail: enlace }))
+  else router.push(enlace)
 }
 
 // "hace 5 minutos", "hace 2 horas"... (la fecha llega en hora local del servidor)

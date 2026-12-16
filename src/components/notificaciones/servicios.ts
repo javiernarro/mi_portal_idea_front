@@ -25,3 +25,6 @@ export const getPendientes = async (): Promise<boolean> => {
 export const marcarLeidas = async () => {
   await api_mi_portal.patch('/notificaciones/leer')
 }
+
+/** Evento que se lanza al abrir un aviso cuya dirección es la página en la que ya se está. */
+export const AVISO_MISMA_PAGINA = 'mi-portal:aviso-misma-pagina'

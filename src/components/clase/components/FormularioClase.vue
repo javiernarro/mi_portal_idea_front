@@ -38,8 +38,10 @@ const { modelos, buscarModelo } = useModelosPorNombre()
 // Agentes capacitadores externos (Javier, 15-dic-2026): solo quien carga sus documentos elige el agente
 const puedeElegirAgente = verificarPermiso('Clases.Cargar.DocumentosAgente')
 const { data: agentesActivos } = useAgentesActivos(puedeElegirAgente)
+// PrimeVue no muestra una opción cuyo valor es null: KMex usa 0 en pantalla y se guarda como null
+const AGENTE_KMEX = 0
 const opcionesAgente = computed(() => [
-  { item: 'KOMATSU MAQUINARIAS MEXICO', value: null },
+  { item: 'KOMATSU MAQUINARIAS MEXICO', value: AGENTE_KMEX },
   ...(agentesActivos.value ?? []).map((a) => ({ item: a.razonSocial, value: a.id })),
   // Si la capacitación ya tiene un agente que hoy está desactivado, se sigue mostrando
   ...(clase?.agenteId && !(agentesActivos.value ?? []).some((a) => a.id === clase.agenteId)
@@ -241,7 +243,7 @@ const submit = handleSubmit((values: IClase) => {
   } as Record<string, unknown>
   // Sin el permiso no se manda el agente (el servidor lo rechazaría); se conserva el que tenga la capacitación
   if (!puedeElegirAgente) delete datos.agenteId
-  else datos.agenteId = values.agenteId ?? null
+  else datos.agenteId = values.agenteId || null
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   guardar?.(datos as any)
 })
@@ -323,8 +325,8 @@ onMounted(() => {
           :options="opcionesAgente"
           optionLabel="item"
           optionValue="value"
-          :modelValue="field.value ?? null"
-          @update:modelValue="field.onChange"
+          :modelValue="field.value ?? AGENTE_KMEX"
+          @update:modelValue="(v: number | null) => field.onChange(v || null)"
           :invalid="meta.touched && errors.length > 0"
         />
         <small v-if="values.agenteId">

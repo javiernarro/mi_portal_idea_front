@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // Carga de DC-3 o diplomas del agente (Javier, 15-dic-2026):
-// 1) se sube el PDF con todas las hojas, 2) el portal propone a quién corresponde cada hoja (CURP, luego nombre),
+// 1) se sube el PDF con todas las hojas, o varios PDF (uno por persona; Javier, 16-dic-2026), 2) el portal propone a quién corresponde cada hoja (CURP, luego nombre),
 // 3) se revisa y se confirma (opcional: firmar con las firmas de los representantes).
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import type { FileUploadSelectEvent } from 'primevue'
@@ -8,7 +8,7 @@ import { mensajeWarning, pregunta } from '@/helper/mensajes'
 import useAccion from '../composables/useAccion'
 import { analizarDocumentos, confirmarDocumentos, descartarCarga } from '../services/agente'
 import type { IAnalisis, IAsignacion, IFirmaRepresentante, TipoDocumento } from '../interfaces/documentos'
-import { dibujarPrimeraHoja } from '../helpers/primeraHoja'
+import { contarHojas, dibujarPrimeraHoja } from '../helpers/primeraHoja'
 
 const { claseId } = defineProps<{ claseId: number }>()
 
@@ -18,8 +18,9 @@ const tipos = [
   { item: 'Diploma', value: 'DIPLOMA' },
 ]
 const tipo = ref<TipoDocumento>('DC3')
-const archivo = ref<File | null>(null)
-const urlArchivo = ref<string | null>(null)
+const MAX_ARCHIVOS = 60
+// Archivos elegidos, en orden; al juntarse, las hojas de cada uno siguen a las del anterior
+const archivos = ref<{ file: File; url: string; desde: number }[]>([])
 const analisis = ref<IAnalisis | null>(null)
 const eleccion = ref<Record<number, string>>({}) // pagina -> 'ce:ID' | 'in:ID' | ''
 const firmar = ref(true)
@@ -28,40 +29,42 @@ const marcando = ref<'empresa' | 'empleados' | null>(null)
 const lienzo = ref<HTMLCanvasElement | null>(null)
 
 const liberar = () => {
-  if (urlArchivo.value) URL.revokeObjectURL(urlArchivo.value)
-  urlArchivo.value = null
+  archivos.value.forEach((a) => URL.revokeObjectURL(a.url))
+  archivos.value = []
 }
 onBeforeUnmount(liberar)
 
 const seleccionar = (e: FileUploadSelectEvent) => {
   const files: File[] = Array.isArray(e.files) ? e.files : [e.files]
-  const f = files[files.length - 1] ?? null
-  if (f && !/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
-    mensajeWarning('Solo se aceptan archivos PDF.')
-    return
-  }
-  if (f && f.size > MAX_MB * 1024 * 1024) {
-    mensajeWarning(`El archivo pasa de ${MAX_MB} MB.`)
-    return
-  }
-  archivo.value = f
+  if (files.length > MAX_ARCHIVOS) return mensajeWarning(`Son ${files.length} archivos; el máximo por carga es ${MAX_ARCHIVOS}.`)
+  const noPdf = files.find((f) => !/\.pdf$/i.test(f.name) && f.type !== 'application/pdf')
+  if (noPdf) return mensajeWarning(`"${noPdf.name}" no es PDF. Solo se aceptan archivos PDF.`)
+  const grande = files.find((f) => f.size > MAX_MB * 1024 * 1024)
+  if (grande) return mensajeWarning(`"${grande.name}" pasa de ${MAX_MB} MB.`)
   liberar()
-  if (f) urlArchivo.value = URL.createObjectURL(f)
+  archivos.value = files.map((file) => ({ file, url: URL.createObjectURL(file), desde: 1 }))
 }
+const nombresArchivos = computed(() => archivos.value.map((a) => a.file.name).join(', '))
 
 const leer = useAccion('analizarDocumentosAgente', analizarDocumentos, [], () => null)
 const guardar = useAccion('confirmarDocumentosAgente', confirmarDocumentos, ['getDocumentosAgente', 'getDocumentosAgente'], (r) => r.mensaje)
 const descartar = useAccion('descartarCargaAgente', descartarCarga, ['getDocumentosAgente'])
 
 const analizar = () => {
-  if (!archivo.value) return mensajeWarning('Selecciona el PDF del agente.')
+  if (!archivos.value.length) return mensajeWarning('Selecciona el PDF del agente.')
   const fd = new FormData()
-  fd.append('file', archivo.value)
+  archivos.value.forEach((a) => fd.append('file', a.file))
   fd.append('claseId', String(claseId))
   fd.append('tipo', tipo.value)
   leer.mutation.mutate(fd, {
-    onSuccess: (r) => {
+    onSuccess: async (r) => {
       analisis.value = r
+      // Con varios PDF, en qué hoja del conjunto empieza cada uno (para ver una hoja desde la revisión)
+      let desde = 1
+      for (const a of archivos.value) {
+        a.desde = desde
+        if (archivos.value.length > 1) desde += await contarHojas(a.file).catch(() => 1)
+      }
       eleccion.value = Object.fromEntries(
         r.propuestas.map((p) => [p.pagina, p.claseEmpleadoId ? `ce:${p.claseEmpleadoId}` : p.fuera ? `in:${p.fuera.empleadoId}` : '']),
       )
@@ -95,12 +98,16 @@ const repetidas = computed(() => {
 })
 
 const asignadas = computed(() => Object.values(eleccion.value).filter(Boolean).length)
-const sinHoja = computed(() => {
+// Inscritos sin hoja en esta carga. Quien ya tiene la suya de una carga anterior la conserva (no pierde
+// el acreditado): solo quien no tiene ninguna queda como No acreditado.
+const sinHojaEnCarga = computed(() => {
   const a = analisis.value
   if (!a) return []
   const usados = new Set(Object.values(eleccion.value))
   return a.alumnos.filter((x) => !usados.has(`ce:${x.claseEmpleadoId}`))
 })
+const sinHoja = computed(() => sinHojaEnCarga.value.filter((x) => !analisis.value?.yaTienen.includes(x.claseEmpleadoId)))
+const conservan = computed(() => sinHojaEnCarga.value.length - sinHoja.value.length)
 
 /** Representantes con firma cuyo nombre no se encontró en todas las hojas: se pide un clic en la primera hoja. */
 const faltaPosicion = computed(() =>
@@ -110,8 +117,9 @@ const faltaPosicion = computed(() =>
 const marcar = async (rol: 'empresa' | 'empleados') => {
   marcando.value = rol
   await nextTick()
-  if (lienzo.value && archivo.value && !lienzo.value.dataset.listo) {
-    await dibujarPrimeraHoja(archivo.value, lienzo.value)
+  const primero = archivos.value[0]?.file
+  if (lienzo.value && primero && !lienzo.value.dataset.listo) {
+    await dibujarPrimeraHoja(primero, lienzo.value)
     lienzo.value.dataset.listo = '1'
   }
 }
@@ -127,7 +135,8 @@ const clicHoja = (e: MouseEvent) => {
 }
 
 const verHoja = (pagina: number) => {
-  if (urlArchivo.value) window.open(`${urlArchivo.value}#page=${pagina}`, '_blank', 'noopener')
+  const a = [...archivos.value].reverse().find((x) => x.desde <= pagina)
+  if (a) window.open(`${a.url}#page=${pagina - a.desde + 1}`, '_blank', 'noopener')
 }
 
 const severidad = (c: string) => (c === 'CURP' ? 'success' : c === 'NOMBRE' ? 'warn' : 'danger')
@@ -135,10 +144,11 @@ const severidad = (c: string) => (c === 'CURP' ? 'success' : c === 'NOMBRE' ? 'w
 const confirmar = async () => {
   const a = analisis.value
   if (!a) return
+  if (!asignadas.value) return mensajeWarning('No asignaste ninguna hoja a una persona.')
   if (repetidas.value.size) return mensajeWarning('Una persona tiene más de una hoja. Corrige la asignación.')
   const texto =
     a.tipo === 'DC3'
-      ? `Se guardarán ${asignadas.value} DC-3. ${sinHoja.value.length ? `${sinHoja.value.length} inscrito(s) sin hoja quedarán como NO ACREDITADOS. ` : ''}`
+      ? `Se guardarán ${asignadas.value} DC-3. ${sinHoja.value.length ? `${sinHoja.value.length} inscrito(s) sin DC-3 quedarán como NO ACREDITADOS. ` : ''}${conservan.value ? `${conservan.value} conservan la DC-3 de una carga anterior. ` : ''}`
       : `Se guardarán ${asignadas.value} diplomas. `
   await pregunta('¿Confirmas la asignación?', texto + 'Podrás corregirla después con otra carga.', 'Aceptar', 'Cancelar')
   const asignaciones: IAsignacion[] = Object.entries(eleccion.value)
@@ -175,7 +185,6 @@ const cancelarCarga = async () => {
 
 const reiniciar = () => {
   analisis.value = null
-  archivo.value = null
   eleccion.value = {}
   liberar()
 }
@@ -198,13 +207,18 @@ const textoFirma = (f: IFirmaRepresentante, paginas: number) =>
       <div class="md:col-span-2">
         <v-fileupload
           mode="basic"
+          :multiple="true"
           chooseLabel="Seleccionar PDF"
           accept=".pdf,application/pdf"
           :auto="false"
           customUpload
           @select="seleccionar($event)"
         />
-        <small>Un solo PDF con todas las hojas (máximo {{ MAX_MB }} MB). {{ archivo?.name }}</small>
+        <small>
+          Un PDF con todas las hojas, o varios PDF (por ejemplo, uno por persona), máximo {{ MAX_MB }} MB cada uno.
+          <template v-if="archivos.length > 1"><br /><b>{{ archivos.length }} PDF:</b> {{ nombresArchivos }}</template>
+          <template v-else> {{ nombresArchivos }}</template>
+        </small>
       </div>
       <div class="md:col-span-3 flex justify-end">
         <v-button icon="pi pi-search" label="Leer PDF" size="small" :loading="leer.isPending.value" @click="analizar" />
@@ -214,7 +228,14 @@ const textoFirma = (f: IFirmaRepresentante, paginas: number) =>
     <div v-else class="grid grid-cols-1 gap-3">
       <div class="flex flex-wrap gap-3 items-center">
         <v-tag :value="analisis.tipo === 'DC3' ? 'DC-3' : 'Diploma'" />
-        <span>{{ analisis.paginas }} hojas · {{ asignadas }} asignadas · {{ sinHoja.length }} inscrito(s) sin hoja</span>
+        <span>
+          {{ analisis.paginas }} hojas · {{ asignadas }} asignadas · {{ sinHoja.length }} inscrito(s) sin hoja
+          <template v-if="conservan"> · {{ conservan }} conservan la de una carga anterior</template>
+        </span>
+      </div>
+
+      <div v-if="analisis.aviso" class="text-red-500 font-bold">
+        <i class="pi pi-exclamation-triangle mr-2" />{{ analisis.aviso }}
       </div>
 
       <div v-if="analisis.tipo === 'DC3'" class="grid grid-cols-1 gap-2">
@@ -284,13 +305,13 @@ const textoFirma = (f: IFirmaRepresentante, paginas: number) =>
       </v-datatable>
 
       <div v-if="sinHoja.length && analisis.tipo === 'DC3'">
-        <b>Inscritos sin hoja (quedarán como No acreditados):</b>
+        <b>Inscritos sin DC-3 (quedarán como No acreditados):</b>
         {{ sinHoja.map((x) => x.nombre).join(', ') }}
       </div>
 
       <div class="flex justify-end gap-3">
         <v-button icon="pi pi-times" label="Descartar" severity="danger" size="small" text :loading="descartar.isPending.value" @click="cancelarCarga" />
-        <v-button icon="pi pi-save" label="Confirmar y guardar" size="small" :loading="guardar.isPending.value" @click="confirmar" />
+        <v-button icon="pi pi-save" label="Confirmar y guardar" size="small" :disabled="!asignadas" :loading="guardar.isPending.value" @click="confirmar" />
       </div>
     </div>
   </v-fieldset>
