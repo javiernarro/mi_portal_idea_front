@@ -144,13 +144,17 @@ const { handleSubmit, values, setFieldValue } = useForm<IClase>({
 })
 
 // Javier 16-dic-2026: si el curso es de Almacén, la División es Almacén y no se cambia; Almacén solo con esos cursos
-const cursoAlmacen = ref<boolean>(clase?.curso?.division === 'almacen')
+// (al abrir una capacitación guardada se toma de su curso o de su División; al elegir otro curso, de ese curso)
+const cursoElegidoAlmacen = ref<boolean | null>(null)
+const cursoAlmacen = computed(() =>
+  cursoElegidoAlmacen.value ?? (clase?.curso?.division === 'almacen' || values.division === 'almacen'),
+)
 const opcionesDivision = computed(() =>
   cursoAlmacen.value ? [{ item: 'Almacén', value: 'almacen' }] : division.value,
 )
 const elegirCursoDivision = (curso: ICurso) => {
-  cursoAlmacen.value = curso.division === 'almacen'
-  if (cursoAlmacen.value) setFieldValue('division', 'almacen')
+  cursoElegidoAlmacen.value = curso.division === 'almacen'
+  if (cursoElegidoAlmacen.value) setFieldValue('division', 'almacen')
   else if (values.division === 'almacen') setFieldValue('division', 'servicios')
 }
 
