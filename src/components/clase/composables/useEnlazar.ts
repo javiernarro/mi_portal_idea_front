@@ -48,7 +48,7 @@ const useEnlazar = () => {
       }
     }) as IEnlaceClase[]
 
-    pregunta('Las capacitaciones se enlazarán', 'estas seguro?').then(() => {
+    pregunta('Las capacitaciones se enlazarán', '¿Estás seguro?').then(() => {
       crearEnlaze.mutate(enlaces)
     })
   }

@@ -10,7 +10,7 @@ const { agentes, isLoading: obteniendo, filters } = useAgentes()
 const { mutation, isPending } = useAccion('deleteAgente', deleteAgente)
 
 const eliminar = (id: number) => {
-  pregunta('Estas seguro?', 'No podras revertir esto!').then(() => mutation.mutate(id))
+  pregunta('¿Estás seguro?', 'No podrás revertir esto.').then(() => mutation.mutate(id))
 }
 </script>
 

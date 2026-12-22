@@ -29,7 +29,7 @@ const useDesenlazar = () => {
   })
 
   const desenlazar = (id: number) => {
-    pregunta('Las capacitaciones se desenlazarán', 'estas seguro?').then(() => {
+    pregunta('Las capacitaciones se desenlazarán', '¿Estás seguro?').then(() => {
       desenlazarClase.mutate(id)
     })
   }

@@ -28,7 +28,7 @@ const useActivar = () => {
   })
 
   const activarUsuario = (empleado: IEmpleado) => {
-    pregunta('Activar usuario', 'El usuario pasara a un estatus activo').then(() =>
+    pregunta('Activar usuario', 'El usuario pasará a un estatus activo.').then(() =>
       activarMutation.mutate(empleado),
     )
   }

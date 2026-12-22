@@ -28,7 +28,7 @@ const useEliminarKardex = () => {
   })
 
   const eliminar = (id: number) => {
-    pregunta('Estas seguro?', 'No podras revertir esto!').then(() => {
+    pregunta('¿Estás seguro?', 'No podrás revertir esto.').then(() => {
       eliminarMutation.mutate(id)
     })
   }
