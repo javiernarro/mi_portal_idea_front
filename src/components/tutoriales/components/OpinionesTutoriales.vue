@@ -2,9 +2,12 @@
 // "¿Te sirvió?" y dudas de los usuarios sobre cada video (Javier, 16-dic-2026). Se muestran como texto.
 import { useQuery } from '@tanstack/vue-query'
 import moment from 'moment'
+import { ref } from 'vue'
+import { FilterMatchMode } from '@primevue/core/api'
 import { getOpiniones, putAtendida, type Opinion } from '../services/tutoriales'
 
 const { data, isLoading, refetch } = useQuery({ queryKey: ['opinionesTutoriales'], queryFn: getOpiniones })
+const filters = ref({ global: { value: null as string | null, matchMode: FilterMatchMode.CONTAINS } })
 const atender = async (o: Opinion) => {
   await putAtendida(o.id)
   await refetch()
@@ -12,22 +15,71 @@ const atender = async (o: Opinion) => {
 </script>
 
 <template>
-  <v-datatable :value="data ?? []" :loading="isLoading" size="small" paginator :rows="10" dataKey="id" stripedRows>
-    <template #empty>Todavía no hay opiniones ni dudas.</template>
-    <v-column header="Fecha"><template #body="{ data: o }">{{ moment(o.fecha).format('DD/MM/YYYY HH:mm') }}</template></v-column>
-    <v-column header="Persona"><template #body="{ data: o }">{{ o.nombre }}<div class="text-xs! text-neutral-500 dark:text-zinc-400">{{ o.numero }} · {{ o.perfil }}</div></template></v-column>
-    <v-column field="video" header="Video" />
-    <v-column header="¿Le sirvió?">
+  <v-datatable
+    :value="data ?? []"
+    :loading="isLoading"
+    dataKey="id"
+    showGridlines
+    size="small"
+    class="p-datatable-sm"
+    responsiveLayout="scroll"
+    rowHover
+    v-model:filters="filters"
+    :globalFilterFields="['nombre', 'numero', 'perfil', 'video', 'duda']"
+    paginator
+    :rows="20"
+    :rowsPerPageOptions="[20, 40, 60]"
+  >
+    <template #header>
+      <v-iconfield>
+        <v-inputicon>
+          <i class="pi pi-search" />
+        </v-inputicon>
+        <v-inputtext v-model="filters['global'].value" placeholder="Buscar..." />
+      </v-iconfield>
+    </template>
+    <template #empty> No se encontraron datos. </template>
+    <template #loading>
+      <div class="flex flex-col items-center justify-center">
+        <v-progressspinner />
+        <span class="text-3xl! text-white">Cargando datos...</span>
+      </div>
+    </template>
+
+    <v-column field="fecha" header="Fecha" sortable>
+      <template #body="{ data: o }">{{ moment(o.fecha).format('DD/MM/YYYY HH:mm') }}</template>
+    </v-column>
+    <v-column field="numero" header="Numero empleado" sortable />
+    <v-column field="nombre" header="Nombre" sortable />
+    <v-column field="perfil" header="Perfil" sortable />
+    <v-column field="video" header="Video" sortable />
+    <v-column field="util" header="¿Le sirvió?" sortable>
       <template #body="{ data: o }">
-        <v-tag v-if="o.util !== null" :value="Number(o.util) ? 'Sí' : 'No'" :severity="Number(o.util) ? 'success' : 'warn'" />
+        <v-tag v-if="o.util !== null" class="w-full" :severity="Number(o.util) ? 'success' : 'warn'" :value="Number(o.util) ? 'Si' : 'No'" />
       </template>
     </v-column>
-    <v-column header="Duda"><template #body="{ data: o }"><span class="whitespace-pre-line">{{ o.duda }}</span></template></v-column>
-    <v-column header="" style="width: 9rem">
+    <v-column field="duda" header="Duda">
+      <template #body="{ data: o }"><span class="whitespace-pre-line">{{ o.duda }}</span></template>
+    </v-column>
+    <v-column field="atendida" header="Estatus" sortable>
       <template #body="{ data: o }">
-        <v-tag v-if="Number(o.atendida)" value="Atendida" severity="secondary" />
-        <v-button v-else-if="o.duda" label="Atendida" icon="pi pi-check" size="small" text @click="atender(o)" />
+        <v-tag v-if="o.duda" class="w-full" :severity="Number(o.atendida) ? 'success' : 'warn'" :value="Number(o.atendida) ? 'Atendida' : 'Pendiente'" />
+      </template>
+    </v-column>
+    <v-column header="Acciones">
+      <template #body="{ data: o }">
+        <div class="flex gap-2 justify-center">
+          <v-button
+            v-if="o.duda && !Number(o.atendida)"
+            icon="pi pi-check"
+            size="small"
+            v-tooltip.top="'Marcar como atendida'"
+            @click="atender(o)"
+          />
+        </div>
       </template>
     </v-column>
   </v-datatable>
 </template>
+
+<style scoped></style>

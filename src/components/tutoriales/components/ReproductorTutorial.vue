@@ -267,9 +267,8 @@ const alTerminar = () => {
         v-for="c in video.capitulos"
         :key="c.segundo"
         :label="`${formato(c.segundo)} · ${c.titulo}`"
+        icon="pi pi-bookmark"
         size="small"
-        severity="secondary"
-        outlined
         :disabled="!revision && c.segundo > permitidoHasta"
         @click="irA(c.segundo)"
       />

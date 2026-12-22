@@ -5,6 +5,8 @@ import { computed, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import type { AxiosError } from 'axios'
 import { mensajeError, mensajeOk, pregunta } from '@/helper/mensajes'
+import useDatos from '@/composables/useDatos'
+import RadioButton from 'primevue/radiobutton'
 import { deletePregunta, getPreguntas, postPregunta, putPregunta, type PreguntaGestion } from '../services/tutoriales'
 
 const props = defineProps<{ videoId: number }>()
@@ -28,9 +30,11 @@ const vacio = (): Form => ({
     { texto: '', correcta: false },
   ],
 })
+const { activo: opcionesActivo } = useDatos()
 const form = ref<Form>(vacio())
 const editando = ref(false)
 const guardando = ref(false)
+const intento = ref(false)
 
 const aMinuto = (s: number | null) => (s === null ? '' : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`)
 const aSegundos = (t: string) => {
@@ -39,10 +43,12 @@ const aSegundos = (t: string) => {
 }
 
 const nueva = () => {
+  intento.value = false
   form.value = vacio()
   editando.value = true
 }
 const editar = (p: PreguntaGestion) => {
+  intento.value = false
   form.value = { id: p.id, texto: p.texto, minuto: aMinuto(p.segundoRespuesta), activo: p.activo, opciones: p.opciones.map((o) => ({ ...o })) }
   editando.value = true
 }
@@ -65,6 +71,7 @@ const errorForm = computed(() => {
 })
 
 const guardar = async () => {
+  intento.value = true
   if (errorForm.value) return
   guardando.value = true
   const f = form.value
@@ -89,67 +96,110 @@ const guardar = async () => {
 }
 
 const eliminar = (p: PreguntaGestion) =>
-  pregunta('¿Eliminar esta pregunta?', 'Si ya se usó en evaluaciones, solo se desactiva para conservar el reporte.').then(async () => {
+  pregunta('¿Estás seguro?', 'Si la pregunta ya se usó en evaluaciones, solo se desactiva para conservar el reporte.').then(async () => {
     await deletePregunta(p.id)
     await refetch()
   })
 </script>
 
 <template>
-  <div v-if="editando" class="flex flex-col gap-4">
-    <div class="flex flex-col gap-1">
-      <label for="tp-texto" class="text-sm! font-medium">Pregunta</label>
-      <v-textarea id="tp-texto" v-model="form.texto" rows="2" maxlength="300" autoResize />
+  <form v-if="editando" class="grid grid-cols-1 gap-3" @submit.prevent="guardar">
+    <div>
+      <label for="tp-texto">Pregunta</label>
+      <v-textarea id="tp-texto" fluid v-model="form.texto" rows="2" maxlength="300" autoResize />
     </div>
-    <div class="flex flex-col gap-2">
-      <span class="text-sm! font-medium">Opciones (marca la correcta)</span>
-      <div v-for="(o, i) in form.opciones" :key="i" class="flex items-center gap-2">
-        <input type="radio" name="correcta" :checked="o.correcta" class="accent-[#283d98]" :aria-label="`Opción ${i + 1} es la correcta`" @change="marcarCorrecta(i)" />
-        <v-inputtext v-model="o.texto" maxlength="200" class="flex-1" :placeholder="`Opción ${i + 1}`" />
-        <v-button v-if="form.opciones.length > 2" icon="pi pi-times" text rounded size="small" severity="secondary" aria-label="Quitar opción" @click="quitarOpcion(i)" />
-      </div>
-      <v-button v-if="form.opciones.length < 5" label="Agregar opción" icon="pi pi-plus" text size="small" class="self-start" @click="agregarOpcion" />
-    </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-      <div class="flex flex-col gap-1">
-        <label for="tp-minuto" class="text-sm! font-medium">Minuto donde se explica (opcional)</label>
-        <v-inputtext id="tp-minuto" v-model="form.minuto" placeholder="1:25" maxlength="6" />
-      </div>
-      <div class="flex items-center gap-2 pb-2">
-        <v-toggleswitch inputId="tp-activo" v-model="form.activo" />
-        <label for="tp-activo" class="text-sm!">Activa</label>
-      </div>
-    </div>
-    <small v-if="errorForm" class="text-red-600 dark:text-red-400">{{ errorForm }}</small>
-    <div class="flex justify-end gap-2">
-      <v-button label="Cancelar" severity="secondary" text @click="editando = false" />
-      <v-button label="Guardar" icon="pi pi-check" :disabled="!!errorForm" :loading="guardando" @click="guardar" />
-    </div>
-  </div>
-
-  <div v-else class="flex flex-col gap-3">
-    <div class="flex justify-end">
-      <v-button icon="pi pi-plus" label="Nueva pregunta" size="small" @click="nueva" />
-    </div>
-    <div v-if="isLoading" class="flex flex-col gap-2"><v-skeleton height="3rem" v-for="i in 3" :key="i" /></div>
-    <p v-else-if="!data?.length" class="text-sm! text-neutral-500 dark:text-zinc-400 m-0">Este video todavía no tiene preguntas.</p>
-    <ul v-else class="list-none p-0 m-0 divide-y divide-neutral-200 dark:divide-zinc-700">
-      <li v-for="p in data" :key="p.id" class="py-3 flex gap-3 items-start">
-        <div class="flex-1">
-          <div class="font-medium" :class="{ 'opacity-50': !p.activo }">{{ p.texto }}</div>
-          <ul class="m-0 mt-1 text-sm!">
-            <li v-for="(o, i) in p.opciones" :key="i" :class="o.correcta ? 'text-green-700 dark:text-green-400 font-medium' : ''">
-              {{ o.texto }}<span v-if="o.correcta"> (correcta)</span>
-            </li>
-          </ul>
-          <div class="text-xs! text-neutral-500 dark:text-zinc-400">
-            <span v-if="p.segundoRespuesta !== null">Se explica en {{ aMinuto(p.segundoRespuesta) }}</span>
-            <span v-if="!p.activo"> · inactiva</span>
-          </div>
+    <div>
+      <label>Opciones (marca la correcta)</label>
+      <div class="grid grid-cols-1 gap-2">
+        <div v-for="(o, i) in form.opciones" :key="i" class="flex items-center gap-3">
+          <RadioButton :modelValue="o.correcta" :value="true" :inputId="`tp-op-${i}`" name="correcta" v-tooltip.top="'Correcta'" @update:modelValue="marcarCorrecta(i)" />
+          <v-inputtext fluid v-model="o.texto" maxlength="200" :placeholder="`Opción ${i + 1}`" />
+          <v-button
+            v-if="form.opciones.length > 2"
+            icon="pi pi-trash"
+            severity="danger"
+            size="small"
+            v-tooltip.top="'Quitar opción'"
+            @click="quitarOpcion(i)"
+          />
         </div>
-        <v-button icon="pi pi-pencil" text rounded size="small" aria-label="Editar" @click="editar(p)" />
-        <v-button icon="pi pi-trash" text rounded size="small" severity="danger" aria-label="Eliminar" @click="eliminar(p)" />
-      </li>
-    </ul>
-  </div>
+      </div>
+      <v-button
+        v-if="form.opciones.length < 5"
+        icon="pi pi-plus"
+        label="Agregar opción"
+        size="small"
+        text
+        class="mt-2"
+        @click="agregarOpcion"
+      />
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div>
+        <label for="tp-minuto">Minuto donde se explica</label>
+        <v-inputtext id="tp-minuto" fluid v-model="form.minuto" placeholder="1:25" maxlength="6" />
+      </div>
+      <div>
+        <label for="tp-activo">Estatus</label>
+        <v-select inputId="tp-activo" fluid v-model="form.activo" :options="opcionesActivo" optionLabel="item" optionValue="value" />
+      </div>
+    </div>
+    <span v-if="intento && errorForm" class="text-red-500">{{ errorForm }}</span>
+    <div class="flex justify-end gap-3">
+      <v-button icon="pi pi-times" label="Cancelar" severity="danger" size="small" text @click="editando = false" />
+      <v-button icon="pi pi-save" label="Guardar" size="small" type="submit" :loading="guardando" />
+    </div>
+  </form>
+
+  <v-datatable
+    v-else
+    :value="data ?? []"
+    showGridlines
+    size="small"
+    class="p-datatable-sm"
+    responsiveLayout="scroll"
+    :loading="isLoading"
+    dataKey="id"
+  >
+    <template #header>
+      <div class="flex justify-end">
+        <v-button icon="pi pi-plus" label="Crear pregunta" size="small" @click="nueva" />
+      </div>
+    </template>
+    <template #empty> No se encontraron datos. </template>
+    <template #loading>
+      <div class="flex flex-col items-center justify-center">
+        <v-progressspinner />
+      </div>
+    </template>
+
+    <v-column field="texto" header="Pregunta" />
+    <v-column header="Opciones">
+      <template #body="{ data: p }: { data: PreguntaGestion }">
+        <ul class="m-0 pl-4">
+          <li v-for="(o, i) in p.opciones" :key="i" :class="{ 'font-semibold text-green-600': o.correcta }">
+            {{ o.texto }}<span v-if="o.correcta"> (correcta)</span>
+          </li>
+        </ul>
+      </template>
+    </v-column>
+    <v-column header="Minuto">
+      <template #body="{ data: p }: { data: PreguntaGestion }">{{ aMinuto(p.segundoRespuesta) }}</template>
+    </v-column>
+    <v-column header="Estatus">
+      <template #body="{ data: p }: { data: PreguntaGestion }">
+        <v-tag class="w-full" :severity="p.activo ? 'success' : 'danger'" :value="p.activo ? 'Activo' : 'Desactivado'" />
+      </template>
+    </v-column>
+    <v-column header="Acciones">
+      <template #body="{ data: p }: { data: PreguntaGestion }">
+        <div class="flex gap-2 justify-center">
+          <v-button icon="pi pi-pencil" severity="warn" size="small" v-tooltip.top="'Modificar pregunta'" @click="editar(p)" />
+          <v-button icon="pi pi-trash" severity="danger" size="small" v-tooltip.top="'Eliminar pregunta'" @click="eliminar(p)" />
+        </div>
+      </template>
+    </v-column>
+  </v-datatable>
 </template>
+
+<style scoped></style>

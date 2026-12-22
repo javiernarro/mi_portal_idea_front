@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Evaluación de tutoriales: máximo 5 preguntas, se aprueba solo con 100 (Javier, 16-dic-2026).
 // El servidor elige las preguntas y califica; aquí nunca se sabe cuál es la correcta.
+import RadioButton from 'primevue/radiobutton'
 import { computed, ref } from 'vue'
 import type { AxiosError } from 'axios'
 import { mensajeError } from '@/helper/mensajes'
@@ -60,45 +61,40 @@ const minuto = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2
 </script>
 
 <template>
-  <div class="flex flex-col gap-4">
-    <div v-if="!evaluacion && !resultado" class="flex flex-col gap-3 items-start">
-      <p class="m-0 text-sm! text-neutral-600 dark:text-zinc-300">
-        {{ titulo }}: responde hasta 5 preguntas. Para aprobar necesitas contestar todas bien (100).
-      </p>
-      <v-button label="Comenzar evaluación" icon="pi pi-check-square" :loading="cargando" @click="iniciar" />
+  <div class="grid grid-cols-1 gap-4">
+    <div v-if="!evaluacion && !resultado" class="grid grid-cols-1 gap-3 justify-items-start">
+      <p class="m-0">{{ titulo }}: responde hasta 5 preguntas. Para aprobar necesitas contestar todas bien (100).</p>
+      <v-button icon="pi pi-check-square" label="Comenzar evaluación" size="small" :loading="cargando" @click="iniciar" />
     </div>
 
-    <form v-else-if="evaluacion" class="flex flex-col gap-5" @submit.prevent="enviar">
-      <fieldset
+    <form v-else-if="evaluacion" class="grid grid-cols-1 gap-4" @submit.prevent="enviar">
+      <v-fieldset
         v-for="(p, i) in evaluacion.preguntas"
         :key="p.id"
-        class="border border-neutral-200 dark:border-zinc-700 rounded-lg p-4 m-0"
+        :legend="`Pregunta ${i + 1} de ${evaluacion.preguntas.length}`"
       >
-        <legend class="px-1 text-sm! font-semibold text-[#283d98] dark:text-[#8ea0f0]">Pregunta {{ i + 1 }} de {{ evaluacion.preguntas.length }}</legend>
-        <p class="m-0 mb-3">{{ p.texto }}</p>
-        <div class="flex flex-col gap-2">
-          <label v-for="o in p.opciones" :key="o.id" class="flex items-center gap-2 cursor-pointer">
-            <input v-model="respuestas[p.id]" type="radio" :name="`p${p.id}`" :value="o.id" class="accent-[#283d98]" />
-            <span>{{ o.texto }}</span>
-          </label>
+        <p class="mt-0">{{ p.texto }}</p>
+        <div class="grid grid-cols-1 gap-2">
+          <div v-for="o in p.opciones" :key="o.id" class="flex items-center gap-2">
+            <RadioButton v-model="respuestas[p.id]" :inputId="`p${p.id}o${o.id}`" :name="`p${p.id}`" :value="o.id" />
+            <label :for="`p${p.id}o${o.id}`" class="cursor-pointer">{{ o.texto }}</label>
+          </div>
         </div>
-      </fieldset>
+      </v-fieldset>
       <div class="flex justify-end">
-        <v-button type="submit" label="Enviar respuestas" icon="pi pi-send" :disabled="!completas" :loading="cargando" />
+        <v-button type="submit" icon="pi pi-send" label="Enviar respuestas" size="small" :disabled="!completas" :loading="cargando" />
       </div>
     </form>
 
-    <div v-else-if="resultado" class="flex flex-col gap-3">
-      <div
-        class="rounded-lg p-4"
-        :class="resultado.aprobada ? 'bg-green-50 dark:bg-green-950/40' : 'bg-amber-50 dark:bg-amber-950/40'"
-      >
-        <div class="text-lg! font-semibold">
-          {{ resultado.aprobada ? '¡Aprobaste!' : 'Todavía no apruebas' }} · {{ resultado.calificacion }}
-        </div>
-        <div class="text-sm!">{{ resultado.aciertos }} de {{ resultado.total }} respuestas correctas.</div>
+    <div v-else-if="resultado" class="grid grid-cols-1 gap-3">
+      <div class="flex items-center gap-3">
+        <v-tag
+          :severity="resultado.aprobada ? 'success' : 'danger'"
+          :value="resultado.aprobada ? `Aprobada · ${resultado.calificacion}` : `No aprobada · ${resultado.calificacion}`"
+        />
+        <span>{{ resultado.aciertos }} de {{ resultado.total }} respuestas correctas.</span>
       </div>
-      <div v-if="!resultado.aprobada && resultado.repetir.length" class="text-sm!">
+      <div v-if="!resultado.aprobada && resultado.repetir.length">
         <p class="m-0 mb-2">Vuelve a ver estos videos completos y presenta de nuevo la evaluación:</p>
         <ul class="m-0">
           <li v-for="r in resultado.repetir" :key="r.id">
@@ -109,3 +105,5 @@ const minuto = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2
     </div>
   </div>
 </template>
+
+<style scoped></style>

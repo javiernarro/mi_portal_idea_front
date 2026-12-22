@@ -1,37 +1,54 @@
 <script setup lang="ts">
-// Gestión > Tutoriales (permiso Tutoriales.Administrar, Javier 22-dic-2026)
+// Gestión > Tutoriales (permiso Tutoriales.Administrar, Javier 22-dic-2026).
+// Pestañas con el mismo estilo que Capacitación > Capacitaciones.
 import { ref } from 'vue'
 import NavBar from '@/layout/NavBar.vue'
 import GestorVideos from '@/components/tutoriales/components/GestorVideos.vue'
 import ConfiguracionTutoriales from '@/components/tutoriales/components/ConfiguracionTutoriales.vue'
 import OpinionesTutoriales from '@/components/tutoriales/components/OpinionesTutoriales.vue'
 
-const secciones = [
-  { clave: 'videos', titulo: 'Videos y preguntas', icono: 'pi pi-video' },
-  { clave: 'activacion', titulo: 'Activación y exentos', icono: 'pi pi-user-minus' },
-  { clave: 'opiniones', titulo: 'Opiniones y dudas', icono: 'pi pi-comments' },
+const pestanas = [
+  { id: 'videos', texto: 'Videos y preguntas' },
+  { id: 'activacion', texto: 'Activación y exentos' },
+  { id: 'opiniones', texto: 'Opiniones y dudas' },
 ] as const
-const seccion = ref<(typeof secciones)[number]['clave']>('videos')
+const activa = ref<(typeof pestanas)[number]['id']>('videos')
 </script>
 
 <template>
   <NavBar titulo="Tutoriales" />
-  <div class="px-3 pb-6 flex flex-col gap-4">
-    <div class="flex flex-wrap gap-2" role="tablist">
-      <v-button
-        v-for="s in secciones"
-        :key="s.clave"
-        role="tab"
-        :aria-selected="seccion === s.clave"
-        :label="s.titulo"
-        :icon="s.icono"
-        size="small"
-        :outlined="seccion !== s.clave"
-        @click="seccion = s.clave"
-      />
-    </div>
-    <GestorVideos v-if="seccion === 'videos'" />
-    <ConfiguracionTutoriales v-else-if="seccion === 'activacion'" />
-    <OpinionesTutoriales v-else />
-  </div>
+
+  <nav
+    class="inline-flex flex-wrap gap-1 bg-white dark:bg-zinc-800 rounded-full p-1 mb-3 shadow-2xs"
+    role="tablist"
+    aria-label="Secciones de tutoriales"
+  >
+    <button
+      v-for="p in pestanas"
+      :key="p.id"
+      type="button"
+      role="tab"
+      :aria-selected="activa === p.id"
+      class="flex items-center gap-2 rounded-full px-4 py-1.5 text-sm! transition-colors duration-200 cursor-pointer"
+      :class="
+        activa === p.id
+          ? 'bg-[#283d98] text-white dark:bg-[#8ea0f0] dark:text-zinc-900'
+          : 'text-neutral-700 hover:bg-neutral-100 dark:text-zinc-200 dark:hover:bg-zinc-700'
+      "
+      @click="activa = p.id"
+    >
+      {{ p.texto }}
+    </button>
+  </nav>
+
+  <v-card>
+    <template #title></template>
+    <template #content>
+      <GestorVideos v-if="activa === 'videos'" />
+      <ConfiguracionTutoriales v-else-if="activa === 'activacion'" />
+      <OpinionesTutoriales v-else />
+    </template>
+  </v-card>
 </template>
+
+<style scoped></style>
