@@ -1,4 +1,5 @@
 import { api_mi_portal } from '@/api'
+import { conPasos, PASOS_EXCEL, progresoDescarga } from '@/helper/pasos'
 import type {
   IBloqueo,
   ICaseta,
@@ -136,7 +137,10 @@ export const getSolicitud = async (id: number): Promise<ISolicitudDetalle> => {
 
 /** Descarga un archivo del servidor con el nombre que manda (el folio). */
 const descargar = async (url: string, params?: Record<string, string>) => {
-  const r = await api_mi_portal.get(url, { params, responseType: 'blob' })
+  // Pasos (22-dic-2026): solo informan; la descarga es la misma de antes
+  const r = await conPasos('Exportando a Excel', PASOS_EXCEL, () =>
+    api_mi_portal.get(url, { params, responseType: 'blob', onDownloadProgress: progresoDescarga }),
+  )
   if (!r) return
   const nombre =
     /filename="?([^"]+)"?/.exec(r.headers['content-disposition'] ?? '')?.[1] ?? 'archivo.xlsx'

@@ -5,6 +5,7 @@ import { zipSync } from 'fflate'
 import moment from 'moment'
 import usePdf from './usePdf'
 import { descargarPdf } from '@/components/agente/services/agente'
+import { avanzarPaso, conPasos } from '@/helper/pasos'
 
 /** DC-3 de agente capacitador: el PDF que entregó el agente (se pide con la sesión y el permiso). */
 export interface DeAgente {
@@ -46,7 +47,11 @@ const usePdfsCertificados = () => {
     const archivos: Record<string, [Uint8Array, { level: 0 }]> = {}
     const personas = new Set<string>()
     // Uno por uno para no saturar la memoria del navegador
+    const total = data.length + agentes.length
+    let hechos = 0
+    // Pasos (22-dic-2026): 0 datos, 1 PDF i de N, 2 comprimir
     for (const certificado of data) {
+      avanzarPaso(1, `${++hechos} de ${total}`, (hechos / total) * 90)
       const { nombre, persona, bytes } = await bytesPdf(certificado)
       personas.add(limpiarNombre(persona))
       // El mismo curso tomado dos veces: se numera para no perder ninguno
@@ -57,11 +62,15 @@ const usePdfsCertificados = () => {
       archivos[archivo] = [bytes, { level: 0 }]
     }
     for (const x of agentes) {
+      avanzarPaso(1, `${++hechos} de ${total}`, (hechos / total) * 90)
       const base = limpiarNombre(x.nombre)
       let archivo = `${base}.pdf`
       for (let n = 2; archivos[archivo]; n++) archivo = `${base} (${n}).pdf`
       archivos[archivo] = [await bytesDeAgente(x), { level: 0 }]
     }
+    avanzarPaso(2, '', 95)
+    // Deja que la pantalla pinte el paso antes de comprimir (zipSync ocupa el navegador unos instantes)
+    await new Promise((r) => setTimeout(r, 30))
     const fecha = moment().format('YYYY-MM-DD')
     const quien = personas.size === 1 ? `${[...personas][0]} ` : ''
     guardarArchivo(zipSync(archivos), `DC-3 ${quien}${fecha}.zip`, 'application/zip')
@@ -70,12 +79,22 @@ const usePdfsCertificados = () => {
   const certificados = useMutation({
     mutationKey: ['getCertificadosPdf'],
     mutationFn: async ({ internos, agentes }: { internos: number[]; agentes: DeAgente[] }) => {
-      const data = internos.length ? await getCertificadosPdf(internos) : []
-      if (data.length === 1 && !agentes.length) await descargar(data[0]!)
-      else if (!data.length && agentes.length === 1) {
-        guardarArchivo(await bytesDeAgente(agentes[0]!), `${limpiarNombre(agentes[0]!.nombre)}.pdf`, 'application/pdf')
-      } else if (data.length + agentes.length > 1) await armarZip(data, agentes)
-      return data
+      const proceso = async () => {
+        const data = internos.length ? await getCertificadosPdf(internos) : []
+        if (data.length === 1 && !agentes.length) await descargar(data[0]!)
+        else if (!data.length && agentes.length === 1) {
+          guardarArchivo(await bytesDeAgente(agentes[0]!), `${limpiarNombre(agentes[0]!.nombre)}.pdf`, 'application/pdf')
+        } else if (data.length + agentes.length > 1) await armarZip(data, agentes)
+        return data
+      }
+      // Una sola constancia se descarga directo; con dos o más se muestran los pasos
+      if (internos.length + agentes.length < 2) return proceso()
+      return conPasos(
+        'Generando constancias DC-3',
+        ['Leyendo calificaciones y firmas', 'Generando PDF', 'Comprimiendo archivo .zip'],
+        proceso,
+        `${internos.length + agentes.length} constancias`,
+      )
     },
   })
 

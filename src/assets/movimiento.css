@@ -86,9 +86,23 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Gráficas de Inicio: las barras crecen desde su base una sola vez al cargar */
+.mov-crecer-alto {
+  transform-origin: bottom;
+  animation: mov-crecer-alto var(--mov-lento) var(--mov-curva) both;
+}
+.mov-crecer-ancho {
+  transform-origin: left;
+  animation: mov-crecer-ancho var(--mov-lento) var(--mov-curva) both;
+}
+@keyframes mov-crecer-alto { from { transform: scaleY(0); } }
+@keyframes mov-crecer-ancho { from { transform: scaleX(0); } }
+
 @media (prefers-reduced-motion: reduce) {
   .p-button:not(:disabled):active { transform: none; }
   .p-dialog-enter-active,
   .p-datatable-mask.p-overlay-mask,
-  .mov-entrada { animation: none; }
+  .mov-entrada,
+  .mov-crecer-alto,
+  .mov-crecer-ancho { animation: none; }
 }

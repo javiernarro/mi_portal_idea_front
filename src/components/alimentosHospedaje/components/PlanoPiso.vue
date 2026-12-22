@@ -87,7 +87,7 @@ const titulo = (c: ICama) => {
               ESTILO_ESTADO[estado(c.id, noche)].caja,
               ESTILO_ESTADO[estado(c.id, noche)].texto,
               seleccionada === c.id
-                ? 'ring-2 ring-offset-1 ring-[#0059ff] dark:ring-offset-zinc-900'
+                ? 'ring-2 ring-offset-1 ring-[#283d98] dark:ring-[#8ea0f0] dark:ring-offset-zinc-900'
                 : '',
             ]"
           >

@@ -111,20 +111,22 @@ addIcons(
 )
 
 // Definir preset personalizado con colores primarios
+// Mejora visual (Javier, 22-dic-2026): el color primario de botones y controles es el azul de la marca #283d98.
+// En modo oscuro PrimeVue usa el tono 400 (#8ea0f0, el mismo acento que ya usa el portal en oscuro).
 const MiTemaPreset = definePreset(Aura, {
   semantic: {
     primary: {
-      50: '{blue.50}',
-      100: '{blue.100}',
-      200: '{blue.200}',
-      300: '{blue.300}',
-      400: '{blue.400}',
-      500: '#0059ff', // Tu color primario principal
-      600: '#2563eb',
-      700: '#1d4ed8',
-      800: '{blue.800}',
-      900: '{blue.900}',
-      950: '{blue.950}',
+      50: '#eef1fc',
+      100: '#dde3f9',
+      200: '#c2cbf5',
+      300: '#a7b5f2',
+      400: '#8ea0f0',
+      500: '#283d98', // azul de la marca
+      600: '#22348a',
+      700: '#1d2c77',
+      800: '#182463',
+      900: '#131c4f',
+      950: '#0c1233',
     },
   },
 })

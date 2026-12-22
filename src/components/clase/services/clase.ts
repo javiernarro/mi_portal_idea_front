@@ -122,3 +122,15 @@ export const deleteArchivoClase = async (id: number): Promise<string> => {
   const { data } = await api_mi_portal.delete<string>(`/clase/archivo/${id}`)
   return data
 }
+
+// Pestañas con contadores (Javier, 22-dic-2026): solo números, con el mismo alcance que la lista
+export interface ConteoEstatusClases {
+  pendientes: number
+  enCurso: number
+  porCalificar: number
+  finalizadas: number
+}
+export const getConteoEstatusClases = async (): Promise<ConteoEstatusClases> => {
+  const { data } = await api_mi_portal.get<ConteoEstatusClases>('/clases/conteo-estatus')
+  return data
+}

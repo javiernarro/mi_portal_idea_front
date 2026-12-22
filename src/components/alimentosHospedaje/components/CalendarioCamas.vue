@@ -54,7 +54,7 @@ const texto = (camaId: string, noche: string) => {
     </v-column>
     <v-column v-for="n in noches" :key="n" class="p-1! min-w-[110px]">
       <template #header>
-        <div class="text-center w-full" :class="n === noche ? 'text-[#0059ff]' : ''">
+        <div class="text-center w-full" :class="n === noche ? 'text-[#283d98] dark:text-[#8ea0f0]' : ''">
           <div class="text-xs font-bold">{{ DIAS_CORTOS[diaSemana(n)] }}</div>
           <div class="text-xs">{{ fechaCorta(n) }}</div>
         </div>
@@ -67,7 +67,7 @@ const texto = (camaId: string, noche: string) => {
           :class="[
             ESTILO_ESTADO[estado(data.cama.id, n)].caja,
             ESTILO_ESTADO[estado(data.cama.id, n)].texto,
-            seleccionada === data.cama.id && n === noche ? 'ring-2 ring-[#0059ff]' : '',
+            seleccionada === data.cama.id && n === noche ? 'ring-2 ring-[#283d98] dark:ring-[#8ea0f0]' : '',
           ]"
           :title="ESTILO_ESTADO[estado(data.cama.id, n)].label"
         >

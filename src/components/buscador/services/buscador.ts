@@ -1,4 +1,5 @@
 import { api_mi_portal } from '@/api'
+import { conPasos, PASOS_EXCEL, progresoDescarga } from '@/helper/pasos'
 import type { IOpcionesBuscador, IResultadoBuscador } from '../interfaces/buscador'
 
 const base = '/busqueda-capacitaciones'
@@ -15,7 +16,10 @@ export const getResultadosBuscador = async (params: Record<string, string>): Pro
 
 /** Descarga el Excel con los mismos filtros que la pantalla. */
 export const descargarExcelBuscador = async (params: Record<string, string>) => {
-  const r = await api_mi_portal.get(`${base}/excel`, { params, responseType: 'blob' })
+  // Pasos (22-dic-2026): solo informan; la descarga es la misma de antes
+  const r = await conPasos('Exportando a Excel', PASOS_EXCEL, () =>
+    api_mi_portal.get(`${base}/excel`, { params, responseType: 'blob', onDownloadProgress: progresoDescarga }),
+  )
   if (!r) return
   const nombre =
     /filename="?([^"]+)"?/.exec(r.headers['content-disposition'] ?? '')?.[1] ??
