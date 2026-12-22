@@ -1,6 +1,10 @@
 import './assets/main.css'
+import './assets/movimiento.css'
 import { cargarSesionDelServidor, escucharSalidaEnOtrasPestanas } from './helper/sesionLocal'
 import { aplicarTemaDelUsuario } from '@/composables/useModoOscuro'
+import { ocultarPantallaEntrada } from './helper/pantallaEntrada'
+import { registrarProgresoAxios } from './helper/progreso'
+import { api_mi_portal } from './api'
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import PrimeVue from 'primevue/config'
@@ -201,14 +205,25 @@ app.component('v-fileupload', FileUpload)
 
 app.use(createPinia())
 
+// Barra fina de progreso: cuenta las consultas al servidor (no cambia sus respuestas)
+registrarProgresoAxios(api_mi_portal)
+
 // Revisión F12 (16-dic-2026): antes de abrir cualquier pantalla se pide la sesión al servidor
 // (el navegador ya no guarda perfil ni permisos)
 const iniciar = async () => {
-  await cargarSesionDelServidor()
-  aplicarTemaDelUsuario()
-  app.use(router)
-  app.mount('#app')
+  try {
+    await cargarSesionDelServidor()
+    aplicarTemaDelUsuario()
+    app.use(router)
+    app.mount('#app')
+    await router.isReady()
+  } finally {
+    // La pantalla de entrada se retira siempre, aun si algo falló, para no tapar el portal
+    ocultarPantallaEntrada()
+  }
 }
+// Respaldo: si la carga tarda demasiado, la pantalla de entrada se retira a los 8 s
+window.setTimeout(ocultarPantallaEntrada, 8000)
 void iniciar()
 
 // P1: al salir (o cerrarse la sesión) en una pestaña, las demás pestañas del portal también se cierran

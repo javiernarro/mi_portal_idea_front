@@ -20,6 +20,7 @@ import { requerimientoRutas } from '@/components/requerimiento/router'
 import { sucursalRutas } from '@/components/sucursal/router'
 import { ubicacionRutas } from '@/components/ubicacion/router'
 import { createRouter, createWebHistory } from 'vue-router'
+import { iniciarProgreso, terminarProgreso } from '@/helper/progreso'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -193,7 +194,24 @@ const router = createRouter({
 
 // Lote 2: las pantallas se descargan al abrirlas. Si se publicó una versión nueva mientras la persona
 // tenía el portal abierto, los archivos viejos ya no existen: se recarga la página en la ruta pedida.
+// Barra fina de progreso al cambiar de pantalla (no cambia ni detiene la navegación)
+let navegando = false
+const terminarNavegacion = () => {
+  if (navegando) {
+    navegando = false
+    terminarProgreso()
+  }
+}
+router.beforeEach(() => {
+  if (!navegando) {
+    navegando = true
+    iniciarProgreso()
+  }
+})
+router.afterEach(terminarNavegacion)
+
 router.onError((error, destino) => {
+  terminarNavegacion()
   const mensaje = String((error as Error)?.message ?? '')
   if (/dynamically imported module|Importing a module script failed|Failed to fetch/i.test(mensaje)) {
     window.location.assign(destino.fullPath)

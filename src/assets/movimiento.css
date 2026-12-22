@@ -1,0 +1,94 @@
+/* Movimiento discreto (Javier, 22-dic-2026)
+   - Una sola curva y duraciones de 150 a 300 ms en todo lo nuevo.
+   - "Poquito, no gelatina": el botón baja a 0.97 al presionar y las ventanas entran con un rebote leve.
+   - Todo se apaga si el equipo tiene activado "reducir movimiento". */
+:root {
+  --mov-curva: cubic-bezier(0.22, 1, 0.36, 1);
+  --mov-rapido: 150ms;
+  --mov-normal: 250ms;
+  --mov-lento: 300ms;
+}
+
+/* Botones: se hunden levemente al presionar */
+.p-button:not(:disabled) {
+  transition:
+    background var(--mov-rapido),
+    color var(--mov-rapido),
+    border-color var(--mov-rapido),
+    box-shadow var(--mov-rapido),
+    transform var(--mov-rapido) var(--mov-curva);
+}
+.p-button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* Ventanas (Dialog de PrimeVue): entrada con rebote leve, 250 ms */
+.p-dialog-enter-active {
+  animation: mov-dialogo-entrada var(--mov-normal) var(--mov-curva);
+}
+@keyframes mov-dialogo-entrada {
+  0% { opacity: 0; transform: scale(0.96); }
+  70% { opacity: 1; transform: scale(1.01); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+/* Tablas: mientras cargan, filas grises con brillo en lugar del círculo que gira (esqueleto) */
+.p-datatable:has(> .p-datatable-mask) .p-datatable-table-container {
+  min-height: 260px;
+}
+.p-datatable-mask.p-overlay-mask {
+  background-color: rgba(255, 255, 255, 0.94);
+  background-image:
+    linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0,
+      transparent 18px,
+      #eceef3 18px,
+      #eceef3 32px,
+      transparent 32px,
+      transparent 44px
+    );
+  background-size: 40% 100%, calc(100% - 32px) 100%;
+  background-position: -60% 0, 16px 56px;
+  background-repeat: no-repeat;
+  animation: mov-brillo 1400ms linear infinite;
+}
+.app-dark .p-datatable-mask.p-overlay-mask {
+  background-color: rgba(39, 39, 42, 0.95);
+  background-image:
+    linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.06) 50%, transparent 100%),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0,
+      transparent 18px,
+      #3f3f46 18px,
+      #3f3f46 32px,
+      transparent 32px,
+      transparent 44px
+    );
+}
+.p-datatable-mask .p-datatable-loading-icon {
+  display: none;
+}
+@keyframes mov-brillo {
+  from { background-position: -60% 0, 16px 56px; }
+  to { background-position: 160% 0, 16px 56px; }
+}
+
+/* Entrada escalonada (tarjetas de Inicio): cada tarjeta espera 60 ms más que la anterior */
+.mov-entrada {
+  animation: mov-subir var(--mov-lento) var(--mov-curva) both;
+  animation-delay: calc(var(--mov-i, 0) * 60ms);
+}
+@keyframes mov-subir {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .p-button:not(:disabled):active { transform: none; }
+  .p-dialog-enter-active,
+  .p-datatable-mask.p-overlay-mask,
+  .mov-entrada { animation: none; }
+}

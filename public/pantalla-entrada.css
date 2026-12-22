@@ -1,0 +1,62 @@
+/* Pantalla de entrada (Javier, 22-dic-2026): se ve mientras se descarga el portal, una vez por sesión.
+   Archivo aparte (no estilos en línea) por la Content-Security-Policy. Transiciones de 300 ms como máximo. */
+#pantalla-entrada {
+  position: fixed;
+  inset: 0;
+  z-index: 6000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: #283d98;
+  transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.app-dark #pantalla-entrada {
+  background: #18181b;
+}
+#pantalla-entrada img {
+  width: min(260px, 60vw);
+  height: auto;
+  animation: entrada-logo 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#pantalla-entrada .barra {
+  width: min(220px, 50vw);
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.25);
+  overflow: hidden;
+}
+#pantalla-entrada .barra span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: #ffffff;
+  transform-origin: left;
+  animation: entrada-barra 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.app-dark #pantalla-entrada .barra span {
+  background: #8ea0f0;
+}
+#pantalla-entrada.saliendo {
+  opacity: 0;
+  pointer-events: none;
+}
+/* Ya se vio en esta sesión: no se muestra (la clase la pone tema-inicial.js antes de pintar) */
+.entrada-vista #pantalla-entrada {
+  display: none;
+}
+@keyframes entrada-logo {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes entrada-barra {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(0.9); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pantalla-entrada, #pantalla-entrada img, #pantalla-entrada .barra span {
+    animation: none;
+    transition: none;
+  }
+}
