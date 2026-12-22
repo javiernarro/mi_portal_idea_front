@@ -30,7 +30,7 @@ const useEnlazarClase = () => {
 
   const enlazar = (padreId: number, hijoId: number) => {
     pregunta(
-      '¿Deseas enlazar clases?',
+      '¿Deseas enlazar las capacitaciones?',
       'Instructores, Técnicos inscritos y calificaciones serán afectados',
     ).then(() => {
       const data: IEnlaceClase = {

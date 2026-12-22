@@ -37,7 +37,7 @@ export const mensajeWarning = (payload: string | undefined) => {
 export const pregunta = (
   title: string,
   text: string,
-  confirmButtonText: string = 'Si, Aceptar!',
+  confirmButtonText: string = 'Aceptar',
   cancelButtonText: string = 'Cancelar',
 ) => {
   return new Promise((resolve) => {

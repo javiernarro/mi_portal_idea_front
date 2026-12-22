@@ -36,7 +36,7 @@ const useEnlazar = () => {
   const enlazar = (clases: IClase[]) => {
     const clasesAEnlazar = clases.filter((x) => x.enlazada)
     if (clasesAEnlazar.length < 2) {
-      return mensajeWarning('Debes seleccionar al menos 2 clases para enlazar')
+      return mensajeWarning('Debes seleccionar al menos 2 capacitaciones para enlazar')
     }
 
     const enlaces = clasesAEnlazar.map((x) => {
@@ -48,7 +48,7 @@ const useEnlazar = () => {
       }
     }) as IEnlaceClase[]
 
-    pregunta('Las clases se enlazaran', 'estas seguro?').then(() => {
+    pregunta('Las capacitaciones se enlazarán', 'estas seguro?').then(() => {
       crearEnlaze.mutate(enlaces)
     })
   }
