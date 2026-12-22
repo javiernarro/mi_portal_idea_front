@@ -46,6 +46,31 @@ const router = createRouter({
       component: () => import('@/pages/CambiarPasswordPage.vue'),
     },
     {
+      // Tutoriales en video (Javier, 22-dic-2026): cualquier persona con sesión ve solo los de su perfil
+      path: '/tutoriales',
+      name: 'tutoriales',
+      beforeEnter: [verificarAutenticacion],
+      component: () => import('@/pages/TutorialesPage.vue'),
+    },
+    {
+      path: '/gestion-tutoriales',
+      name: 'gestion-tutoriales',
+      beforeEnter: [verificarAutenticacion],
+      meta: {
+        ruta_permitida: 'Tutoriales.Administrar',
+      },
+      component: () => import('@/pages/GestionTutorialesPage.vue'),
+    },
+    {
+      path: '/reporte-tutoriales',
+      name: 'reporte-tutoriales',
+      beforeEnter: [verificarAutenticacion],
+      meta: {
+        ruta_permitida: 'Tutoriales.Reporte',
+      },
+      component: () => import('@/pages/ReporteTutorialesPage.vue'),
+    },
+    {
       ...areaTemaricaRutas,
       path: '/areas-tematicas',
     },

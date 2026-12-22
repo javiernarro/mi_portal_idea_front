@@ -25,6 +25,12 @@ const abierto = ref(false)
 
 const alternar = (e: Event) => menuCuenta.value.toggle(e)
 
+// Tutoriales en video (Javier, 22-dic-2026): ubicados en el menú de la cuenta, como en su diseño
+const verTutoriales = () => {
+  menuCuenta.value.hide()
+  router.push('/tutoriales')
+}
+
 const cambiarPassword = () => {
   menuCuenta.value.hide()
   router.push('/cambiar-password')
@@ -74,6 +80,16 @@ const salir = () => {
         type="button"
         role="menuitem"
         class="flex items-center gap-3 px-4 py-3 mt-1 rounded-md text-left cursor-pointer text-neutral-800 dark:text-zinc-100 hover:bg-neutral-100 dark:hover:bg-zinc-800 transition-colors"
+        @click="verTutoriales"
+      >
+        <i class="pi pi-video" aria-hidden="true"></i>
+        <span>Tutoriales</span>
+      </button>
+
+      <button
+        type="button"
+        role="menuitem"
+        class="flex items-center gap-3 px-4 py-3 rounded-md text-left cursor-pointer text-neutral-800 dark:text-zinc-100 hover:bg-neutral-100 dark:hover:bg-zinc-800 transition-colors"
         @click="cambiarPassword"
       >
         <i class="pi pi-lock" aria-hidden="true"></i>

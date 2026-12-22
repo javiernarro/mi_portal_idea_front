@@ -13,7 +13,7 @@ const useCambiarPassword = () => {
     mutationKey: ['cambiarPassword'],
     mutationFn: cambiarPassword,
     onSuccess: async (payload: string) => {
-      marcarPasswordCambiada()
+      await marcarPasswordCambiada()
       mensajeOk(payload)
       await timer()
       router.push('/home')

@@ -4,6 +4,7 @@ import { verificarEmpleado } from './verificarEmpleado'
 import { verificarPermiso } from './verificarPermiso'
 import { nombreEmpleado } from './nombreEmpleado'
 import { debeCambiarPassword } from '@/components/miCuenta/helpers'
+import { leerSesion } from '@/helper/sesionLocal'
 
 export const verificarAutenticacion = async (
   to: RouteLocationNormalized,
@@ -17,6 +18,20 @@ export const verificarAutenticacion = async (
   if (isAutenticated && debeCambiarPassword() && to.name !== 'cambiar-password') {
     authStore.setAutenticado(true)
     return next('/cambiar-password')
+  }
+
+  // Tutoriales (22-dic-2026): con la inducción pendiente solo se puede ir a Tutoriales o a Cambiar contraseña.
+  // El servidor lo revisa de nuevo en cada petición; esto solo evita pantallas vacías.
+  const sesion = leerSesion()
+  if (isAutenticated && sesion?.tutorialesPendientes && !['tutoriales', 'cambiar-password'].includes(String(to.name))) {
+    authStore.setAutenticado(true)
+    return next('/tutoriales')
+  }
+  // Novedad obligatoria: la pantalla de esa función lleva primero a su video
+  const bloqueada = sesion?.funcionesEnTutorial.find((f) => f.permiso === to.meta.ruta_permitida)
+  if (isAutenticated && bloqueada) {
+    authStore.setAutenticado(true)
+    return next({ path: '/tutoriales', query: { video: String(bloqueada.videoId) } })
   }
 
   if (to.matched.some((record) => record.meta.ruta_permitida)) {

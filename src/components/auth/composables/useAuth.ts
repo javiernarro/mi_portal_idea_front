@@ -1,5 +1,5 @@
 import { useMutation } from '@tanstack/vue-query'
-import { borrarSesion, guardarSesion } from '@/helper/sesionLocal'
+import { borrarSesion, guardarSesion, refrescarSesion } from '@/helper/sesionLocal'
 import { auth, salir } from '../services/auth'
 import type { AxiosError } from 'axios'
 import { useAuthStore } from '@/stores/auth'
@@ -30,7 +30,7 @@ const useAuth = () => {
         life: 3000,
       })
     },
-    onSuccess: (payload: IAuthResponse) => {
+    onSuccess: async (payload: IAuthResponse) => {
       toast.add({
         severity: 'success',
         summary: 'Acceso',
@@ -39,6 +39,8 @@ const useAuth = () => {
         life: 3000,
       })
       guardarSesion(payload)
+      // Tutoriales (22-dic-2026): el estado de tutoriales viene de GET /sesion
+      if (!payload.debeCambiarPassword) await refrescarSesion()
       aplicarTemaDelUsuario()
       // Punto 10: primero cambia la contraseña que le asignó el Administrador
       if (payload.debeCambiarPassword) {

@@ -21,6 +21,10 @@ export interface Sesion {
   }
   debeCambiarPassword: boolean
   tema: 'claro' | 'oscuro'
+  /** Tutoriales (22-dic-2026): falta la inducción; todo el portal lleva a Tutoriales. */
+  tutorialesPendientes: boolean
+  /** Funciones bloqueadas por una novedad obligatoria sin aprobar: permiso y video que la explica. */
+  funcionesEnTutorial: { permiso: string; videoId: number }[]
 }
 
 let sesion: Sesion | null = null
@@ -43,6 +47,10 @@ export const sesionMinima = (payload: any): Sesion => {
     },
     debeCambiarPassword: !!payload?.debeCambiarPassword,
     tema: payload?.tema === 'oscuro' ? 'oscuro' : 'claro',
+    tutorialesPendientes: !!payload?.tutorialesPendientes,
+    funcionesEnTutorial: (Array.isArray(payload?.funcionesEnTutorial) ? payload.funcionesEnTutorial : [])
+      .filter((f: any) => typeof f?.permiso === 'string' && Number.isInteger(f?.videoId))
+      .map((f: any) => ({ permiso: f.permiso, videoId: f.videoId })),
   }
 }
 
@@ -107,6 +115,17 @@ export const cargarSesionDelServidor = async () => {
       if (error?.response || intento === ESPERAS_REINTENTO.length) break
       await new Promise((r) => setTimeout(r, ESPERAS_REINTENTO[intento]))
     }
+  }
+  return sesion
+}
+
+/** Vuelve a pedir la sesión (tutoriales, permisos) sin perder la actual si el servidor no responde. */
+export const refrescarSesion = async () => {
+  try {
+    const { data } = await api_mi_portal.get('/sesion')
+    sesion = sesionMinima(data)
+  } catch {
+    /* se queda la sesión que ya se tenía; el servidor revisa todo en cada petición */
   }
   return sesion
 }

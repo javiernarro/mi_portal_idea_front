@@ -1,4 +1,4 @@
-import { actualizarSesion, leerSesion } from '@/helper/sesionLocal'
+import { actualizarSesion, leerSesion, refrescarSesion } from '@/helper/sesionLocal'
 import * as yup from 'yup'
 
 // Punto 10: las mismas reglas que revisa el servidor (el servidor además revisa datos personales e historial)
@@ -38,6 +38,8 @@ export const debeCambiarPassword = () => {
   return !!leerSesion()?.debeCambiarPassword
 }
 
-export const marcarPasswordCambiada = () => {
+export const marcarPasswordCambiada = async () => {
   actualizarSesion({ debeCambiarPassword: false })
+  // Tutoriales (22-dic-2026): saber si debe ver su inducción antes de entrar
+  await refrescarSesion()
 }

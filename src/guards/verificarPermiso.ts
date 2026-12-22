@@ -18,6 +18,7 @@ export const verificarSiMostrarGestion = () => {
   const modelos = verificarPermiso('Modelos.Ver')
   const ordenes = verificarPermiso('Ordenes.Ver')
   const agentes = verificarPermiso('Agentes.Ver')
+  const tutoriales = verificarPermiso('Tutoriales.Administrar') || verificarPermiso('Tutoriales.Reporte')
 
   if (
     empleados ||
@@ -32,7 +33,8 @@ export const verificarSiMostrarGestion = () => {
     areasTematicas ||
     modelos ||
     ordenes ||
-    agentes
+    agentes ||
+    tutoriales
   ) {
     return true
   }

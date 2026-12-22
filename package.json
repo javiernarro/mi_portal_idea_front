@@ -26,6 +26,7 @@
     "animate.css": "^4.1.1",
     "axios": "^1.12.2",
     "fflate": "0.8.2",
+    "hls.js": "1.7.4",
     "moment": "^2.30.1",
     "oh-vue-icons": "^1.0.0-rc3",
     "pdfjs-dist": "6.5.438",

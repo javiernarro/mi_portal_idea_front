@@ -134,6 +134,19 @@ const menu = computed(() => {
           icon: 'pi pi-wallet',
           hidden: !verificarPermiso('Ordenes.Ver'),
         },
+        {
+          // Tutoriales en video (Javier, 22-dic-2026)
+          href: '/gestion-tutoriales',
+          title: 'Tutoriales',
+          icon: 'pi pi-video',
+          hidden: !verificarPermiso('Tutoriales.Administrar'),
+        },
+        {
+          href: '/reporte-tutoriales',
+          title: 'Reporte de tutoriales',
+          icon: 'pi pi-chart-bar',
+          hidden: !verificarPermiso('Tutoriales.Reporte'),
+        },
       ],
     },
     {

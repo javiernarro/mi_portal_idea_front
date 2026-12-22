@@ -67,6 +67,17 @@ api_mi_portal.interceptors.response.use(
         window.location.assign('/cambiar-password')
       return Promise.reject(error)
     }
+    // Tutoriales (22-dic-2026): falta la inducción, o la función tiene una novedad obligatoria sin aprobar
+    if (error.response?.status === 403 && error.response.data?.name === 'TutorialesPendientes') {
+      if (window.location.pathname !== '/tutoriales') window.location.assign('/tutoriales')
+      return Promise.reject(error)
+    }
+    if (error.response?.status === 403 && error.response.data?.name === 'TutorialPendiente') {
+      const videoId = Number(error.response.data?.videoId)
+      if (window.location.pathname !== '/tutoriales')
+        window.location.assign(Number.isInteger(videoId) ? `/tutoriales?video=${videoId}` : '/tutoriales')
+      return Promise.reject(error)
+    }
     if (error.response?.status === 403) {
       Swal.fire({
         icon: 'warning',
