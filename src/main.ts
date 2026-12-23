@@ -143,6 +143,31 @@ app.use(PrimeVue, {
       cssLayer: false,
     },
   },
+  // Javier (23-dic-2026): calendarios y textos de los componentes en español en todo el portal
+  locale: {
+    dayNames: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
+    dayNamesShort: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
+    dayNamesMin: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],
+    monthNames: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
+    monthNamesShort: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+    firstDayOfWeek: 1,
+    today: 'Hoy',
+    clear: 'Limpiar',
+    weekHeader: 'Sem',
+    chooseDate: 'Elegir fecha',
+    emptyMessage: 'Sin resultados',
+    emptySearchMessage: 'Sin resultados',
+    emptyFilterMessage: 'Sin resultados',
+    searchMessage: '{0} resultados',
+    selectionMessage: '{0} seleccionados',
+    emptySelectionMessage: 'Nada seleccionado',
+    accept: 'Sí',
+    reject: 'No',
+    cancel: 'Cancelar',
+    choose: 'Elegir',
+    upload: 'Subir',
+    noFileChosenMessage: 'Ningún archivo elegido',
+  },
 })
 app.use(Particles, {
   init: async (engine) => {

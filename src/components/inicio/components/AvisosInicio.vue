@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { AxiosError } from 'axios'
 import moment from 'moment'
 import { verificarPermiso } from '@/guards/verificarPermiso'
+import { leerSesion } from '@/helper/sesionLocal'
 import { mensajeError, mensajeOk, pregunta } from '@/helper/mensajes'
 import TarjetaInicio from './TarjetaInicio.vue'
 import {
@@ -20,7 +21,8 @@ import {
 
 defineProps<{ orden?: number }>()
 
-const puedeAdministrar = verificarPermiso('Avisos.Administrar')
+// Javier (23-dic-2026): solo su cuenta (perfil ADMIN) administra avisos; el servidor exige lo mismo
+const puedeAdministrar = verificarPermiso('Avisos.Administrar') && leerSesion()?.data.perfil.nombre === 'ADMIN'
 const queryClient = useQueryClient()
 
 const { data: vigentes, isLoading } = useQuery({ queryKey: ['avisosVigentes'], queryFn: getAvisosVigentes })
@@ -115,10 +117,15 @@ const confirmarEliminar = (a: Aviso) => {
   pregunta('¿Eliminar este aviso?', `"${a.titulo}" dejará de mostrarse en Inicio.`).then(() => eliminar.mutate(a.id))
 }
 
-const vigente = (a: Aviso) => {
+/** Inactivo (pausado), Programado (empieza después), Vencido (ya terminó) o Se muestra. */
+const estadoAviso = (a: Aviso) => {
   const hoy = moment().format('YYYY-MM-DD')
-  return !!Number(a.activo) && a.fechaInicio.slice(0, 10) <= hoy && (!a.fechaFin || a.fechaFin.slice(0, 10) >= hoy)
+  if (!Number(a.activo)) return 'Inactivo'
+  if (a.fechaInicio.slice(0, 10) > hoy) return 'Programado'
+  if (a.fechaFin && a.fechaFin.slice(0, 10) < hoy) return 'Vencido'
+  return 'Se muestra'
 }
+const SEVERIDAD: Record<string, string> = { 'Se muestra': 'success', Programado: 'info', Vencido: 'secondary', Inactivo: 'secondary' }
 </script>
 
 <template>
@@ -214,8 +221,8 @@ const vigente = (a: Aviso) => {
         <v-column header="Estado">
           <template #body="{ data }">
             <v-tag
-              :value="vigente(data) ? 'Se muestra' : Number(data.activo) ? 'Fuera de fechas' : 'Inactivo'"
-              :severity="vigente(data) ? 'success' : 'secondary'"
+              :value="estadoAviso(data)"
+              :severity="SEVERIDAD[estadoAviso(data)]"
               class="whitespace-nowrap"
             />
           </template>
