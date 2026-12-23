@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 // Instructores del agente: viven en empleados (marcados como "instructor de agente") pero no salen en Empleados.
 import { ref } from 'vue'
 import { verificarPermiso } from '@/guards/verificarPermiso'
@@ -47,11 +48,7 @@ const nombre = (i: IInstructorAgente) =>
     <v-column field="curp" header="CURP" />
     <v-column field="activo" header="Estatus" :style="{ width: '100px' }">
       <template #body="{ data }: { data: IInstructorAgente }">
-        <v-tag
-          class="w-full"
-          :severity="data.activo ? 'success' : 'danger'"
-          :value="data.activo ? 'Activo' : 'Desactivado'"
-        />
+        <EstadoPunto :valor="data.activo" si="Activo" no="Desactivado" />
       </template>
     </v-column>
     <v-column header="Acciones" v-if="verificarPermiso('Agentes.Modificar')" :style="{ width: '90px' }">

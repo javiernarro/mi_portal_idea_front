@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 // "¿Te sirvió?" y dudas de los usuarios sobre cada video (Javier, 16-dic-2026). Se muestran como texto.
 import { useQuery } from '@tanstack/vue-query'
 import moment from 'moment'
@@ -55,7 +56,7 @@ const atender = async (o: Opinion) => {
     <v-column field="video" header="Video" sortable />
     <v-column field="util" header="¿Le sirvió?" sortable>
       <template #body="{ data: o }">
-        <v-tag v-if="o.util !== null" class="w-full" :severity="Number(o.util) ? 'success' : 'warn'" :value="Number(o.util) ? 'Si' : 'No'" />
+        <EstadoPunto v-if="o.util !== null" :valor="Number(o.util)" />
       </template>
     </v-column>
     <v-column field="duda" header="Duda">

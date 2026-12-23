@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 // Banco de preguntas de un video (Javier, 22-dic-2026): de 2 a 5 opciones y exactamente una correcta.
 // El minuto de la respuesta se le muestra a quien falla la pregunta, sin decirle cuál era la correcta.
 import { computed, ref } from 'vue'
@@ -188,7 +189,7 @@ const eliminar = (p: PreguntaGestion) =>
     </v-column>
     <v-column header="Estatus">
       <template #body="{ data: p }: { data: PreguntaGestion }">
-        <v-tag class="w-full" :severity="p.activo ? 'success' : 'danger'" :value="p.activo ? 'Activo' : 'Desactivado'" />
+        <EstadoPunto :valor="p.activo" si="Activo" no="Desactivado" />
       </template>
     </v-column>
     <v-column header="Acciones">

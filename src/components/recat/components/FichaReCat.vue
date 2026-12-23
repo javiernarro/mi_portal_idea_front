@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 import moment from 'moment'
 import {
   mismoNombre,
@@ -138,11 +139,7 @@ const severidadBloque = (b: IBloqueReCat) =>
         <v-column field="bloqueNombre" header="Bloque" />
         <v-column header="¿Lo tiene?">
           <template #body="{ data }">
-            <v-tag
-              class="w-full"
-              :severity="data.estado === 'Cumplido' ? 'success' : 'secondary'"
-              :value="data.estado === 'Cumplido' ? 'Si' : 'No'"
-            />
+            <EstadoPunto :valor="data.estado === 'Cumplido'" />
           </template>
         </v-column>
         <v-column header="Fecha">

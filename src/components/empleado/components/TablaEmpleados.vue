@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import useActivar from '../composables/useActivar'
 import useDesactivar from '../composables/useDesactivar'
@@ -9,7 +10,7 @@ import { esAdmin, verificarPermiso } from '@/guards/verificarPermiso'
 import type { IEmpresa } from '@/components/empresa/interfaces/empresa'
 import useDatos from '../../../composables/useDatos'
 import useEmpresasPorNombre from '@/components/empresa/composables/useEmpresasPorNombre'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 const { empleados, empresa, instructor, tipo, isLoading: obteniendo, filters } = useEmpleados()
 const { opcionesInstructor, opcionesTipoEmpleado } = useDatos()
@@ -18,6 +19,26 @@ const { activarUsuario, isPending: activando } = useActivar()
 const { desactivarEmpleado, isPending: desactivando } = useDesactivar()
 const { empresas, buscarEmpresa } = useEmpresasPorNombre()
 const dt = ref()
+
+// Etiquetas de los filtros que no están en su valor inicial
+const empresaNombre = ref('')
+const filtrados = ref<number | null>(null)
+const visibles = computed(() => (filters.value.global.value ? (filtrados.value ?? empleados.value.length) : empleados.value.length))
+const etiquetaDe = (opciones: { item: string; value: string }[], valor: string | null) =>
+  (opciones.find((o) => o.value === valor)?.item ?? valor ?? '').replace(/^Si$/, 'Sí')
+const filtrosAplicados = computed(() => {
+  const lista: { clave: string; etiqueta: string; quitar: () => void }[] = []
+  if (empresa.value !== -100 && empresa.value !== null)
+    lista.push({ clave: 'empresa', etiqueta: `Empresa: ${empresaNombre.value || empresa.value}`, quitar: () => (empresa.value = -100) })
+  if (instructor.value !== 'todos')
+    lista.push({ clave: 'instructor', etiqueta: `Instructor: ${etiquetaDe(opcionesInstructor.value, instructor.value)}`, quitar: () => (instructor.value = 'todos') })
+  if (tipo.value !== 'todos')
+    lista.push({ clave: 'tipo', etiqueta: `Tipo: ${etiquetaDe(opcionesTipoEmpleado.value, tipo.value)}`, quitar: () => (tipo.value = 'todos') })
+  if (filters.value.global.value)
+    lista.push({ clave: 'buscar', etiqueta: `Búsqueda: "${filters.value.global.value}"`, quitar: () => (filters.value.global.value = null) })
+  return lista
+})
+const quitarTodos = () => filtrosAplicados.value.forEach((f) => f.quitar())
 const exportCSV = () => {
   dt.value.exportCSV()
 }
@@ -38,6 +59,7 @@ const exportCSV = () => {
     :rowsPerPageOptions="[20, 40, 60]"
     :loading="obteniendo"
     ref="dt"
+    @filter="(e) => (filtrados = e.filteredValue?.length ?? null)"
   >
     <template #header>
       <div className="grid grid-cols-12 gap-4">
@@ -61,6 +83,7 @@ const exportCSV = () => {
                 (values: IEmpresa) => {
                   if (typeof values === 'object') {
                     empresa = values.id
+                    empresaNombre = values.razonSocial
                   }
                 }
               "
@@ -108,6 +131,29 @@ const exportCSV = () => {
           />
         </div>
       </div>
+      <!-- Refero (Javier, 23-dic-2026): filtros aplicados como etiquetas con ✕, "Quitar todos" y conteo -->
+      <div v-if="filtrosAplicados.length" class="flex flex-wrap items-center gap-2 mt-3 text-xs!">
+        <span class="text-neutral-500 dark:text-zinc-400 text-xs!">Filtros aplicados:</span>
+        <span
+          v-for="f in filtrosAplicados"
+          :key="f.clave"
+          class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 bg-[#eef1fc] text-[#283d98] dark:bg-[#8ea0f0]/15 dark:text-[#8ea0f0] text-xs! font-medium"
+        >
+          {{ f.etiqueta }}
+          <button
+            type="button"
+            class="cursor-pointer leading-none opacity-70 hover:opacity-100"
+            :aria-label="`Quitar filtro ${f.etiqueta}`"
+            @click="f.quitar()"
+          >
+            <i class="pi pi-times text-[10px]!"></i>
+          </button>
+        </span>
+        <button type="button" class="text-xs! text-[#283d98] dark:text-[#8ea0f0] underline cursor-pointer" @click="quitarTodos">
+          Quitar todos
+        </button>
+        <span class="ml-auto text-xs! text-neutral-500 dark:text-zinc-400 tabular-nums">{{ visibles }} empleados</span>
+      </div>
     </template>
 
     <template #empty>
@@ -125,32 +171,28 @@ const exportCSV = () => {
     <v-column field="usuario" header="Usuario" sortable />
     <v-column field="activo" header="Estatus" sortable>
       <template #body="{ data }: { data: IEmpleado }">
-        <v-tag
-          class="w-full"
-          :severity="data.activo ? 'success' : 'danger'"
-          :value="data.activo ? 'Activo' : 'Inactivo'"
-        />
+        <EstadoPunto :valor="data.activo" si="Activo" no="Inactivo" />
       </template>
     </v-column>
     <v-column field="nombreCompleto" header="Nombre" sortable>
       <template #body="{ data }: { data: IEmpleado }">
-        <span>
-          {{ data.nombreCompleto }}
-        </span>
+        <span class="whitespace-nowrap">{{ data.nombreCompleto }}</span>
       </template>
     </v-column>
     <v-column field="instructor" header="Instructor" sortable>
       <template #body="{ data }: { data: IEmpleado }">
-        <v-tag
-          class="w-full"
-          :severity="data.instructor ? 'success' : 'warn'"
-          :value="data.instructor ? 'Si' : 'No'"
-        />
+        <EstadoPunto :valor="data.instructor" />
       </template>
     </v-column>
     <v-column field="empresa.razonSocial" header="Empresa" sortable>
       <template #body="{ data }: { data: IEmpleado }">
-        <div v-if="data.empresa">{{ data.empresa?.razonSocial }}/{{ data.empresa?.rfc }}</div>
+        <div
+          v-if="data.empresa"
+          class="max-w-56 truncate"
+          v-tooltip.top="`${data.empresa?.razonSocial}/${data.empresa?.rfc}`"
+        >
+          {{ data.empresa?.razonSocial }}/{{ data.empresa?.rfc }}
+        </div>
       </template>
     </v-column>
     <v-column field="sucursal.nombre" header="Sucursal" sortable></v-column>
@@ -158,20 +200,12 @@ const exportCSV = () => {
     <v-column field="perfil.nombre" header="Perfil" sortable />
     <v-column field="tieneUsuario" header="Tiene usuario" sortable>
       <template #body="{ data }: { data: IEmpleado }">
-        <v-tag
-          class="w-full"
-          :severity="data.tieneUsuario ? 'success' : 'danger'"
-          :value="data.tieneUsuario ? 'Si' : 'No'"
-        />
+        <EstadoPunto :valor="data.tieneUsuario" />
       </template>
     </v-column>
     <v-column field="verificado" header="Cuenta verificada" sortable>
       <template #body="{ data }: { data: IEmpleado }">
-        <v-tag
-          class="w-full"
-          :severity="data.verificado ? 'success' : 'danger'"
-          :value="data.verificado ? 'Si' : 'No'"
-        />
+        <EstadoPunto :valor="data.verificado" />
       </template>
     </v-column>
 

@@ -38,3 +38,36 @@ html:not(.app-dark) .p-splitbutton .p-tieredmenu {
 .app-dark .contenido-portal :where(a, [role='button'], [tabindex='0'], button:not(.p-button), input[type='range']):not(.p-menubar *):focus-visible {
   outline-color: #8ea0f0;
 }
+
+/* Tablas: botones de acción (solo ícono) en contorno con su color; se llenan al pasar el puntero o con el foco.
+   El texto de ayuda (v-tooltip) sigue igual. Javier eligió esta opción el 23-dic-2026. */
+.p-datatable-tbody .p-button {
+  --accion: var(--my-button-primary-background);
+}
+.p-datatable-tbody .p-button.p-button-icon-only:not(.p-button-text):not(.p-button-outlined):not(.p-button-link) {
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.p-datatable-tbody .p-button.p-button-icon-only.p-button-danger { --accion: var(--my-button-danger-background); }
+.p-datatable-tbody .p-button.p-button-icon-only.p-button-warn { --accion: var(--my-button-warn-background); }
+.p-datatable-tbody .p-button.p-button-icon-only.p-button-help { --accion: var(--my-button-help-background); }
+.p-datatable-tbody .p-button.p-button-icon-only.p-button-info { --accion: var(--my-button-info-background); }
+.p-datatable-tbody .p-button.p-button-icon-only.p-button-success { --accion: var(--my-button-success-background); }
+.p-datatable-tbody .p-button.p-button-icon-only.p-button-contrast { --accion: var(--my-button-contrast-background); }
+.p-datatable-tbody .p-button.p-button-icon-only.p-button-secondary { --accion: var(--my-button-secondary-color); }
+.p-datatable-tbody
+  .p-button.p-button-icon-only:not(.p-button-text):not(.p-button-outlined):not(.p-button-link):not(:hover):not(:focus-visible) {
+  background: transparent;
+  border-color: var(--accion);
+  color: var(--accion);
+}
+
+/* Tablas: renglón señalado con tinte azul de la marca al pasar el puntero */
+html:not(.app-dark) .p-datatable-hoverable .p-datatable-tbody > tr:not(.p-datatable-row-selected):hover {
+  background: #eef1fc;
+}
+.app-dark .p-datatable-hoverable .p-datatable-tbody > tr:not(.p-datatable-row-selected):hover {
+  background: rgba(142, 160, 240, 0.08);
+}

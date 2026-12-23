@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import { verificarPermiso } from '@/guards/verificarPermiso'
 import useEliminar from '../composables/useEliminar'
@@ -62,11 +63,7 @@ const { eliminar } = useEliminar()
     </v-column>
     <v-column field="estatus" header="Estatus" sortable>
       <template #body="{ data }: { data: IRequerimiento }">
-        <v-tag
-          :value="data.estatus ? 'Activo' : 'Inactivo'"
-          :severity="data.estatus ? 'success' : 'danger'"
-          class="w-full!"
-        />
+        <EstadoPunto :valor="data.estatus" si="Activo" no="Inactivo" />
       </template>
     </v-column>
     <v-column

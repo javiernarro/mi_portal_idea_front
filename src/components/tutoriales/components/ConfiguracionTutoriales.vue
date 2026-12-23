@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 // Activación y exentos (Javier, 22-dic-2026). Nada se bloquea hasta que se calculan y guardan los exentos
 // y se activan los tutoriales; aplican desde la fecha indicada (4-ene-2027).
 import { ref, watch } from 'vue'
@@ -178,7 +179,7 @@ const fechaCorta = (f?: string | null) => (f ? moment(f).format('DD/MM/YYYY HH:m
           </v-column>
           <v-column field="yaExento" header="Ya exento" sortable>
             <template #body="{ data }">
-              <v-tag class="w-full" :severity="data.yaExento ? 'success' : 'warn'" :value="data.yaExento ? 'Si' : 'No'" />
+              <EstadoPunto :valor="data.yaExento" />
             </template>
           </v-column>
         </v-datatable>

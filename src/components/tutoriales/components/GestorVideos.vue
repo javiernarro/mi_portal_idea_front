@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 // Gestor de videos de tutoriales (permiso Tutoriales.Administrar, Javier 22-dic-2026): carga del MP4,
 // clasificador por perfil, capítulos, subtítulos, novedad y banco de preguntas.
 // Mismo estilo que Empleados y Agentes capacitadores (Javier, 22-dic-2026): tabla con líneas, botones sólidos.
@@ -306,7 +307,7 @@ const alCerrarPreguntas = () => {
     </v-column>
     <v-column field="obligatorio" header="Obligatorio" sortable>
       <template #body="{ data: v }">
-        <v-tag class="w-full" :severity="v.obligatorio ? 'success' : 'warn'" :value="v.obligatorio ? 'Si' : 'No'" />
+        <EstadoPunto :valor="v.obligatorio" />
       </template>
     </v-column>
     <v-column field="perfilesTexto" header="Perfiles" sortable />
@@ -326,7 +327,7 @@ const alCerrarPreguntas = () => {
     <v-column field="preguntas" header="Preguntas" sortable />
     <v-column field="activo" header="Estatus" sortable>
       <template #body="{ data: v }">
-        <v-tag class="w-full" :severity="v.activo ? 'success' : 'danger'" :value="v.activo ? 'Activo' : 'Desactivado'" />
+        <EstadoPunto :valor="v.activo" si="Activo" no="Desactivado" />
       </template>
     </v-column>
 
