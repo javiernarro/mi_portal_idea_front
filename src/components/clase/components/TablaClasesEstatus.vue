@@ -3,7 +3,7 @@ import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 // Lista de una pestaña de Capacitaciones (Javier, 22-dic-2026). El servidor filtra y pagina, y solo manda las
 // columnas de la tabla (revisión te5t: antes se pedían todas las clases y se filtraban aquí, tardaba ~4 s).
 import { computed, ref } from 'vue'
-import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import { useQuery } from '@tanstack/vue-query'
 import moment from 'moment'
 import router from '@/router'
 import { verificarPermiso } from '@/guards/verificarPermiso'
@@ -17,10 +17,12 @@ const pagina = ref(0)
 const tamano = ref(15)
 
 // Empieza con "getClases" para que se actualice junto con el calendario al crear, modificar o eliminar
-const { data, isLoading, isFetching } = useQuery({
+const { data, isLoading } = useQuery({
   queryKey: ['getClases', 'pestana', computed(() => props.pestana), pagina, tamano],
   queryFn: () => getClasesPestana(props.pestana, pagina.value, tamano.value),
-  placeholderData: keepPreviousData,
+  // Al cambiar de página se conservan las filas mientras llega la siguiente; al cambiar de pestaña no
+  // (se ven los renglones grises en lugar de las filas de la otra pestaña)
+  placeholderData: (previo, consulta) => (consulta?.queryKey[2] === props.pestana ? previo : undefined),
 })
 const filas = computed(() => data.value?.filas ?? [])
 const total = computed(() => data.value?.total ?? 0)
@@ -41,13 +43,13 @@ const rango = (c: FilaPestanaClase) => {
 const etiqueta = computed(() => {
   switch (props.pestana) {
     case 'pendientes':
-      return { texto: 'Programado', clase: 'bg-blue-50 text-blue-800 dark:bg-blue-950/60 dark:text-blue-200' }
+      return { texto: 'Programado', clase: 'bg-sky-50 text-sky-800 dark:bg-sky-950/60 dark:text-sky-200' }
     case 'enCurso':
-      return { texto: 'En curso', clase: 'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-200' }
+      return { texto: 'En curso', clase: 'bg-orange-50 text-orange-800 dark:bg-orange-950/60 dark:text-orange-200' }
     case 'porCalificar':
-      return { texto: 'Por calificar', clase: 'bg-violet-50 text-violet-800 dark:bg-violet-950/60 dark:text-violet-200' }
+      return { texto: 'Por calificar', clase: 'bg-purple-50 text-purple-800 dark:bg-purple-950/60 dark:text-purple-200' }
     default:
-      return { texto: 'Finalizada', clase: 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200' }
+      return { texto: 'Finalizada', clase: 'bg-green-50 text-green-800 dark:bg-green-950/60 dark:text-green-200' }
   }
 })
 
@@ -59,7 +61,7 @@ const calificar = (id: number) => router.push({ name: 'calificar-clase', params:
 <template>
   <v-datatable
     :value="filas"
-    :loading="isLoading || isFetching"
+    :loading="isLoading"
     lazy
     :totalRecords="total"
     :first="pagina * tamano"

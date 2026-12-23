@@ -40,40 +40,40 @@ const estiloEstatus = (clase?: IClase) => {
     return {
       severity: 'help',
       borderClass:
-        'border-violet-200 hover:border-violet-300 dark:border-violet-800 dark:hover:border-violet-600',
-      bgClass: 'bg-violet-50/70 dark:bg-violet-950/40',
-      headerBg: 'bg-violet-100/90 text-violet-900 dark:bg-violet-900/50 dark:text-violet-100',
+        'border-purple-200 hover:border-purple-300 dark:border-purple-800 dark:hover:border-purple-600',
+      bgClass: 'bg-purple-50/70 dark:bg-purple-950/40',
+      headerBg: 'bg-purple-100/90 text-purple-900 dark:bg-purple-900/50 dark:text-purple-100',
       label: 'Por calificar',
-      dotColor: 'bg-violet-400',
+      dotColor: 'bg-purple-400',
     }
   if (e === 'finalizada')
     return {
       severity: 'success',
       borderClass:
-        'border-emerald-200 hover:border-emerald-300 dark:border-emerald-800 dark:hover:border-emerald-600',
-      bgClass: 'bg-emerald-50/70 dark:bg-emerald-950/50',
-      headerBg: 'bg-emerald-100/90 text-emerald-900 dark:bg-emerald-900/60 dark:text-emerald-100',
+        'border-green-200 hover:border-green-300 dark:border-green-800 dark:hover:border-green-600',
+      bgClass: 'bg-green-50/70 dark:bg-green-950/50',
+      headerBg: 'bg-green-100/90 text-green-900 dark:bg-green-900/60 dark:text-green-100',
       label: 'Finalizada',
-      dotColor: 'bg-emerald-500',
+      dotColor: 'bg-green-500',
     }
   if (e === 'en curso')
     return {
       severity: 'warn',
       borderClass:
-        'border-amber-200 hover:border-amber-300 dark:border-amber-800 dark:hover:border-amber-600',
-      bgClass: 'bg-amber-50/70 dark:bg-amber-950/50',
-      headerBg: 'bg-amber-100/90 text-amber-900 dark:bg-amber-900/60 dark:text-amber-100',
+        'border-orange-200 hover:border-orange-300 dark:border-orange-800 dark:hover:border-orange-600',
+      bgClass: 'bg-orange-50/70 dark:bg-orange-950/50',
+      headerBg: 'bg-orange-100/90 text-orange-900 dark:bg-orange-900/60 dark:text-orange-100',
       label: 'En curso',
-      dotColor: 'bg-amber-500',
+      dotColor: 'bg-orange-500',
     }
   return {
     severity: 'info',
     borderClass:
-      'border-blue-200 hover:border-blue-300 dark:border-blue-800 dark:hover:border-blue-600',
-    bgClass: 'bg-blue-50/70 dark:bg-blue-950/50',
-    headerBg: 'bg-blue-100/90 text-blue-900 dark:bg-blue-900/60 dark:text-blue-100',
+      'border-sky-200 hover:border-sky-300 dark:border-sky-800 dark:hover:border-sky-600',
+    bgClass: 'bg-sky-50/70 dark:bg-sky-950/50',
+    headerBg: 'bg-sky-100/90 text-sky-900 dark:bg-sky-900/60 dark:text-sky-100',
     label: 'Programado',
-    dotColor: 'bg-blue-500',
+    dotColor: 'bg-sky-500',
   }
 }
 

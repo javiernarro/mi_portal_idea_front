@@ -15,10 +15,10 @@ const { data: conteo } = useQuery({
 })
 
 const opciones = computed(() => [
-  { id: 'pendientes' as const, texto: 'Programado', punto: 'bg-blue-500', numero: conteo.value?.pendientes },
-  { id: 'enCurso' as const, texto: 'En curso', punto: 'bg-amber-500', numero: conteo.value?.enCurso },
-  { id: 'porCalificar' as const, texto: 'Por calificar', punto: 'bg-violet-400', numero: conteo.value?.porCalificar },
-  { id: 'finalizadas' as const, texto: 'Finalizada', punto: 'bg-emerald-500', numero: conteo.value?.finalizadas },
+  { id: 'pendientes' as const, texto: 'Programado', punto: 'bg-sky-500 dark:bg-sky-400', numero: conteo.value?.pendientes },
+  { id: 'enCurso' as const, texto: 'En curso', punto: 'bg-orange-500 dark:bg-orange-400', numero: conteo.value?.enCurso },
+  { id: 'porCalificar' as const, texto: 'Por calificar', punto: 'bg-purple-500 dark:bg-purple-400', numero: conteo.value?.porCalificar },
+  { id: 'finalizadas' as const, texto: 'Finalizada', punto: 'bg-green-500 dark:bg-green-400', numero: conteo.value?.finalizadas },
 ])
 </script>
 
