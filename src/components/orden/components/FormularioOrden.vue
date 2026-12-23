@@ -63,16 +63,15 @@ const onFileSelect = (event: FileUploadSelectEvent) => {
 
   if (file) {
     pdfName.value = file.name
-    const reader = new FileReader()
-    reader.onload = () => {
-      pdfPreview.value = reader.result as string
-    }
-    reader.readAsDataURL(file)
+    // blob: en lugar de data: para que la vista previa funcione con la CSP
+    if (pdfPreview.value?.startsWith('blob:')) URL.revokeObjectURL(pdfPreview.value)
+    pdfPreview.value = URL.createObjectURL(file)
   }
 }
 
 const onFileRemove = () => {
   setFieldValue('file', null)
+  if (pdfPreview.value?.startsWith('blob:')) URL.revokeObjectURL(pdfPreview.value)
   pdfPreview.value = null
   pdfName.value = null
 }

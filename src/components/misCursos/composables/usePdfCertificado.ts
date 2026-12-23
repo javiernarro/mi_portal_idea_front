@@ -2,7 +2,7 @@ import { conSesion } from '@/api/archivos'
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useQuery } from '@tanstack/vue-query'
 import { getDatosPdf } from '../services/pdf'
-import { computed, ref, watch } from 'vue'
+import { computed, onScopeDispose, ref, watch } from 'vue'
 import { cargarPdfMake } from '@/helper/cargarPdfMake'
 import type { Content, TDocumentDefinitions } from 'pdfmake/interfaces'
 import moment from 'moment'
@@ -670,8 +670,10 @@ const usePdfCertificado = () => {
 
     const pdfDocGenerator = pdfMake.createPdf(docDefinition.value)
 
-    pdfDocGenerator.getDataUrl((dataUrl) => {
-      pdfUrl.value = dataUrl
+    // blob: en lugar de data: para que el visor funcione con la CSP (frame-src 'self' blob:)
+    pdfDocGenerator.getBlob((blob) => {
+      if (pdfUrl.value) URL.revokeObjectURL(pdfUrl.value)
+      pdfUrl.value = URL.createObjectURL(blob)
     })
   }
 
@@ -679,6 +681,10 @@ const usePdfCertificado = () => {
     if (payload) {
       generarContenidoPdf(payload)
     }
+  })
+
+  onScopeDispose(() => {
+    if (pdfUrl.value) URL.revokeObjectURL(pdfUrl.value)
   })
 
   const descargarPdf = () => {

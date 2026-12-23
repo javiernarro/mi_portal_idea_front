@@ -36,7 +36,7 @@ import { estadoPasos as e } from '@/helper/pasos'
             :class="
               i <= e.actual ? 'text-neutral-800 dark:text-zinc-100' : 'text-neutral-400 dark:text-zinc-500'
             "
-            >{{ p }}<span v-if="i === e.actual && e.detalle"> {{ e.detalle }}</span></span
+            >{{ p }}{{ i === e.actual && e.detalle ? ` ${e.detalle}` : '' }}</span
           >
         </li>
       </ol>

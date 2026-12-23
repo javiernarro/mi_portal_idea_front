@@ -91,7 +91,7 @@ const guardar = useMutation({
     return f.id ? putAviso(f.id, datos) : postAviso(datos)
   },
   onSuccess: () => {
-    mensajeOk('Aviso guardado')
+    mensajeOk(form.value.id ? 'Aviso modificado' : 'Aviso creado')
     editando.value = false
     refrescar()
   },
@@ -152,6 +152,8 @@ const vigente = (a: Aviso) => {
     header="Avisos y noticias"
     :style="{ width: '52rem' }"
     :breakpoints="{ '960px': '95vw' }"
+    position="top"
+    :contentStyle="{ minHeight: '20rem' }"
     @hide="editando = false"
   >
     <div v-if="editando" class="flex flex-col gap-4">

@@ -11,6 +11,7 @@ import type { IAuthResponse } from '../interfaces/authResponse'
 import { computed } from 'vue'
 import { pregunta } from '@/helper/mensajes'
 import { aplicarTemaDelUsuario, restablecerTemaClaro } from '@/composables/useModoOscuro'
+import { mostrarPantallaEntrada, ocultarPantallaEntrada } from '@/helper/pantallaEntrada'
 
 const useAuth = () => {
   const authStore = useAuthStore()
@@ -44,8 +45,12 @@ const useAuth = () => {
         router.push('/cambiar-password')
         return
       }
+      // Pantalla de entrada con el logo: solo al iniciar sesión, mientras se abre el portal
+      mostrarPantallaEntrada()
       // Si llegó escaneando el QR de Caseta, vuelve a Mi hospedaje
-      router.push(sessionStorage.getItem('ah-caseta') ? '/mi-hospedaje' : '/home')
+      router
+        .push(sessionStorage.getItem('ah-caseta') ? '/mi-hospedaje' : '/home')
+        .finally(ocultarPantallaEntrada)
     },
     onError: (error: AxiosError) => {
       const data = error.response?.data as IErrors

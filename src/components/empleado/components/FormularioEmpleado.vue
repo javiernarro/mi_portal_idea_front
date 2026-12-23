@@ -75,16 +75,17 @@ const onFileSelect = (event: FileUploadSelectEvent) => {
   if (file) {
     imageName.value = file.name
 
-    const reader = new FileReader()
-    reader.onload = () => {
-      imagePreview.value = reader.result as string // base64 para <img>
-    }
-    reader.readAsDataURL(file) // convierte imagen a base64
+    // blob: en lugar de data: para que la vista previa funcione con la CSP
+
+    if (imagePreview.value?.startsWith('blob:')) URL.revokeObjectURL(imagePreview.value)
+
+    imagePreview.value = URL.createObjectURL(file)
   }
 }
 
 const onFileRemove = () => {
   setFieldValue('file', null)
+  if (imagePreview.value?.startsWith('blob:')) URL.revokeObjectURL(imagePreview.value)
   imagePreview.value = null
   imageName.value = null
 }

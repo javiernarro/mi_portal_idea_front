@@ -55,6 +55,6 @@ export const conPasos = async <T>(titulo: string, pasos: string[], proceso: () =
 }
 
 /** Pasos de un Excel que arma el servidor: espera la respuesta y luego muestra lo descargado. */
-export const PASOS_EXCEL = ['Armando el archivo en el servidor', 'Descargando el archivo']
+export const PASOS_EXCEL = ['Armando el archivo en el servidor', 'Generando el archivo']
 export const progresoDescarga = (e: { loaded: number; total?: number }) =>
   avanzarPaso(1, '', e.total ? (e.loaded / e.total) * 100 : null)

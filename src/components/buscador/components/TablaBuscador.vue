@@ -93,7 +93,9 @@ const filasPersona = computed(() =>
 )
 const recortado = computed(() => !!resultado.value && resultado.value.total > resultado.value.datos.length)
 
-const estatusTexto = (estatus: string) => (estatus ? estatus[0]!.toUpperCase() + estatus.slice(1) : '')
+// Javier (22-dic-2026): "pendiente" se muestra como "Programado"
+const estatusTexto = (estatus: string) =>
+  estatus === 'pendiente' ? 'Programado' : estatus ? estatus[0]!.toUpperCase() + estatus.slice(1) : ''
 const severidadEstado = (estado: string) =>
   estado === 'Acreditado' ? 'success' : estado === 'No acreditado' ? 'danger' : 'secondary'
 

@@ -82,10 +82,10 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
 <template>
   <NavBar titulo="Inicio" />
 
-  <div class="flex flex-col gap-3 pb-4">
+  <div class="tablero-inicio flex flex-col gap-3" :class="{ ajustar: conTablero }">
     <!-- Bienvenida con el logo IDEA de marca de agua -->
     <section
-      class="mov-entrada relative overflow-hidden rounded-xl bg-[#283d98] text-white px-7 py-6 shadow-2xs"
+      class="mov-entrada relative overflow-hidden rounded-xl bg-[#283d98] text-white px-7 py-5 shadow-2xs shrink-0"
       aria-label="Bienvenida"
     >
       <img
@@ -105,7 +105,7 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
     </p>
 
     <!-- Indicadores -->
-    <div v-else-if="cargando" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+    <div v-else-if="cargando" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 shrink-0">
       <div v-for="i in 4" :key="i" class="bg-white dark:bg-zinc-800 rounded-xl p-5">
         <v-skeleton width="50%" height="0.8rem" class="mb-3" />
         <v-skeleton width="40%" height="2rem" class="mb-2" />
@@ -114,7 +114,7 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
     </div>
     <div
       v-else
-      class="grid grid-cols-1 sm:grid-cols-2 gap-3"
+      class="grid grid-cols-1 sm:grid-cols-2 gap-3 shrink-0"
       :class="conTablero ? 'xl:grid-cols-4' : 'xl:grid-cols-3'"
     >
       <TarjetaInicio v-for="(k, i) in conTablero ? indicadores : misIndicadores" :key="k.titulo" :titulo="k.titulo" :orden="i + 1">
@@ -125,17 +125,21 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
 
     <!-- Con tablero -->
     <template v-if="conTablero && tablero">
-      <div class="grid grid-cols-1 xl:grid-cols-[1.6fr_1fr_1fr] gap-3">
-        <TarjetaInicio titulo="Participaciones por año" :orden="2">
-          <div class="flex items-end gap-1.5 sm:gap-2.5 h-48 pt-5" role="list">
+      <div class="fila-media grid grid-cols-1 xl:grid-cols-[1.6fr_1fr_1fr] gap-3">
+        <TarjetaInicio titulo="Participaciones por año" :orden="2" class="sin-recorte">
+          <div class="grafica-anios flex items-end gap-1.5 sm:gap-2.5 h-48 pt-5" role="list">
             <div
               v-for="b in barrasAnio"
               :key="b.anio"
-              class="flex-1 h-full flex flex-col justify-end items-center min-w-0"
+              class="group relative flex-1 h-full flex flex-col justify-end items-center min-w-0"
               role="listitem"
               :aria-label="`${b.anio}: ${num(b.total)} participaciones`"
-              v-tooltip.top="b.actual ? `${num(b.total)} participaciones (año en curso)` : `${num(b.total)} participaciones`"
             >
+              <!-- Globo solo con CSS: aparece junto a la barra mientras el puntero está encima y nunca se queda pegado -->
+              <span
+                class="globo pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-1 whitespace-nowrap rounded-md bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 text-[11px]! px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-10"
+                >{{ num(b.total) }} participaciones{{ b.actual ? ' (año en curso)' : '' }}</span
+              >
               <span class="text-[10px]! text-neutral-600 dark:text-zinc-300 mb-1 tabular-nums">{{ num(b.total) }}</span>
               <div
                 class="mov-crecer-alto w-full max-w-10 rounded-t-md"
@@ -144,7 +148,7 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
               ></div>
             </div>
           </div>
-          <div class="flex gap-1.5 sm:gap-2.5 mt-1.5">
+          <div class="flex gap-1.5 sm:gap-2.5 mt-1.5 shrink-0">
             <span
               v-for="b in barrasAnio"
               :key="b.anio"
@@ -161,10 +165,10 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
         <AvisosInicio :orden="4" />
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 shrink-0">
         <TarjetaInicio :titulo="`Cursos más impartidos ${tablero.anio}`" :orden="3">
           <p v-if="!cursosAnio.length" class="text-sm! text-neutral-500 dark:text-zinc-400 m-0">Sin capacitaciones este año.</p>
-          <div v-for="c in cursosAnio" :key="c.fila.curso" class="mb-2.5 last:mb-0">
+          <div v-for="c in cursosAnio" :key="c.fila.curso" class="mb-2 last:mb-0">
             <div class="flex justify-between gap-2 text-xs! text-neutral-700 dark:text-zinc-200 mb-1">
               <span class="truncate">{{ c.fila.curso }}</span>
               <span class="tabular-nums text-neutral-500 dark:text-zinc-400 shrink-0">{{ c.fila.clases }}</span>
@@ -176,7 +180,7 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
         </TarjetaInicio>
 
         <TarjetaInicio titulo="Personal activo por sucursal" :orden="4">
-          <div v-for="s in sucursales" :key="s.fila.sucursal" class="mb-2.5 last:mb-0">
+          <div v-for="s in sucursales" :key="s.fila.sucursal" class="mb-2 last:mb-0">
             <div class="flex justify-between gap-2 text-xs! text-neutral-700 dark:text-zinc-200 mb-1">
               <span class="truncate">{{ s.fila.sucursal }}</span>
               <span class="tabular-nums text-neutral-500 dark:text-zinc-400 shrink-0">{{ num(s.fila.personas) }}</span>
@@ -189,7 +193,7 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
 
         <TarjetaInicio :titulo="`Calificación ${tablero.anio}`" :orden="4">
           <div class="flex items-center gap-5">
-            <svg viewBox="0 0 100 100" class="w-28 h-28 shrink-0 -rotate-90" role="img" :aria-label="`${pct(calificacion?.porcentaje)} % acreditadas`">
+            <svg viewBox="0 0 100 100" class="w-24 h-24 shrink-0 -rotate-90" role="img" :aria-label="`${pct(calificacion?.porcentaje)} % acreditadas`">
               <circle cx="50" cy="50" r="40" fill="none" stroke-width="12" class="stroke-neutral-200 dark:stroke-zinc-700" />
               <circle
                 cx="50"
@@ -233,3 +237,29 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Revisión te5t (Javier, 22-dic-2026): en computadoras el tablero se ajusta a la altura de la pantalla para que
+   el pie de página se vea sin bajar. La fila central toma el espacio que sobra; si no cabe todo, las listas
+   se recorren por dentro. En pantallas bajas o celulares se ve en columna, como antes. */
+@media (min-width: 1280px) and (min-height: 700px) {
+  .tablero-inicio.ajustar {
+    height: calc(100vh - 10rem);
+  }
+  .ajustar .fila-media {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .ajustar .fila-media > :deep(section) {
+    min-height: 0;
+  }
+  .ajustar .fila-media > :deep(section:not(.sin-recorte) .tarjeta-cuerpo) {
+    overflow-y: auto;
+  }
+  .ajustar .grafica-anios {
+    height: auto;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+}
+</style>

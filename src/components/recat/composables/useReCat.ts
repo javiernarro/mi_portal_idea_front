@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { getFichaReCat, getFichasReCat, getTecnicosReCat } from '../services/recat'
 import { mensajeError } from '@/helper/mensajes'
 import usePdfReCat from './usePdfReCat'
+import { avanzarPaso, conPasos } from '@/helper/pasos'
 
 const sinAcentos = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/\s+/g, ' ').trim()
@@ -73,8 +74,20 @@ export const useDescargaReCat = () => {
     if (!ids.length) return
     descargando.value = true
     try {
-      const fichas = await getFichasReCat(ids)
-      descargarFichas(fichas)
+      // Misma ventana de pasos que el zip de DC-3 (Javier: un solo indicador para todo el portal)
+      await conPasos(
+        ids.length === 1 ? 'Generando ficha Re-Cat' : 'Generando fichas Re-Cat',
+        ['Leyendo datos de los técnicos', 'Preparando las fichas', 'Generando el archivo PDF'],
+        async () => {
+          avanzarPaso(0)
+          const fichas = await getFichasReCat(ids)
+          await descargarFichas(fichas, (etapa, hechas, total) => {
+            if (etapa === 'ficha') avanzarPaso(1, `${hechas} de ${total}`, (hechas / total) * 60)
+            else avanzarPaso(2, '', null)
+          })
+        },
+        ids.length === 1 ? '1 ficha' : `${ids.length} fichas`,
+      )
     } catch {
       mensajeError('No se pudieron descargar las fichas')
     } finally {

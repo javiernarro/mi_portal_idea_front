@@ -32,9 +32,20 @@ const fechaCorta = (fecha?: string | Date) => {
   return `${dia}/${mes}`
 }
 
-// Colores y etiqueta según el estatus de la clase
-const estiloEstatus = (estatus?: string) => {
-  const e = estatus?.toLowerCase()
+// Colores y etiqueta según el estatus de la clase. "Por calificar" (finalizada, sin calificar y sin agente
+// externo) va en violeta suave; "pendiente" se llama "Programado" (Javier, revisión te5t 22-dic-2026).
+const estiloEstatus = (clase?: IClase) => {
+  const e = clase?.estatus?.toLowerCase()
+  if (e === 'finalizada' && !clase?.calificada && !clase?.agenteId)
+    return {
+      severity: 'help',
+      borderClass:
+        'border-violet-200 hover:border-violet-300 dark:border-violet-800 dark:hover:border-violet-600',
+      bgClass: 'bg-violet-50/70 dark:bg-violet-950/40',
+      headerBg: 'bg-violet-100/90 text-violet-900 dark:bg-violet-900/50 dark:text-violet-100',
+      label: 'Por calificar',
+      dotColor: 'bg-violet-400',
+    }
   if (e === 'finalizada')
     return {
       severity: 'success',
@@ -61,7 +72,7 @@ const estiloEstatus = (estatus?: string) => {
       'border-blue-200 hover:border-blue-300 dark:border-blue-800 dark:hover:border-blue-600',
     bgClass: 'bg-blue-50/70 dark:bg-blue-950/50',
     headerBg: 'bg-blue-100/90 text-blue-900 dark:bg-blue-900/60 dark:text-blue-100',
-    label: 'Pendiente',
+    label: 'Programado',
     dotColor: 'bg-blue-500',
   }
 }
@@ -345,7 +356,7 @@ const semanas = computed(() => {
     </div>
 
     <header
-      class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-zinc-900 border border-neutral-200/90 dark:border-zinc-700 shadow-2xs rounded-xl px-4 py-3 mb-2"
+      class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-zinc-900 border border-neutral-200/90 dark:border-zinc-700 shadow-2xs rounded-xl px-4 py-2 mb-2"
     >
       <div class="flex items-center gap-1.5">
         <v-button
@@ -384,28 +395,8 @@ const semanas = computed(() => {
         </h2>
       </div>
 
-      <div
-        class="flex items-center gap-3 bg-neutral-50 dark:bg-zinc-800 px-3 py-1.5 rounded-lg border border-neutral-200/70 dark:border-zinc-700"
-      >
-        <div
-          class="flex items-center gap-1.5 text-xs font-medium text-neutral-700 dark:text-zinc-300"
-        >
-          <span class="w-2.5 h-2.5 rounded-full bg-blue-500 shadow-2xs"></span>
-          <span>Pendiente</span>
-        </div>
-        <div
-          class="flex items-center gap-1.5 text-xs font-medium text-neutral-700 dark:text-zinc-300"
-        >
-          <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shadow-2xs"></span>
-          <span>En curso</span>
-        </div>
-        <div
-          class="flex items-center gap-1.5 text-xs font-medium text-neutral-700 dark:text-zinc-300"
-        >
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-2xs"></span>
-          <span>Finalizada</span>
-        </div>
-      </div>
+      <!-- Semáforo de estatus: también es el selector de vista (lo pone ListaClases) -->
+      <slot name="selector" />
 
       <div class="flex items-center gap-2">
         <router-link :to="{ name: 'enlazar-clases' }" v-if="verificarPermiso('Clases.Enlazar')">
@@ -430,7 +421,7 @@ const semanas = computed(() => {
         v-for="(d, index) in weekdays"
         :key="d"
         :class="[
-          'py-2.5 text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-zinc-400',
+          'py-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-zinc-400',
           index >= 5
             ? 'text-neutral-400 dark:text-zinc-500 bg-neutral-100/40 dark:bg-zinc-800/40'
             : '',
@@ -446,7 +437,8 @@ const semanas = computed(() => {
       <div
         v-for="semana in semanas"
         :key="semana.key"
-        class="relative flex flex-col min-h-[135px] bg-white dark:bg-zinc-900 transition-colors"
+        class="semana relative flex flex-col bg-white dark:bg-zinc-900 transition-colors"
+        :style="{ '--semanas': semanas.length }"
       >
         <!-- Fondo de cada día -->
         <div
@@ -464,7 +456,7 @@ const semanas = computed(() => {
         </div>
 
         <!-- Número de cada día -->
-        <div class="grid grid-cols-7 z-1 pt-1 px-1 pb-1">
+        <div class="grid grid-cols-7 z-1 pt-0.5 px-1">
           <div
             v-for="day in semana.days"
             :key="day.key"
@@ -500,8 +492,8 @@ const semanas = computed(() => {
             :class="[
               'group relative rounded-lg border transition-all duration-150 shadow-2xs hover:shadow-xs overflow-hidden text-left',
               [
-                estiloEstatus(seg.clase.estatus).borderClass,
-                estiloEstatus(seg.clase.estatus).bgClass,
+                estiloEstatus(seg.clase).borderClass,
+                estiloEstatus(seg.clase).bgClass,
                 seg.isStart ? '' : 'rounded-l-none',
                 seg.isEnd ? '' : 'rounded-r-none',
               ],
@@ -509,8 +501,8 @@ const semanas = computed(() => {
           >
             <div
               :class="[
-                'flex items-center justify-between px-2 py-1 text-[10px] font-semibold border-b border-black/5 dark:border-white/10 gap-1',
-                estiloEstatus(seg.clase.estatus).headerBg,
+                'flex items-center justify-between px-2 py-0.5 text-[10px] font-semibold border-b border-black/5 dark:border-white/10 gap-1',
+                estiloEstatus(seg.clase).headerBg,
               ]"
             >
               <div class="flex items-center gap-1.5 truncate">
@@ -537,13 +529,13 @@ const semanas = computed(() => {
                 <span>{{ seg.clase.horaInicio }} - {{ seg.clase.horaFinalizacion }}</span>
               </div>
             </div>
-            <div class="p-1">
+            <div class="p-0.5">
               <v-splitbutton
                 fluid
                 dropdownIcon="pi pi-ellipsis-v"
                 :model="menuItems(seg.clase)"
                 :label="seg.clase.curso?.nombre || 'Clase'"
-                :severity="estiloEstatus(seg.clase.estatus).severity"
+                :severity="estiloEstatus(seg.clase).severity"
                 size="small"
                 class="w-full custom-splitbutton"
                 @click="verDetalle(seg.clase.id)"
@@ -560,12 +552,18 @@ const semanas = computed(() => {
 </template>
 
 <style scoped>
+/* Revisión te5t (Javier, 22-dic-2026): el mes completo cabe en la pantalla. Cada semana toma su parte de la
+   altura disponible (5 o 6 semanas) y solo crece si ese día tiene más clases de las que caben. */
+.semana {
+  min-height: max(72px, calc((100vh - 19rem) / var(--semanas, 6)));
+}
+
 :deep(.custom-splitbutton) {
   width: 100%;
 }
 
 :deep(.custom-splitbutton .p-splitbutton-button) {
-  padding: 0.25rem 0.45rem;
+  padding: 0.15rem 0.45rem;
   font-size: 0.75rem;
   font-weight: 500;
   justify-content: flex-start;
@@ -580,6 +578,6 @@ const semanas = computed(() => {
 }
 
 :deep(.custom-splitbutton .p-splitbutton-dropdown) {
-  padding: 0.25rem 0.35rem;
+  padding: 0.15rem 0.35rem;
 }
 </style>

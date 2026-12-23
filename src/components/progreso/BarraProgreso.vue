@@ -31,7 +31,7 @@ import { progresoVisible } from '@/helper/progreso'
   border-radius: 0 2px 2px 0;
   animation: barra-avance 1200ms var(--mov-curva) infinite;
 }
-:global(.app-dark) .barra-progreso span {
+:global(.app-dark .barra-progreso span) {
   background: #8ea0f0;
 }
 @keyframes barra-avance {

@@ -134,3 +134,23 @@ export const getConteoEstatusClases = async (): Promise<ConteoEstatusClases> => 
   const { data } = await api_mi_portal.get<ConteoEstatusClases>('/clases/conteo-estatus')
   return data
 }
+
+/** Una pestaña de Capacitaciones, paginada en el servidor (solo las columnas de la tabla). */
+export interface FilaPestanaClase {
+  id: number
+  estatus: string
+  calificada: boolean
+  curso: string | null
+  fechaInicio: string
+  fechaFinalizacion: string
+  horaInicio: string
+  horaFinalizacion: string
+}
+export const getClasesPestana = async (
+  pestana: string,
+  pagina: number,
+  tamano: number,
+): Promise<{ total: number; filas: FilaPestanaClase[] }> => {
+  const { data } = await api_mi_portal.get('/clases/pestana', { params: { pestana, pagina, tamano } })
+  return data
+}

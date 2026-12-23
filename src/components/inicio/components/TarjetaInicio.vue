@@ -5,7 +5,7 @@ defineProps<{ titulo?: string; orden?: number }>()
 
 <template>
   <section
-    class="mov-entrada bg-white dark:bg-zinc-800 rounded-xl shadow-2xs p-5 min-w-0"
+    class="mov-entrada bg-white dark:bg-zinc-800 rounded-xl shadow-2xs p-4 min-w-0 flex flex-col"
     :style="{ '--mov-i': Math.min(orden ?? 0, 4) }"
   >
     <header v-if="titulo || $slots.acciones" class="flex items-center justify-between gap-2 mb-3">
@@ -14,6 +14,8 @@ defineProps<{ titulo?: string; orden?: number }>()
       </h2>
       <slot name="acciones" />
     </header>
-    <slot />
+    <div class="tarjeta-cuerpo flex-1 min-h-0 flex flex-col">
+      <slot />
+    </div>
   </section>
 </template>

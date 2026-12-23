@@ -106,3 +106,16 @@
   .mov-crecer-alto,
   .mov-crecer-ancho { animation: none; }
 }
+
+/* Al abrir o cerrar el menú lateral, el contenido acompaña al menú con la misma duración y curva (0.3 s, ease)
+   para que el tablero y las tablas se acomoden de forma fluida (revisión te5t, 22-dic-2026) */
+.body-full,
+.body-collapsed {
+  transition: padding-left 300ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .body-full,
+  .body-collapsed {
+    transition: none;
+  }
+}

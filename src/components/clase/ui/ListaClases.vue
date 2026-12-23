@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// Pestañas con contadores (Javier, 22-dic-2026): el calendario sigue igual en su pestaña;
-// las demás muestran la lista de cada estatus con su número.
+// Capacitaciones (Javier, 22-dic-2026; ajuste en revisión te5t): el semáforo de estatus del calendario es
+// también el selector de vista, con su contador. "Calendario" es la vista inicial; cada estatus abre su lista.
 import { computed, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import CalendarioClases from '../components/CalendarioClases.vue'
@@ -14,54 +14,86 @@ const { data: conteo } = useQuery({
   queryFn: getConteoEstatusClases,
 })
 
-const pestanas = computed(() => [
-  { id: 'calendario' as const, texto: 'Calendario', numero: null },
-  { id: 'pendientes' as const, texto: 'Pendientes', numero: conteo.value?.pendientes },
-  { id: 'enCurso' as const, texto: 'En curso', numero: conteo.value?.enCurso },
-  { id: 'porCalificar' as const, texto: 'Por calificar', numero: conteo.value?.porCalificar },
-  { id: 'finalizadas' as const, texto: 'Finalizadas', numero: conteo.value?.finalizadas },
+const opciones = computed(() => [
+  { id: 'pendientes' as const, texto: 'Programado', punto: 'bg-blue-500', numero: conteo.value?.pendientes },
+  { id: 'enCurso' as const, texto: 'En curso', punto: 'bg-amber-500', numero: conteo.value?.enCurso },
+  { id: 'porCalificar' as const, texto: 'Por calificar', punto: 'bg-violet-400', numero: conteo.value?.porCalificar },
+  { id: 'finalizadas' as const, texto: 'Finalizada', punto: 'bg-emerald-500', numero: conteo.value?.finalizadas },
 ])
 </script>
 
 <template>
-  <nav
-    class="inline-flex flex-wrap gap-1 bg-white dark:bg-zinc-800 rounded-full p-1 mb-3 shadow-2xs"
-    role="tablist"
-    aria-label="Vista de capacitaciones"
-  >
-    <button
-      v-for="p in pestanas"
-      :key="p.id"
-      type="button"
-      role="tab"
-      :aria-selected="activa === p.id"
-      class="flex items-center gap-2 rounded-full px-4 py-1.5 text-sm! transition-colors duration-200 cursor-pointer"
-      :class="
-        activa === p.id
-          ? 'bg-[#283d98] text-white dark:bg-[#8ea0f0] dark:text-zinc-900'
-          : 'text-neutral-700 hover:bg-neutral-100 dark:text-zinc-200 dark:hover:bg-zinc-700'
-      "
-      @click="activa = p.id"
-    >
-      {{ p.texto }}
-      <span
-        v-if="p.numero !== null && p.numero !== undefined"
-        class="text-[11px]! tabular-nums rounded-full px-1.5 leading-4"
-        :class="activa === p.id ? 'bg-white/20' : 'bg-neutral-200/80 text-neutral-600 dark:bg-zinc-700 dark:text-zinc-300'"
-        >{{ p.numero.toLocaleString('es-MX') }}</span
-      >
-    </button>
-  </nav>
-
   <v-card>
     <template #title></template>
     <template #content>
-      <CalendarioClases v-if="activa === 'calendario'" />
-      <TablaClasesEstatus v-else :key="activa" :pestana="activa" />
+      <CalendarioClases v-if="activa === 'calendario'">
+        <template #selector>
+          <nav
+            class="selector flex flex-wrap items-center gap-1 bg-neutral-50 dark:bg-zinc-800 p-1 rounded-lg border border-neutral-200/70 dark:border-zinc-700"
+            role="tablist"
+            aria-label="Vista de capacitaciones"
+          >
+            <button
+              v-for="o in opciones"
+              :key="o.id"
+              type="button"
+              role="tab"
+              :aria-selected="false"
+              class="opcion flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs! font-medium text-neutral-700 dark:text-zinc-300 hover:bg-white dark:hover:bg-zinc-700 transition-colors duration-150 cursor-pointer"
+              :title="`Ver la lista: ${o.texto}`"
+              @click="activa = o.id"
+            >
+              <span class="w-2.5 h-2.5 rounded-full shadow-2xs" :class="o.punto"></span>
+              <span>{{ o.texto }}</span>
+              <span
+                v-if="o.numero !== undefined"
+                class="text-[11px]! tabular-nums rounded-full px-1.5 leading-4 bg-neutral-200/80 text-neutral-600 dark:bg-zinc-700 dark:text-zinc-300"
+                >{{ o.numero.toLocaleString('es-MX') }}</span
+              >
+            </button>
+          </nav>
+        </template>
+      </CalendarioClases>
+
+      <template v-else>
+        <header
+          class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-zinc-900 border border-neutral-200/90 dark:border-zinc-700 shadow-2xs rounded-xl px-4 py-2 mb-2"
+        >
+          <v-button icon="pi pi-calendar" label="Calendario" text size="small" severity="secondary" @click="activa = 'calendario'" />
+          <nav
+            class="flex flex-wrap items-center gap-1 bg-neutral-50 dark:bg-zinc-800 p-1 rounded-lg border border-neutral-200/70 dark:border-zinc-700"
+            role="tablist"
+            aria-label="Vista de capacitaciones"
+          >
+            <button
+              v-for="o in opciones"
+              :key="o.id"
+              type="button"
+              role="tab"
+              :aria-selected="activa === o.id"
+              class="flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs! font-medium transition-colors duration-150 cursor-pointer"
+              :class="
+                activa === o.id
+                  ? 'bg-white text-neutral-900 shadow-2xs dark:bg-zinc-700 dark:text-zinc-50'
+                  : 'text-neutral-700 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-700'
+              "
+              @click="activa = o.id"
+            >
+              <span class="w-2.5 h-2.5 rounded-full shadow-2xs" :class="o.punto"></span>
+              <span>{{ o.texto }}</span>
+              <span
+                v-if="o.numero !== undefined"
+                class="text-[11px]! tabular-nums rounded-full px-1.5 leading-4 bg-neutral-200/80 text-neutral-600 dark:bg-zinc-600 dark:text-zinc-200"
+                >{{ o.numero.toLocaleString('es-MX') }}</span
+              >
+            </button>
+          </nav>
+          <span class="w-[110px] hidden md:block" aria-hidden="true"></span>
+        </header>
+        <TablaClasesEstatus :key="activa" :pestana="activa" />
+      </template>
     </template>
   </v-card>
 
   <router-view />
 </template>
-
-<style scoped></style>

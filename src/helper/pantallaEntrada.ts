@@ -1,22 +1,30 @@
-// Pantalla de entrada (Javier, 22-dic-2026): el logo se muestra mientras se descarga el portal,
-// una vez por sesión, y desaparece con un desvanecido de 300 ms. Se queda al menos 700 ms para que no parpadee.
+// Pantalla de entrada (Javier, 22-dic-2026; ajuste en revisión te5t): el logo NO se muestra al abrir el sitio,
+// solo justo después de iniciar sesión, mientras se abre el Inicio. Se queda al menos 700 ms para que no
+// parpadee y desaparece con un desvanecido de 300 ms.
 const MINIMO_MS = 700
-const inicio = performance.now()
+let inicio = 0
+let temporizador: number | undefined
+
+const elemento = () => document.getElementById('pantalla-entrada')
+
+export const mostrarPantallaEntrada = () => {
+  const el = elemento()
+  if (!el) return
+  window.clearTimeout(temporizador)
+  inicio = performance.now()
+  el.classList.remove('saliendo')
+  el.classList.add('visible')
+  // Respaldo: nunca se queda tapando el portal más de 8 s
+  temporizador = window.setTimeout(ocultarPantallaEntrada, 8000)
+}
 
 export const ocultarPantallaEntrada = () => {
-  const el = document.getElementById('pantalla-entrada')
-  try {
-    sessionStorage.setItem('mi-portal-entrada', '1')
-  } catch {
-    /* sin acceso a sessionStorage: se mostrará en cada carga */
-  }
-  if (!el || document.documentElement.classList.contains('entrada-vista')) {
-    el?.remove()
-    return
-  }
+  const el = elemento()
+  if (!el || !el.classList.contains('visible')) return
+  window.clearTimeout(temporizador)
   const espera = Math.max(0, MINIMO_MS - (performance.now() - inicio))
-  window.setTimeout(() => {
+  temporizador = window.setTimeout(() => {
     el.classList.add('saliendo')
-    window.setTimeout(() => el.remove(), 320)
+    temporizador = window.setTimeout(() => el.classList.remove('visible', 'saliendo'), 320)
   }, espera)
 }

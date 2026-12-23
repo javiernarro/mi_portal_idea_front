@@ -427,8 +427,22 @@ const contenidoFicha = (f: IFichaReCat, primera: boolean): Content[] => {
 }
 
 const usePdfReCat = () => {
-  const descargarFichas = async (fichas: IFichaReCat[]) => {
+  /** alAvanzar: avisa a la ventana de pasos cuántas fichas lleva preparadas y cuándo empieza a generar el PDF. */
+  const descargarFichas = async (
+    fichas: IFichaReCat[],
+    alAvanzar?: (etapa: 'ficha' | 'pdf', hechas: number, total: number) => void,
+  ) => {
     if (!fichas.length) return
+    const total = fichas.length
+    const contenido: Content[] = []
+    for (let i = 0; i < total; i++) {
+      contenido.push(...(contenidoFicha(fichas[i]!, i === 0) as Content[]))
+      if (alAvanzar && (i % 10 === 9 || i === total - 1)) {
+        alAvanzar('ficha', i + 1, total)
+        // deja que la ventana de pasos se actualice en pantalla
+        await new Promise((r) => setTimeout(r, 0))
+      }
+    }
     const doc: TDocumentDefinitions = {
       pageSize: 'LETTER',
       pageMargins: [MARGEN, MARGEN, MARGEN, MARGEN + 6],
@@ -441,14 +455,17 @@ const usePdfReCat = () => {
         color: GRIS,
         margin: [0, 14, MARGEN, 0],
       }),
-      content: fichas.flatMap((f, i) => contenidoFicha(f, i === 0)),
+      content: contenido,
     }
     const nombre =
       fichas.length === 1
         ? `Ficha ReCat ${fichas[0]!.empleado.numero} ${fichas[0]!.empleado.nombre}`
         : `Fichas ReCat ${fichas.length} tecnicos ${moment().format('YYYY-MM-DD')}`
     const pdfMake = await cargarPdfMake()
-    pdfMake.createPdf(doc).download(`${nombre}.pdf`)
+    alAvanzar?.('pdf', total, total)
+    await new Promise((r) => setTimeout(r, 30))
+    // Espera a que el PDF termine de generarse para que la ventana de pasos se cierre al final real
+    await new Promise<void>((listo) => pdfMake.createPdf(doc).download(`${nombre}.pdf`, () => listo()))
   }
 
   return { descargarFichas }

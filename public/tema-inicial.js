@@ -4,7 +4,3 @@
 try {
   if (localStorage.getItem('mi-portal-tema') === 'oscuro') document.documentElement.classList.add('app-dark')
 } catch (e) {}
-// Pantalla de entrada: solo la primera vez en cada sesión del navegador (pestaña).
-try {
-  if (sessionStorage.getItem('mi-portal-entrada') === '1') document.documentElement.classList.add('entrada-vista')
-} catch (e) {}
