@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import { useRoute } from 'vue-router'
 import useBitacora from '../composables/useBitacora'
 import type { IBitacoraSucursal } from '../interfaces/bitacora_sucursal'
@@ -19,12 +20,9 @@ const { data: bitacora, isLoading: obteniendo } = useBitacora(+params.id!)
     :rowsPerPageOptions="[5, 10, 20, 50]"
     :loading="obteniendo"
   >
-    <template #empty> No hay bitacora de este empleado </template>
-    <template #loading>
-      <div class="flex flex-col items-center justify-center">
-        <v-progressspinner />
-        <span class="text-2xl! text-white">Cargando datos...</span>
-      </div>
+    <template #empty>
+      <EsqueletoTabla v-if="obteniendo" />
+      <template v-else>No hay bitacora de este empleado</template>
     </template>
 
     <v-column field="id" header="ID"></v-column>

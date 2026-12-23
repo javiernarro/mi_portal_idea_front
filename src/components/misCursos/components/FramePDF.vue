@@ -19,14 +19,11 @@ onMounted(() => {})
     maximizable
     modal
     v-model:visible="visible"
-    :style="{ width: isLoading ? '20%' : '80%' }"
+    :style="{ width: '80%' }"
     v-on:after-hide="router.back()"
-    :header="isLoading ? 'Cargando...' : 'Certificado DC-3'"
+    header="Certificado DC-3"
   >
-    <div class="flex flex-col items-center justify-center" v-if="isLoading">
-      <v-progressspinner />
-      <span class="text-2xl! mt-5!">Cargando...</span>
-    </div>
+    <v-skeleton v-if="isLoading" width="100%" height="70vh" />
 
     <div class="dialog-content" v-else>
       <iframe v-if="pdfUrl" :src="pdfUrl" class="pdf-iframe"></iframe>

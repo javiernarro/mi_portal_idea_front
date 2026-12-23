@@ -32,48 +32,10 @@
   100% { opacity: 1; transform: scale(1); }
 }
 
-/* Tablas: mientras cargan, filas grises con brillo en lugar del círculo que gira (esqueleto) */
-.p-datatable:has(> .p-datatable-mask) .p-datatable-table-container {
-  min-height: 260px;
-}
+/* Tablas: un solo indicador de carga en todo el portal = barra azul superior + renglones grises
+   (EsqueletoTabla) en el lugar de los datos. El velo de PrimeVue que tapaba la tabla ya no se muestra. */
 .p-datatable-mask.p-overlay-mask {
-  background-color: rgba(255, 255, 255, 0.94);
-  background-image:
-    linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.7) 50%, transparent 100%),
-    repeating-linear-gradient(
-      180deg,
-      transparent 0,
-      transparent 18px,
-      #eceef3 18px,
-      #eceef3 32px,
-      transparent 32px,
-      transparent 44px
-    );
-  background-size: 40% 100%, calc(100% - 32px) 100%;
-  background-position: -60% 0, 16px 56px;
-  background-repeat: no-repeat;
-  animation: mov-brillo 1400ms linear infinite;
-}
-.app-dark .p-datatable-mask.p-overlay-mask {
-  background-color: rgba(39, 39, 42, 0.95);
-  background-image:
-    linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.06) 50%, transparent 100%),
-    repeating-linear-gradient(
-      180deg,
-      transparent 0,
-      transparent 18px,
-      #3f3f46 18px,
-      #3f3f46 32px,
-      transparent 32px,
-      transparent 44px
-    );
-}
-.p-datatable-mask .p-datatable-loading-icon {
   display: none;
-}
-@keyframes mov-brillo {
-  from { background-position: -60% 0, 16px 56px; }
-  to { background-position: 160% 0, 16px 56px; }
 }
 
 /* Entrada escalonada (tarjetas de Inicio): cada tarjeta espera 60 ms más que la anterior */
@@ -101,7 +63,6 @@
 @media (prefers-reduced-motion: reduce) {
   .p-button:not(:disabled):active { transform: none; }
   .p-dialog-enter-active,
-  .p-datatable-mask.p-overlay-mask,
   .mov-entrada,
   .mov-crecer-alto,
   .mov-crecer-ancho { animation: none; }

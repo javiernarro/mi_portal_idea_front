@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { AVISO_MISMA_PAGINA, getNotificaciones, getPendientes, marcarLeidas, type INotificacion } from './servicios'
@@ -124,9 +125,7 @@ const hace = (f: string) => {
   <v-popover ref="panel">
     <div class="w-[340px] max-w-[85vw] flex flex-col">
       <div class="font-semibold text-neutral-800 dark:text-zinc-100 pb-2">Notificaciones</div>
-      <div v-if="cargando" class="flex justify-center py-4">
-        <v-progressspinner style="width: 24px; height: 24px" strokeWidth="6" />
-      </div>
+      <EsqueletoTabla v-if="cargando" :renglones="3" />
       <div
         v-else-if="!lista.length"
         class="text-sm text-neutral-500 dark:text-zinc-400 py-4 text-center"

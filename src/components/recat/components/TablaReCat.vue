@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import { computed, ref } from 'vue'
 import type { ITecnicoReCat } from '../interfaces/recat'
 import { useDescargaReCat, useFichaReCat, useTecnicosReCat } from '../composables/useReCat'
@@ -92,12 +93,9 @@ const abrir = (t: ITecnicoReCat) => (empleadoId.value = t.id)
       </div>
     </template>
 
-    <template #empty> No se encontraron datos. </template>
-    <template #loading>
-      <div class="flex flex-col items-center justify-center">
-        <v-progressspinner />
-        <span class="text-3xl! text-white">Cargando datos...</span>
-      </div>
+    <template #empty>
+      <EsqueletoTabla v-if="isLoading" />
+      <template v-else>No se encontraron datos.</template>
     </template>
 
     <v-column
@@ -150,9 +148,7 @@ const abrir = (t: ITecnicoReCat) => (empleadoId.value = t.id)
     header="Ficha de Re Categorización"
     :modal="true"
   >
-    <div v-if="cargandoFicha || !ficha" class="flex justify-center">
-      <v-progressspinner />
-    </div>
+    <EsqueletoTabla v-if="cargandoFicha || !ficha" :renglones="8" />
     <FichaReCat v-else :ficha="ficha" />
     <template v-if="puedeDescargar" #footer>
       <v-button

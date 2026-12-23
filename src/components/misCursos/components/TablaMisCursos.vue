@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import type { IClaseEmpleado } from '@/components/clase/interfaces/clase_empleado'
 import type { PropsTabla } from '../interface/propsTabla'
 import { computed, ref } from 'vue'
@@ -123,13 +124,8 @@ const filters = ref({
     </template>
 
     <template #empty>
-      <span>No se encontraron cursos.</span>
-    </template>
-    <template #loading>
-      <div class="flex flex-col items-center justify-center">
-        <v-progressspinner />
-        <span class="text-3xl! text-white">Cargando datos...</span>
-      </div>
+      <EsqueletoTabla v-if="cargando" />
+      <template v-else><span>No se encontraron cursos.</span></template>
     </template>
 
     <!-- <v-column header="Clase" sortable>

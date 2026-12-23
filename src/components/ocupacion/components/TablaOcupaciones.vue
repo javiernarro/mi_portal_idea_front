@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import { verificarPermiso } from '@/guards/verificarPermiso'
 import useOcupaciones from '../composables/useOcupaciones'
 import type { IOcupacion } from '../interfaces/ocupacion'
@@ -37,13 +38,8 @@ const { eliminar, isPending } = useEliminar()
     </template>
 
     <template #empty>
-      <span>No hay clases para enlazar.</span>
-    </template>
-    <template #loading>
-      <div class="flex flex-col items-center justify-center">
-        <v-progressspinner />
-        <span class="text-3xl! text-white">Cargando datos...</span>
-      </div>
+      <EsqueletoTabla v-if="isLoading" />
+      <template v-else><span>No hay clases para enlazar.</span></template>
     </template>
 
     <v-column field="id" header="ID"></v-column>

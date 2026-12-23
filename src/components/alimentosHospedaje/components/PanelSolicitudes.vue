@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import { ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import type { ISolicitudResumen } from '../interfaces/alimentosHospedaje'
@@ -77,7 +78,7 @@ const abrirComensales = (s: ISolicitudResumen) => {
           </div>
         </div>
       </template>
-      <template #empty>No hay solicitudes esta semana.</template>
+      <template #empty><EsqueletoTabla v-if="isLoading" /><template v-else>No hay solicitudes esta semana.</template></template>
       <v-column header="Folio">
         <template #body="{ data }">
           <span class="font-semibold break-all">{{ data.folio }}</span>

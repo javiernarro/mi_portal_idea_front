@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 // Avisos y noticias de Inicio (Javier, 22-dic-2026). El texto se muestra como texto, nunca como HTML.
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -199,7 +200,7 @@ const vigente = (a: Aviso) => {
         <v-button icon="pi pi-plus" label="Nuevo aviso" size="small" @click="nuevo" />
       </div>
       <v-datatable :value="todos ?? []" :loading="cargandoTodos" size="small" paginator :rows="8" dataKey="id">
-        <template #empty>Todavía no hay avisos.</template>
+        <template #empty><EsqueletoTabla v-if="cargandoTodos" /><template v-else>Todavía no hay avisos.</template></template>
         <v-column field="titulo" header="Título" />
         <v-column header="Vigencia">
           <template #body="{ data }">

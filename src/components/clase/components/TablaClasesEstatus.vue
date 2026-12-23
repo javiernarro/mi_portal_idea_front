@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 // Lista de una pestaña de Capacitaciones (Javier, 22-dic-2026). El servidor filtra y pagina, y solo manda las
 // columnas de la tabla (revisión te5t: antes se pedían todas las clases y se filtraban aquí, tardaba ~4 s).
 import { computed, ref } from 'vue'
@@ -72,7 +73,7 @@ const calificar = (id: number) => router.push({ name: 'calificar-clase', params:
     @page="alPaginar"
     @row-click="verDetalle($event.data.id)"
   >
-    <template #empty>No hay capacitaciones en esta pestaña.</template>
+    <template #empty><EsqueletoTabla v-if="isLoading" /><template v-else>No hay capacitaciones en esta pestaña.</template></template>
     <v-column header="Clase" style="width: 6rem">
       <template #body="{ data: c }"><span class="font-mono">#{{ c.id }}</span></template>
     </v-column>

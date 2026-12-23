@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import { verificarPermiso } from '@/guards/verificarPermiso'
 import useArchivosClase from '../composables/useArchivosClase'
 import useEliminarArchivoClase from '../composables/useEliminarArchivoClase'
@@ -25,13 +26,8 @@ const { descargar } = useOrdenes()
     <template #header>Archivos</template>
 
     <template #empty>
-      <span>No hay archivos para esta clase.</span>
-    </template>
-    <template #loading>
-      <div class="flex flex-col items-center justify-center">
-        <v-progressspinner />
-        <span class="text-3xl! text-white">Cargando datos...</span>
-      </div>
+      <EsqueletoTabla v-if="isLoading" />
+      <template v-else><span>No hay archivos para esta clase.</span></template>
     </template>
 
     <v-column field="id" header="ID" sortable />

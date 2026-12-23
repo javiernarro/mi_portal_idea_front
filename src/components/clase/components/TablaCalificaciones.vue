@@ -60,9 +60,6 @@ const verificarCalificacion = (empleado: number, e: InputNumberPassThroughAttrib
     <template #empty>
       <span>El curso no cuenta con requerimientos.</span>
     </template>
-    <template #loading>
-      <v-progressspinner />
-    </template>
 
     <v-column field="empleado.idUsuario" header="ID Usuario" sortable />
     <v-column header="Nombre">

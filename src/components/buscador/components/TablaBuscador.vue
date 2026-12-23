@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 // Buscador de capacitaciones (Javier, 9-dic-2026): búsqueda sencilla arriba y búsqueda avanzada en ventana.
 // Mismo diseño que las tablas de Empleados y Consulta Re-Cat.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -229,12 +230,9 @@ const verEnCalendario = (fila: { fechaInicio: string }) =>
     :rowsPerPageOptions="[20, 40, 60]"
     :loading="cargando"
   >
-    <template #empty> No se encontraron datos. </template>
-    <template #loading>
-      <div class="flex flex-col items-center justify-center">
-        <v-progressspinner />
-        <span class="text-3xl! text-white">Cargando datos...</span>
-      </div>
+    <template #empty>
+      <EsqueletoTabla v-if="cargando" />
+      <template v-else>No se encontraron datos.</template>
     </template>
     <v-column field="claseId" header="ID" sortable />
     <v-column field="curso" header="Curso" sortable />
@@ -276,12 +274,9 @@ const verEnCalendario = (fila: { fechaInicio: string }) =>
     :rowsPerPageOptions="[20, 40, 60]"
     :loading="cargando"
   >
-    <template #empty> No se encontraron datos. </template>
-    <template #loading>
-      <div class="flex flex-col items-center justify-center">
-        <v-progressspinner />
-        <span class="text-3xl! text-white">Cargando datos...</span>
-      </div>
+    <template #empty>
+      <EsqueletoTabla v-if="cargando" />
+      <template v-else>No se encontraron datos.</template>
     </template>
     <v-column field="colaborador" header="Colaborador" sortable />
     <v-column field="numeroEmpleado" header="Número empleado" sortable />

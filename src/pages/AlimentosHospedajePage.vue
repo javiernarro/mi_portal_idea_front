@@ -38,7 +38,6 @@ const {
   anterior,
   siguiente,
   hoy,
-  isLoading: cargandoSemana,
 } = useSemana()
 const { estado, reservaEn, bloqueoEn } = useEstadoCamas(camas, habitacionPorId, reservas, bloqueos)
 
@@ -117,11 +116,6 @@ const vistas = [
               Semana del {{ fechaCorta(semanaInicio) }} al
               {{ fechaCorta(sumarDias(semanaInicio, 6)) }}
             </h2>
-            <v-progressspinner
-              v-if="cargandoSemana"
-              style="width: 20px; height: 20px"
-              strokeWidth="6"
-            />
           </div>
           <LeyendaEstados />
           <div class="flex items-center gap-2">

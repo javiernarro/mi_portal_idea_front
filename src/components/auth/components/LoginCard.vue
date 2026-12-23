@@ -33,7 +33,7 @@ const submit = handleSubmit((values) => {
     <v-card :style="{ 'min-width': '480px', 'z-index': 1001 }">
       <template #content>
         <div class="flex justify-center flex-col items-center mb-10 mt-10 gap-2">
-          <h1 class="text-4xl! font-bold">Bienvenido de nuevo</h1>
+          <h1 class="text-4xl! font-bold">Bienvenido</h1>
           <h4 class="text-[16px]! text-gray-400">Inicia sesion para acceder a tu cuenta</h4>
         </div>
 

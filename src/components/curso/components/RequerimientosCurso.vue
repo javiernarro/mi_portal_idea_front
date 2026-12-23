@@ -30,9 +30,6 @@ defineProps<PropsRequerimientosCurso>()
     </template>
 
     <template #empty> No se encontraron datos. </template>
-    <template #loading>
-      <v-progressspinner />
-    </template>
 
     <v-column field="requerimiento.id" header="ID" sortable />
     <v-column field="requerimiento.clave" header="Clave" sortable />

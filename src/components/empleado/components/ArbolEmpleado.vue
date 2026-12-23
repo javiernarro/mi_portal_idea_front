@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import useJerarquia from '../composables/useJerarquia'
 import { useRoute } from 'vue-router'
 import { nextTick, watch } from 'vue'
@@ -19,11 +20,7 @@ watch(arbol, async () => {
 <template>
   <div>
     <!-- Estado de carga -->
-    <div v-if="isLoading" class="p-4 text-center">
-      <v-skeleton class="mb-2"></v-skeleton>
-      <v-skeleton width="10rem" class="mx-auto"></v-skeleton>
-      <p class="text-gray-500 mt-2">Cargando jerarquía...</p>
-    </div>
+    <EsqueletoTabla v-if="isLoading" :renglones="4" class="p-4" />
 
     <!-- Estado de error -->
     <div v-else-if="error" class="p-4 text-center text-red-600">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 // Incidencias de un dormitorio (Javier, 9-dic-2026): del dormitorio completo, de una cama o de la regadera
 // (solo VIP). Se cierran como resueltas o no resueltas, siempre con justificación; todo queda en bitácora.
 import { computed, ref, watch } from 'vue'
@@ -116,7 +117,7 @@ const fecha = (v: string | null) => (v ? v.slice(0, 16).replace('T', ' ') : '')
       paginator
       :rows="10"
     >
-      <template #empty> Sin incidencias registradas. </template>
+      <template #empty><EsqueletoTabla v-if="isLoading" /><template v-else>Sin incidencias registradas.</template></template>
       <v-column header="Dónde">
         <template #body="{ data }: { data: IIncidencia }">{{ que(data) }}</template>
       </v-column>

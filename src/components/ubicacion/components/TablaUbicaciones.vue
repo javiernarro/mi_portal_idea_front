@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import { verificarPermiso } from '@/guards/verificarPermiso'
 import useUbicaciones from '../composables/useUbicaciones'
 import type { IUbicacion } from '../interfaces/ubicacion'
@@ -36,12 +37,9 @@ const { eliminar, isPending } = useEliminar()
       </div>
     </template>
 
-    <template #empty> No se encontraron datos. </template>
-    <template #loading>
-      <div class="flex flex-col items-center justify-center">
-        <v-progressspinner />
-        <span class="text-3xl! text-white">Cargando datos...</span>
-      </div>
+    <template #empty>
+      <EsqueletoTabla v-if="obteniendo" />
+      <template v-else>No se encontraron datos.</template>
     </template>
     <v-column field="id" header="ID" sortable />
     <v-column field="nombre" header="Nombre" sortable />

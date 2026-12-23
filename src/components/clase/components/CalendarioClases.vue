@@ -345,14 +345,9 @@ const semanas = computed(() => {
 
 <template>
   <div class="w-full mx-auto font-sans relative">
-    <div
-      v-if="isLoading"
-      class="flex flex-col items-center justify-center absolute inset-0 z-50 bg-white/75 dark:bg-zinc-900/75 backdrop-blur-xs rounded-xl transition-all"
-    >
-      <v-progressspinner style="width: 44px; height: 44px" strokeWidth="4" />
-      <span class="text-sm font-semibold text-neutral-700 dark:text-zinc-300 mt-2"
-        >Cargando clases...</span
-      >
+    <!-- Indicador único de carga: barra superior + esqueleto sobre la cuadrícula -->
+    <div v-if="isLoading" class="absolute inset-x-0 bottom-0 top-14 z-50 rounded-xl overflow-hidden" aria-hidden="true">
+      <v-skeleton width="100%" height="100%" class="opacity-60" />
     </div>
 
     <header
@@ -555,7 +550,7 @@ const semanas = computed(() => {
 /* Revisión te5t (Javier, 22-dic-2026): el mes completo cabe en la pantalla. Cada semana toma su parte de la
    altura disponible (5 o 6 semanas) y solo crece si ese día tiene más clases de las que caben. */
 .semana {
-  min-height: max(72px, calc((100vh - 19rem) / var(--semanas, 6)));
+  min-height: max(72px, calc((100vh - 22.5rem) / var(--semanas, 6)));
 }
 
 :deep(.custom-splitbutton) {

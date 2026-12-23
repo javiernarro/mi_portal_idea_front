@@ -22,9 +22,6 @@ defineProps<PropsTablaRequerimientosCurso>()
     <template #empty>
       <span>El curso no cuenta con requerimientos.</span>
     </template>
-    <template #loading>
-      <v-progressspinner />
-    </template>
 
     <v-column field="requerimiento.clave" header="Clave" sortable />
     <v-column field="requerimiento.nombre" header="Nombre" sortable />
