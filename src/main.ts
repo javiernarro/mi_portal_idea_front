@@ -1,5 +1,6 @@
 import './assets/main.css'
 import './assets/movimiento.css'
+import './assets/pulido.css'
 import { cargarSesionDelServidor, escucharSalidaEnOtrasPestanas } from './helper/sesionLocal'
 import { aplicarTemaDelUsuario } from '@/composables/useModoOscuro'
 import { registrarProgresoAxios } from './helper/progreso'

@@ -1,0 +1,40 @@
+/* Pulido visual con ideas de Refero (Javier aprobó, 23-dic-2026). Solo CSS, sin librerías nuevas.
+   No toca login, menú superior ni barra lateral. */
+
+/* Ajuste 4: títulos de diálogos, tarjetas y secciones en azul muy oscuro de la marca (primary-900) en modo claro.
+   En oscuro se quedan igual. */
+html:not(.app-dark) .p-dialog-title,
+html:not(.app-dark) .p-card-title,
+html:not(.app-dark) .p-fieldset-legend-label {
+  color: #131c4f;
+}
+
+/* Ajuste 2: sombra de ventanas y menús flotantes con tinte de la marca en modo claro (en oscuro sigue negra). */
+html:not(.app-dark) .p-dialog {
+  box-shadow:
+    0 20px 25px -5px rgba(40, 61, 152, 0.22),
+    0 8px 10px -6px rgba(40, 61, 152, 0.12);
+}
+html:not(.app-dark) .p-popover,
+html:not(.app-dark) .p-select-overlay,
+html:not(.app-dark) .p-multiselect-overlay,
+html:not(.app-dark) .p-autocomplete-overlay,
+html:not(.app-dark) .p-datepicker-panel,
+html:not(.app-dark) .p-tieredmenu-overlay,
+html:not(.app-dark) .p-menu-overlay,
+html:not(.app-dark) .p-splitbutton .p-tieredmenu {
+  box-shadow:
+    0 10px 15px -3px rgba(40, 61, 152, 0.22),
+    0 4px 6px -4px rgba(40, 61, 152, 0.12);
+}
+
+/* Ajuste 3: anillo de foco con teclado en los elementos propios del portal (PrimeVue ya trae el suyo).
+   Solo dentro del contenido: no aplica al menú superior ni a la barra lateral. */
+.contenido-portal :where(a, [role='button'], [tabindex='0'], button:not(.p-button), input[type='range']):not(.p-menubar *):focus-visible {
+  outline: 2px solid #283d98;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.app-dark .contenido-portal :where(a, [role='button'], [tabindex='0'], button:not(.p-button), input[type='range']):not(.p-menubar *):focus-visible {
+  outline-color: #8ea0f0;
+}

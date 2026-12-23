@@ -86,7 +86,7 @@ const quitar = async () => {
   <div class="flex flex-col gap-3">
     <div class="flex items-start justify-between gap-2">
       <div>
-        <div class="text-lg font-bold text-neutral-800 dark:text-zinc-100">
+        <div class="text-lg font-bold text-[#131c4f] dark:text-zinc-100">
           {{
             habitacion.tipo === 'vip'
               ? habitacion.nombre

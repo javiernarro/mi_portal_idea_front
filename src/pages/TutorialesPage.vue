@@ -120,20 +120,20 @@ const irAInicio = () => router.push('/home')
     </div>
     <div v-else class="grid grid-cols-1 sm:grid-cols-3 gap-3">
       <TarjetaInicio titulo="Inducción" :orden="1">
-        <div class="text-4xl! font-bold text-[#283d98] dark:text-[#8ea0f0] leading-tight tabular-nums">
+        <div class="text-4xl! font-bold tracking-tight text-[#283d98] dark:text-[#8ea0f0] leading-tight tabular-nums">
           {{ vistos }} de {{ induccion.length }}
         </div>
         <div class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1">videos vistos</div>
       </TarjetaInicio>
       <TarjetaInicio titulo="Novedades" :orden="2">
-        <div class="text-4xl! font-bold text-[#283d98] dark:text-[#8ea0f0] leading-tight tabular-nums">{{ pendientesNovedad }}</div>
+        <div class="text-4xl! font-bold tracking-tight text-[#283d98] dark:text-[#8ea0f0] leading-tight tabular-nums">{{ pendientesNovedad }}</div>
         <div class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1">obligatorias pendientes</div>
       </TarjetaInicio>
       <TarjetaInicio titulo="Evaluación" :orden="3">
         <template v-if="data?.induccionAprobada" #acciones>
           <v-button icon="pi pi-home" label="Ir a Inicio" size="small" @click="irAInicio" />
         </template>
-        <div class="text-4xl! font-bold text-[#283d98] dark:text-[#8ea0f0] leading-tight">
+        <div class="text-4xl! font-bold tracking-tight text-[#283d98] dark:text-[#8ea0f0] leading-tight">
           {{ !induccion.length ? 'No aplica' : data?.induccionAprobada ? 'Aprobada' : 'Pendiente' }}
         </div>
         <div class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1">

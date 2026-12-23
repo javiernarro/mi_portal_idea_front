@@ -63,7 +63,7 @@ const titulo = (c: ICama) => {
         class="rounded-lg border border-neutral-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-2 flex flex-col gap-1.5"
       >
         <div class="flex items-center justify-between gap-1">
-          <span class="text-sm font-semibold text-neutral-800 dark:text-zinc-100">{{
+          <span class="text-sm font-semibold text-[#131c4f] dark:text-zinc-100">{{
             h.nombre
           }}</span>
           <i

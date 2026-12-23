@@ -112,7 +112,7 @@ const vistas = [
               @click="siguiente"
             />
             <v-button label="Hoy" severity="secondary" outlined size="small" @click="hoy" />
-            <h2 class="text-lg font-bold text-neutral-800 dark:text-zinc-100 tracking-tight ml-2">
+            <h2 class="text-lg font-bold text-[#131c4f] dark:text-zinc-100 tracking-tight ml-2">
               Semana del {{ fechaCorta(semanaInicio) }} al
               {{ fechaCorta(sumarDias(semanaInicio, 6)) }}
             </h2>

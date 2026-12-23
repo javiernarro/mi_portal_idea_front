@@ -59,10 +59,18 @@ const misIndicadores = computed(() => {
   ]
 })
 
+// Refero (Javier, 23-dic-2026): escala con tres líneas guía (0, mitad y tope redondeado); la cifra sale solo en el globo.
+const escalaAnio = computed(() => {
+  const max = Math.max(1, ...(tablero.value?.participacionesPorAnio ?? []).map((f) => f.total))
+  const mag = Math.pow(10, Math.floor(Math.log10(max)))
+  const tope = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map((m) => m * mag).find((v) => v >= max) ?? max
+  const paso = tope / 2
+  return { paso, tope }
+})
 const barrasAnio = computed(() => {
   const filas = tablero.value?.participacionesPorAnio ?? []
-  const max = Math.max(1, ...filas.map((f) => f.total))
-  return filas.map((f) => ({ ...f, alto: Math.max(2, Math.round((f.total / max) * 100)), actual: f.anio === tablero.value?.anio }))
+  const tope = escalaAnio.value.tope
+  return filas.map((f) => ({ ...f, alto: Math.max(1.5, (f.total / tope) * 100), actual: f.anio === tablero.value?.anio }))
 })
 
 const relativo = <T,>(filas: T[], valor: (f: T) => number) => {
@@ -72,11 +80,26 @@ const relativo = <T,>(filas: T[], valor: (f: T) => number) => {
 const cursosAnio = computed(() => relativo(tablero.value?.topCursos ?? [], (f) => f.clases))
 const sucursales = computed(() => relativo(tablero.value?.porSucursal ?? [], (f) => f.personas))
 
-// Dona de calificación: circunferencia de un círculo de radio 40
+// Dona de calificación en tres partes (mismos colores del semáforo de Capacitaciones): radio 40
 const CIRCULO = 2 * Math.PI * 40
 const calificacion = computed(() => tablero.value?.calificacion)
-const trazo = computed(() => `${((calificacion.value?.porcentaje ?? 0) / 100) * CIRCULO} ${CIRCULO}`)
-const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 0) + (calificacion.value?.noAcreditadas ?? 0))
+const partesDona = computed(() => {
+  const c = calificacion.value
+  if (!c) return []
+  const total = Math.max(1, c.acreditadas + c.porCalificar + c.noAcreditadas)
+  const filas = [
+    { clave: 'acreditadas', etiqueta: 'Acreditadas', valor: c.acreditadas, clase: 'stroke-[#283d98] dark:stroke-[#8ea0f0]', punto: 'bg-[#283d98] dark:bg-[#8ea0f0]' },
+    { clave: 'porCalificar', etiqueta: 'Por calificar', valor: c.porCalificar, clase: 'stroke-purple-500 dark:stroke-purple-400', punto: 'bg-purple-500 dark:bg-purple-400' },
+    { clave: 'noAcreditadas', etiqueta: 'No acreditadas', valor: c.noAcreditadas, clase: 'stroke-orange-500 dark:stroke-orange-400', punto: 'bg-orange-500 dark:bg-orange-400' },
+  ]
+  let inicio = 0
+  return filas.map((f) => {
+    const largo = (f.valor / total) * CIRCULO
+    const parte = { ...f, trazo: `${largo} ${CIRCULO - largo}`, desfase: -inicio }
+    inicio += largo
+    return parte
+  })
+})
 </script>
 
 <template>
@@ -118,7 +141,7 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
       :class="conTablero ? 'xl:grid-cols-4' : 'xl:grid-cols-3'"
     >
       <TarjetaInicio v-for="(k, i) in conTablero ? indicadores : misIndicadores" :key="k.titulo" :titulo="k.titulo" :orden="i + 1">
-        <div class="kpi-valor text-4xl! font-bold text-[#283d98] dark:text-[#8ea0f0] leading-tight tabular-nums">{{ k.valor }}</div>
+        <div class="kpi-valor text-4xl! font-bold tracking-tight text-[#283d98] dark:text-[#8ea0f0] leading-tight tabular-nums">{{ k.valor }}</div>
         <div class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1">{{ k.nota }}</div>
       </TarjetaInicio>
     </div>
@@ -127,28 +150,49 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
     <template v-if="conTablero && tablero">
       <div class="fila-media grid grid-cols-1 xl:grid-cols-[1.6fr_1fr_1fr] gap-3">
         <TarjetaInicio titulo="Participaciones por año" :orden="2" class="sin-recorte">
-          <div class="grafica-anios flex items-end gap-1.5 sm:gap-2.5 h-48 pt-5" role="list">
-            <div
-              v-for="b in barrasAnio"
-              :key="b.anio"
-              class="group relative flex-1 h-full flex flex-col justify-end items-center min-w-0"
-              role="listitem"
-              :aria-label="`${b.anio}: ${num(b.total)} participaciones`"
-            >
-              <!-- Globo solo con CSS: aparece junto a la barra mientras el puntero está encima y nunca se queda pegado -->
+          <div class="grafica-anios relative flex h-48 pt-3">
+            <!-- Escala: tres líneas guía finas -->
+            <div class="relative w-9 shrink-0" aria-hidden="true">
               <span
-                class="globo pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-1 whitespace-nowrap rounded-md bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 text-[11px]! px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-10"
-                >{{ num(b.total) }} participaciones{{ b.actual ? ' (año en curso)' : '' }}</span
+                v-for="v in [escalaAnio.tope, escalaAnio.paso, 0]"
+                :key="v"
+                class="absolute right-2 -translate-y-1/2 text-[10px]! text-neutral-400 dark:text-zinc-500 tabular-nums"
+                :style="{ bottom: `calc(${(v / escalaAnio.tope) * 100}% - 0.5rem)` }"
+                >{{ num(v) }}</span
               >
-              <span class="text-[10px]! text-neutral-600 dark:text-zinc-300 mb-1 tabular-nums">{{ num(b.total) }}</span>
+            </div>
+            <div class="relative flex-1 min-w-0">
               <div
-                class="mov-crecer-alto w-full max-w-10 rounded-t-md"
-                :class="b.actual ? 'bg-[#283d98]/45 dark:bg-[#8ea0f0]/45' : 'bg-[#283d98] dark:bg-[#8ea0f0]'"
-                :style="{ height: `${b.alto}%` }"
+                v-for="v in [escalaAnio.tope, escalaAnio.paso, 0]"
+                :key="v"
+                class="absolute inset-x-0 border-t border-neutral-200 dark:border-zinc-700"
+                :style="{ bottom: `${(v / escalaAnio.tope) * 100}%` }"
+                aria-hidden="true"
               ></div>
+              <div class="barras relative h-full flex items-end gap-1.5 sm:gap-2.5" role="list">
+                <div
+                  v-for="b in barrasAnio"
+                  :key="b.anio"
+                  class="group relative flex-1 h-full flex flex-col justify-end items-center min-w-0"
+                  role="listitem"
+                  :aria-label="`${b.anio}: ${num(b.total)} participaciones`"
+                >
+                  <div
+                    class="barra mov-crecer-alto relative w-full max-w-10 rounded-t-md transition-opacity duration-150"
+                    :class="b.actual ? 'bg-[#283d98]/45 dark:bg-[#8ea0f0]/45' : 'bg-[#283d98] dark:bg-[#8ea0f0]'"
+                    :style="{ height: `${b.alto}%` }"
+                  >
+                    <!-- Globo solo con CSS: aparece junto a la barra mientras el puntero está encima y nunca se queda pegado -->
+                    <span
+                      class="globo pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-1.5 whitespace-nowrap rounded-md bg-zinc-800 text-white dark:bg-zinc-100 dark:text-zinc-900 text-[11px]! px-2 py-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-10"
+                      >{{ num(b.total) }} participaciones{{ b.actual ? ' (año en curso)' : '' }}</span
+                    >
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="flex gap-1.5 sm:gap-2.5 mt-1.5 shrink-0">
+          <div class="flex gap-1.5 sm:gap-2.5 mt-1.5 shrink-0 pl-9">
             <span
               v-for="b in barrasAnio"
               :key="b.anio"
@@ -168,26 +212,30 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
       <div class="fila-baja grid grid-cols-1 lg:grid-cols-3 gap-3 shrink-0">
         <TarjetaInicio :titulo="`Cursos más impartidos ${tablero.anio}`" :orden="3">
           <p v-if="!cursosAnio.length" class="text-sm! text-neutral-500 dark:text-zinc-400 m-0">Sin capacitaciones este año.</p>
-          <div v-for="c in cursosAnio" :key="c.fila.curso" class="mb-2 last:mb-0">
-            <div class="flex justify-between gap-2 text-xs! text-neutral-700 dark:text-zinc-200 mb-1">
-              <span class="truncate">{{ c.fila.curso }}</span>
-              <span class="tabular-nums text-neutral-500 dark:text-zinc-400 shrink-0">{{ c.fila.clases }}</span>
+          <div v-for="c in cursosAnio" :key="c.fila.curso" class="flex items-center gap-3 mb-1 last:mb-0">
+            <div class="relative flex-1 min-w-0 h-6 flex items-center">
+              <div
+                class="mov-crecer-ancho absolute inset-y-0 left-0 rounded-md bg-[#283d98]/10 dark:bg-[#8ea0f0]/18"
+                :style="{ width: `${c.ancho}%` }"
+                aria-hidden="true"
+              ></div>
+              <span class="relative px-2 text-xs! text-neutral-700 dark:text-zinc-200 truncate" :title="c.fila.curso">{{ c.fila.curso }}</span>
             </div>
-            <div class="h-1.5 rounded-full bg-neutral-100 dark:bg-zinc-700">
-              <div class="mov-crecer-ancho h-full rounded-full bg-[#283d98] dark:bg-[#8ea0f0]" :style="{ width: `${c.ancho}%` }"></div>
-            </div>
+            <span class="w-8 text-right text-xs! font-semibold tabular-nums text-neutral-700 dark:text-zinc-200 shrink-0">{{ c.fila.clases }}</span>
           </div>
         </TarjetaInicio>
 
         <TarjetaInicio titulo="Personal activo por sucursal" :orden="4">
-          <div v-for="s in sucursales" :key="s.fila.sucursal" class="mb-2 last:mb-0">
-            <div class="flex justify-between gap-2 text-xs! text-neutral-700 dark:text-zinc-200 mb-1">
-              <span class="truncate">{{ s.fila.sucursal }}</span>
-              <span class="tabular-nums text-neutral-500 dark:text-zinc-400 shrink-0">{{ num(s.fila.personas) }}</span>
+          <div v-for="s in sucursales" :key="s.fila.sucursal" class="flex items-center gap-3 mb-1 last:mb-0">
+            <div class="relative flex-1 min-w-0 h-6 flex items-center">
+              <div
+                class="mov-crecer-ancho absolute inset-y-0 left-0 rounded-md bg-[#283d98]/10 dark:bg-[#8ea0f0]/18"
+                :style="{ width: `${s.ancho}%` }"
+                aria-hidden="true"
+              ></div>
+              <span class="relative px-2 text-xs! text-neutral-700 dark:text-zinc-200 truncate" :title="s.fila.sucursal">{{ s.fila.sucursal }}</span>
             </div>
-            <div class="h-1.5 rounded-full bg-neutral-100 dark:bg-zinc-700">
-              <div class="mov-crecer-ancho h-full rounded-full bg-[#283d98] dark:bg-[#8ea0f0]" :style="{ width: `${s.ancho}%` }"></div>
-            </div>
+            <span class="w-8 text-right text-xs! font-semibold tabular-nums text-neutral-700 dark:text-zinc-200 shrink-0">{{ num(s.fila.personas) }}</span>
           </div>
         </TarjetaInicio>
 
@@ -196,14 +244,17 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
             <svg viewBox="0 0 100 100" class="dona w-24 h-24 shrink-0 -rotate-90" role="img" :aria-label="`${pct(calificacion?.porcentaje)} % acreditadas`">
               <circle cx="50" cy="50" r="40" fill="none" stroke-width="12" class="stroke-neutral-200 dark:stroke-zinc-700" />
               <circle
+                v-for="p in partesDona"
+                :key="p.clave"
                 cx="50"
                 cy="50"
                 r="40"
                 fill="none"
                 stroke-width="12"
-                stroke-linecap="round"
-                class="stroke-[#283d98] dark:stroke-[#8ea0f0] transition-[stroke-dasharray] duration-300"
-                :stroke-dasharray="trazo"
+                :class="p.clase"
+                class="transition-[stroke-dasharray] duration-300"
+                :stroke-dasharray="p.trazo"
+                :stroke-dashoffset="p.desfase"
               />
               <text
                 x="50"
@@ -217,10 +268,14 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
                 {{ Math.round(calificacion?.porcentaje ?? 0) }}%
               </text>
             </svg>
-            <div class="text-sm! text-neutral-700 dark:text-zinc-200">
-              <p class="m-0">{{ num(calificacion?.acreditadas) }} de {{ num(calificacion?.total) }} participaciones ya acreditadas.</p>
-              <p v-if="pendientesCalificar" class="m-0 mt-1 font-medium text-amber-700 dark:text-amber-400">
-                {{ num(pendientesCalificar) }} por calificar o no acreditadas
+            <div class="flex-1 min-w-0">
+              <div v-for="p in partesDona" :key="p.clave" class="flex items-center gap-2 text-sm! text-neutral-700 dark:text-zinc-200 leading-6">
+                <span class="w-2 h-2 rounded-full shrink-0" :class="p.punto" aria-hidden="true"></span>
+                <span class="flex-1 truncate">{{ p.etiqueta }}</span>
+                <span class="font-semibold tabular-nums">{{ num(p.valor) }}</span>
+              </div>
+              <p class="m-0 mt-1 text-xs! text-neutral-500 dark:text-zinc-400">
+                De {{ num(calificacion?.total) }} participaciones {{ tablero.anio }} · aprobatoria 80
               </p>
             </div>
           </div>
@@ -239,6 +294,14 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
 </template>
 
 <style scoped>
+/* Refero: al pasar el puntero, la barra señalada se resalta y las demás se atenúan */
+.barras:hover .barra {
+  opacity: 0.35;
+}
+.barras .group:hover .barra {
+  opacity: 1;
+}
+
 /* Revisión te5t (Javier, 22-dic-2026): en computadoras el tablero se ajusta a la altura de la pantalla para que
    el pie de página se vea sin bajar. La fila central toma el espacio que sobra; si no cabe todo, las listas
    se recorren por dentro. En pantallas bajas o celulares se ve en columna, como antes. */

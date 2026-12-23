@@ -245,7 +245,7 @@ const onToggleCollapse = () => {
         'pt-2': true,
       }"
     >
-      <div class="mt-2" :class="{ 'min-h-[calc(100vh-5rem)]': autenticado }">
+      <div class="mt-2" :class="{ 'min-h-[calc(100vh-5rem)] contenido-portal': autenticado }">
         <RouterView />
       </div>
       <PiePortal :fijo="!autenticado" />

@@ -15,7 +15,7 @@ import { estadoPasos as e } from '@/helper/pasos'
     aria-live="polite"
   >
     <div class="pt-5">
-      <h2 class="text-lg! font-semibold! m-0! text-neutral-800 dark:text-zinc-100">{{ e.titulo }}</h2>
+      <h2 class="text-lg! font-semibold! m-0! text-[#131c4f] dark:text-zinc-100">{{ e.titulo }}</h2>
       <p v-if="e.subtitulo" class="m-0 mt-0.5 text-xs! text-neutral-500 dark:text-zinc-400">{{ e.subtitulo }}</p>
 
       <ol class="list-none p-0 m-0 mt-4 flex flex-col gap-2.5">

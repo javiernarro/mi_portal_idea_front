@@ -384,7 +384,7 @@ const semanas = computed(() => {
           v-tooltip.top="'Mes siguiente'"
         />
         <h2
-          class="text-lg font-bold capitalize text-neutral-800 dark:text-zinc-100 tracking-tight ml-2"
+          class="text-lg font-bold capitalize text-[#131c4f] dark:text-zinc-100 tracking-tight ml-2"
         >
           {{ monthTitle }}
         </h2>
