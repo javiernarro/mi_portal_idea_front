@@ -219,7 +219,7 @@ const exportCSV = () => {
             size="small"
             @click="desactivarEmpleado(data)"
             :loading="desactivando || activando"
-            v-tooltip="'Desactivar empleado'"
+            v-tooltip.top="'Desactivar empleado'"
             v-if="data.activo && verificarPermiso('Empleados.Desactivar')"
           />
           <v-button
@@ -227,7 +227,7 @@ const exportCSV = () => {
             size="small"
             @click="activarUsuario(data)"
             :loading="activando || desactivando"
-            v-tooltip="'Activar empleado'"
+            v-tooltip.top="'Activar empleado'"
             v-if="!data.activo && verificarPermiso('Empleados.Activar')"
           />
           <router-link
@@ -238,7 +238,7 @@ const exportCSV = () => {
               icon="pi pi-sitemap"
               severity="help"
               size="small"
-              v-tooltip="'Jerarquia empleado'"
+              v-tooltip.top="'Jerarquía empleado'"
             />
           </router-link>
           <router-link
@@ -249,20 +249,20 @@ const exportCSV = () => {
               icon="pi pi-list"
               severity="info"
               size="small"
-              v-tooltip="'Bitacora empleado'"
+              v-tooltip.top="'Bitácora empleado'"
             />
           </router-link>
           <router-link
             :to="{ name: 'kardex', params: { id: data.id } }"
             v-if="verificarPermiso('Empleados.Kardex.Ver')"
           >
-            <v-button icon="pi pi-address-book" size="small" v-tooltip="'Kardex empleado'" />
+            <v-button icon="pi pi-address-book" size="small" v-tooltip.top="'Kardex empleado'" />
           </router-link>
           <router-link
             :to="{ name: 'cursos-empleado', params: { id: data.id } }"
             v-if="verificarPermiso('Empleados.Ver')"
           >
-            <v-button icon="pi pi-check" size="small" v-tooltip="'Cursos empleado'" />
+            <v-button icon="pi pi-check" size="small" v-tooltip.top="'Cursos empleado'" />
           </router-link>
           <router-link
             :to="{ name: 'modificar-empleado', params: { id: data.id } }"
@@ -272,7 +272,7 @@ const exportCSV = () => {
               icon="pi pi-pencil"
               severity="warn"
               size="small"
-              v-tooltip="'Modificar empleado'"
+              v-tooltip.top="'Modificar empleado'"
             />
           </router-link>
           <v-button

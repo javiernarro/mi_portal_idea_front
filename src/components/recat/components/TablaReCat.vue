@@ -134,7 +134,7 @@ const abrir = (t: ITecnicoReCat) => (empleadoId.value = t.id)
           <v-button
             icon="pi pi-id-card"
             size="small"
-            v-tooltip="'Ver ficha'"
+            v-tooltip.top="'Ver ficha'"
             @click.stop="abrir(data)"
           />
         </div>

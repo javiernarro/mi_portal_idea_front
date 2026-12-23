@@ -210,7 +210,7 @@ const verEnCalendario = (fila: { fechaInicio: string }) =>
   </div>
 
   <div class="mb-2 text-sm text-neutral-600 dark:text-zinc-400" v-if="resultado">
-    {{ resultado.total }} {{ porPersona ? 'registros' : 'capacitaciones' }} encontrados.
+    {{ resultado.total }} {{ porPersona ? 'registros encontrados' : 'capacitaciones encontradas' }}.
     <span v-if="recortado">
       En pantalla se muestran los primeros {{ resultado.datos.length }}; el Excel incluye todos.
     </span>
@@ -254,7 +254,7 @@ const verEnCalendario = (fila: { fechaInicio: string }) =>
     <v-column header="Acciones" v-if="puedeVerCalendario">
       <template #body="{ data }: { data: IFilaCapacitacion }">
         <div class="flex justify-center">
-          <v-button icon="pi pi-calendar" size="small" v-tooltip="'Ver en el calendario'" @click="verEnCalendario(data)" />
+          <v-button icon="pi pi-calendar" size="small" v-tooltip.top="'Ver en el calendario'" @click="verEnCalendario(data)" />
         </div>
       </template>
     </v-column>
