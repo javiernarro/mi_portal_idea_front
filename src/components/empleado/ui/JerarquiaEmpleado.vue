@@ -10,7 +10,7 @@ const visible = ref<boolean>(true)
     v-model:visible="visible"
     :style="{ width: '80%' }"
     v-on:after-hide="router.back()"
-    header="Jerarquia empleado"
+    header="Jerarquía empleado"
     :modal="true"
   >
     <ArbolEmpleado />

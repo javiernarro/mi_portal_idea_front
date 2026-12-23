@@ -73,7 +73,7 @@ const verificarCalificacion = (empleado: number, e: InputNumberPassThroughAttrib
         <v-textarea fluid v-model="data.comentarios" :disabled="clase.clase.calificada" />
       </template>
     </v-column>
-    <v-column header="Calificacion" :style="{ width: '200px' }">
+    <v-column header="Calificación" :style="{ width: '200px' }">
       <template #body="{ data }: { data: IClaseEmpleado }">
         <v-inputnumber
           fluid

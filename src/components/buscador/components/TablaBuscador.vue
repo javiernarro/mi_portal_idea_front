@@ -287,7 +287,7 @@ const verEnCalendario = (fila: { fechaInicio: string }) =>
         <v-tag :value="estatusTexto(data.estatus)" severity="info" class="w-full" />
       </template>
     </v-column>
-    <v-column field="calificacion" header="Calificacion" sortable />
+    <v-column field="calificacion" header="Calificación" sortable />
     <v-column field="estado" header="Estado" sortable>
       <template #body="{ data }: { data: IFilaPersona }">
         <v-tag :value="data.estado" :severity="severidadEstado(data.estado)" class="w-full" />

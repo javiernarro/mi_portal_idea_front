@@ -44,9 +44,9 @@ const { eliminar, isPending } = useEliminar()
     </template>
 
     <v-column field="id" header="ID" sortable />
-    <v-column field="codigo" header="Codigo" sortable />
+    <v-column field="codigo" header="Código" sortable />
     <v-column field="nombre" header="Nombre" sortable />
-    <v-column field="direccion" header="Direccion" sortable />
+    <v-column field="direccion" header="Dirección" sortable />
     <v-column header="Empresa" :style="{ width: '100px' }" sortable>
       <template #body="{ data }: { data: ISucursal }">
         {{ data.empresa?.razonSocial }}/{{ data.empresa?.rfc }}

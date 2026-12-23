@@ -16,10 +16,14 @@ const usePdfCertificado = () => {
   const empleado = ref<string>('')
   const docDefinition = ref({} as any)
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['getDatosPdf'],
+  // Hallazgo prod 23-dic: la llave lleva el id (no reutiliza los datos de otra constancia) y un
+  // "sin permiso" no se reintenta, para que el visor se cierre en cuanto llega el aviso.
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['getDatosPdf', id],
     queryFn: () => getDatosPdf(id.value!),
     enabled: () => id.value !== null,
+    retry: (intentos, error: any) =>
+      ![401, 403, 404].includes(error?.response?.status) && intentos < 3,
   })
 
   async function descargarImagenBase64(url: string | null | undefined): Promise<string> {
@@ -703,6 +707,7 @@ const usePdfCertificado = () => {
     id,
     pdfUrl,
     isLoading: computed(() => isLoading.value),
+    isError: computed(() => isError.value),
 
     descargarPdf,
   }

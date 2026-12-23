@@ -3,7 +3,7 @@ import NavBar from '@/layout/NavBar.vue'
 </script>
 
 <template>
-  <NavBar titulo="Ocupaciones especificas" />
+  <NavBar titulo="Ocupaciones específicas" />
 
   <router-view></router-view>
 </template>

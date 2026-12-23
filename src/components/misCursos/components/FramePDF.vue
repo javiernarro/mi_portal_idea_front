@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import router from '@/router'
 
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import usePdfCertificado from '../composables/usePdfCertificado'
 
 const { params } = useRoute()
 const visible = ref<boolean>(true)
 
-const { id, pdfUrl, isLoading, descargarPdf } = usePdfCertificado()
+const { id, pdfUrl, isLoading, isError, descargarPdf } = usePdfCertificado()
 id.value = +params.id!
+
+// Hallazgo prod 23-dic: si el servidor niega la constancia, se cierra el visor (el aviso ya lo muestra el portal)
+watch(isError, (e) => {
+  if (e) visible.value = false
+})
 
 onMounted(() => {})
 </script>

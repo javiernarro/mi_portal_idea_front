@@ -50,7 +50,7 @@ const atender = async (o: Opinion) => {
     <v-column field="fecha" header="Fecha" sortable>
       <template #body="{ data: o }">{{ moment(o.fecha).format('DD/MM/YYYY HH:mm') }}</template>
     </v-column>
-    <v-column field="numero" header="Numero empleado" sortable />
+    <v-column field="numero" header="Número de empleado" sortable />
     <v-column field="nombre" header="Nombre" sortable />
     <v-column field="perfil" header="Perfil" sortable />
     <v-column field="video" header="Video" sortable />

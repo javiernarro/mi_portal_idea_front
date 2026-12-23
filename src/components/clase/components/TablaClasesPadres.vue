@@ -34,7 +34,7 @@ const { enlazar } = useEnlazarClase()
         {{ data.fechaFinalizacion }} {{ data.horaFinalizacion }}
       </template>
     </v-column>
-    <v-column field="duracion" header="Duracion"></v-column>
+    <v-column field="duracion" header="Duración"></v-column>
     <v-column header="Enlaces">
       <template #body="{ data }: { data: IClase }">
         <div class="flex justify-center">

@@ -32,7 +32,7 @@ const { eliminar, isPending } = useEliminar()
           <v-inputtext v-model="filters['global'].value" placeholder="Buscar..." />
         </v-iconfield>
         <router-link :to="{ path: 'crear-ocupacion' }" v-if="verificarPermiso('Ocupaciones.Crear')">
-          <v-button icon="pi pi-plus" label="Crear ocupacion" size="small" />
+          <v-button icon="pi pi-plus" label="Crear ocupación" size="small" />
         </router-link>
       </div>
     </template>

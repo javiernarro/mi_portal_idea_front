@@ -28,7 +28,7 @@ watch(isSuccess, (payload) => {
     v-model:visible="visible"
     :style="{ width: '40%' }"
     v-on:after-hide="router.back()"
-    header="Crear ocupacion"
+    header="Crear ocupación"
     :modal="true"
   >
     <FormularioOcupacion :cancelar="cancelar" :guardar="guardar" :pendiente="isPending" />

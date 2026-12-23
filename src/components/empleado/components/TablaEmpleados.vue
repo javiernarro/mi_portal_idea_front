@@ -168,7 +168,7 @@ const exportCSV = () => {
         <v-tag class="w-full" :severity="data.tipo == 'interno' ? '' : 'warn'" :value="data.tipo" />
       </template>
     </v-column>
-    <v-column field="idUsuario" header="Numero empleado" sortable />
+    <v-column field="idUsuario" header="Número de empleado" sortable />
     <v-column field="usuario" header="Usuario" sortable />
     <v-column field="activo" header="Estatus" sortable>
       <template #body="{ data }: { data: IEmpleado }">

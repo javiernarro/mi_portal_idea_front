@@ -34,7 +34,7 @@ watch(isSuccess, (payload) => {
     v-model:visible="visible"
     :style="{ width: '40%' }"
     v-on:after-hide="router.back()"
-    header="Crear requerimiento"
+    header="Modificar requerimiento"
     :modal="true"
   >
     <EsqueletoFormulario v-if="isLoading" />

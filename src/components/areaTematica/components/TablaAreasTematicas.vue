@@ -35,7 +35,7 @@ const { eliminar, isPending } = useEliminar()
           :to="{ path: 'crear-area-tematica' }"
           v-if="verificarPermiso('AreasTematicas.Crear')"
         >
-          <v-button icon="pi pi-plus" label="Crear area tematica" size="small" />
+          <v-button icon="pi pi-plus" label="Crear área temática" size="small" />
         </router-link>
       </div>
     </template>

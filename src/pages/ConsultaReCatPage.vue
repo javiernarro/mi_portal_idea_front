@@ -4,7 +4,7 @@ import TablaReCat from '@/components/recat/components/TablaReCat.vue'
 </script>
 
 <template>
-  <NavBar titulo="Consulta Re Categorización" />
+  <NavBar titulo="Consulta Recategorización" />
 
   <v-card>
     <template #content>

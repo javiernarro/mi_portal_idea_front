@@ -75,14 +75,15 @@ const titulo = (c: ICama) => {
         <div v-if="h.tipo === 'bodega'" class="text-xs text-neutral-400 dark:text-zinc-500">
           {{ h.nota || 'Bodega' }}
         </div>
-        <div v-else class="flex flex-wrap gap-1.5">
+        <!-- Hallazgo prod 23-dic: las camas de un dormitorio van siempre en un renglón (se encogen si no caben) -->
+        <div v-else class="flex flex-nowrap gap-1.5">
           <button
             v-for="c in camasDe(h.id)"
             :key="c.id"
             type="button"
             :title="titulo(c)"
             @click="emit('seleccionar', c.id)"
-            class="cama min-w-9 h-9 px-2 rounded-md border text-xs font-semibold transition-colors cursor-pointer"
+            class="cama flex-1 basis-0 min-w-6 max-w-9 h-9 px-1 rounded-md border text-xs font-semibold transition-colors cursor-pointer"
             :class="[
               ESTILO_ESTADO[estado(c.id, noche)].caja,
               ESTILO_ESTADO[estado(c.id, noche)].texto,
@@ -111,9 +112,9 @@ const titulo = (c: ICama) => {
     gap: 0.25rem;
   }
   .cama {
-    min-width: 1.85rem;
+    max-width: 1.85rem;
     height: 1.85rem;
-    padding: 0 0.375rem;
+    padding: 0 0.25rem;
   }
 }
 </style>

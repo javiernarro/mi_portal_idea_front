@@ -46,7 +46,7 @@ watch(isSuccess, (payload) => {
 
     <v-column field="requerimiento.clave" header="Clave"></v-column>
     <v-column field="requerimiento.nombre" header="Nombre"></v-column>
-    <v-column field="requerimiento.descripcion" header="Descripcion"></v-column>
+    <v-column field="requerimiento.descripcion" header="Descripción"></v-column>
     <v-column header="Acciones" v-if="verificarPermiso('Empleados.Kardex.Eliminar')">
       <template #body="{ data }: { data: IRequerimiento }">
         <div class="flex justify-center items-center">

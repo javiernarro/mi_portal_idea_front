@@ -44,7 +44,7 @@ const { eliminar, isPending } = useEliminar()
     </template>
 
     <v-column field="id" header="ID" sortable />
-    <v-column field="razonSocial" header="Razon social" sortable />
+    <v-column field="razonSocial" header="Razón social" sortable />
     <v-column field="rfc" header="RFC" sortable />
 
     <v-column field="activo" header="Estatus" :style="{ width: '100px' }" sortable>

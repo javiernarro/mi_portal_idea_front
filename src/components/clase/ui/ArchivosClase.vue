@@ -39,7 +39,7 @@ const cancelar = () => {
     v-model:visible="visible"
     :style="{ width: '50%' }"
     v-on:after-hide="router.back()"
-    header="Archivos de la capacitacion"
+    header="Archivos de la capacitación"
     :modal="true"
   >
     <FormularioArchivosClase

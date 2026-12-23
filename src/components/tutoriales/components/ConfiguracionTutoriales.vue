@@ -171,7 +171,7 @@ const fechaCorta = (f?: string | null) => (f ? moment(f).format('DD/MM/YYYY HH:m
         >
           <template #empty> No se encontraron datos. </template>
           <v-column selectionMode="multiple" />
-          <v-column field="numero" header="Numero empleado" sortable />
+          <v-column field="numero" header="Número de empleado" sortable />
           <v-column field="nombre" header="Nombre" sortable />
           <v-column field="perfil" header="Perfil" sortable />
           <v-column field="primeraSesion" header="Primera sesión" sortable>
@@ -253,7 +253,7 @@ const fechaCorta = (f?: string | null) => (f ? moment(f).format('DD/MM/YYYY HH:m
             <v-progressspinner />
           </div>
         </template>
-        <v-column field="numero" header="Numero empleado" sortable />
+        <v-column field="numero" header="Número de empleado" sortable />
         <v-column field="nombre" header="Nombre" sortable />
         <v-column field="perfil" header="Perfil" sortable />
         <v-column field="motivo" header="Motivo" sortable />

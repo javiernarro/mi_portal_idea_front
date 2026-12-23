@@ -25,7 +25,7 @@ defineProps<PropsTablaRequerimientosCurso>()
 
     <v-column field="requerimiento.clave" header="Clave" sortable />
     <v-column field="requerimiento.nombre" header="Nombre" sortable />
-    <v-column field="requerimiento.descripcion" header="Descripcion" sortable />
+    <v-column field="requerimiento.descripcion" header="Descripción" sortable />
   </v-datatable>
 </template>
 

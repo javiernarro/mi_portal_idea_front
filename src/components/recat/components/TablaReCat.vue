@@ -145,7 +145,7 @@ const abrir = (t: ITecnicoReCat) => (empleadoId.value = t.id)
   <v-dialog
     v-model:visible="visible"
     :style="{ width: '70%' }"
-    header="Ficha de Re Categorización"
+    header="Ficha de Recategorización"
     :modal="true"
   >
     <EsqueletoTabla v-if="cargandoFicha || !ficha" :renglones="8" />

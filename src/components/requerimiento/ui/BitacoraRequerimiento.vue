@@ -10,7 +10,7 @@ const visible = ref<boolean>(true)
     v-model:visible="visible"
     :style="{ width: '40%' }"
     v-on:after-hide="router.back()"
-    header="Bitacora requerimiento"
+    header="Bitácora requerimiento"
     :modal="true"
   >
     <TablaBitacora />
