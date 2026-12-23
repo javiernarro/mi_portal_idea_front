@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
+import type { DataTableFilterEvent } from 'primevue/datatable'
 import useActivar from '../composables/useActivar'
 import useDesactivar from '../composables/useDesactivar'
 import useEliminar from '../composables/useEliminar'
@@ -59,7 +60,7 @@ const exportCSV = () => {
     :rowsPerPageOptions="[20, 40, 60]"
     :loading="obteniendo"
     ref="dt"
-    @filter="(e) => (filtrados = e.filteredValue?.length ?? null)"
+    @filter="(e: DataTableFilterEvent) => (filtrados = e.filteredValue?.length ?? null)"
   >
     <template #header>
       <div className="grid grid-cols-12 gap-4">
