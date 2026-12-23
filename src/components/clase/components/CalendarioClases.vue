@@ -550,7 +550,7 @@ const semanas = computed(() => {
 /* Revisión te5t (Javier, 22-dic-2026): el mes completo cabe en la pantalla. Cada semana toma su parte de la
    altura disponible (5 o 6 semanas) y solo crece si ese día tiene más clases de las que caben. */
 .semana {
-  min-height: max(72px, calc((100vh - 22.5rem) / var(--semanas, 6)));
+  min-height: max(56px, calc((100vh - 24rem) / var(--semanas, 6)));
 }
 
 :deep(.custom-splitbutton) {
