@@ -35,7 +35,7 @@ watch(isSuccess, (payload) => {
     v-model:visible="visible"
     :style="{ width: 'min(60rem, 94vw)' }"
     v-on:after-hide="router.back()"
-    header="Modifcar capacitacion"
+    header="Modificar capacitación"
     :modal="true"
   >
     <EsqueletoFormulario v-if="isPendingClase" />
