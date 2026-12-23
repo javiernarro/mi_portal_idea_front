@@ -50,7 +50,7 @@ const exportCSV = () => {
     :value="empleados"
     showGridlines
     size="small"
-    class="p-datatable-sm"
+    class="p-datatable-sm tabla-acciones-fija"
     responsiveLayout="scroll"
     rowHover
     v-model:filters="filters"

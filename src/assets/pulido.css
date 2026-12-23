@@ -72,6 +72,30 @@ html:not(.app-dark) .p-datatable-hoverable .p-datatable-tbody > tr:not(.p-datata
   background: rgba(142, 160, 240, 0.08);
 }
 
+/* Empleados (Javier, 23-dic-2026): la columna Acciones queda fija a la derecha para que se vea
+   sin desplazar la tabla; lo que no cabe se desplaza por debajo. Fondo opaco para tapar lo de abajo. */
+.tabla-acciones-fija .p-datatable-thead > tr > th:last-child,
+.tabla-acciones-fija .p-datatable-tbody > tr > td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background: var(--my-datatable-row-background);
+  box-shadow: -6px 0 8px -6px rgba(0, 0, 0, 0.25);
+}
+.tabla-acciones-fija .p-datatable-thead > tr > th:last-child {
+  background: var(--my-datatable-header-cell-background);
+}
+html:not(.app-dark) .tabla-acciones-fija .p-datatable-tbody > tr:not(.p-datatable-row-selected):hover > td:last-child {
+  background: #eef1fc;
+}
+.app-dark .tabla-acciones-fija .p-datatable-tbody > tr:not(.p-datatable-row-selected):hover > td:last-child {
+  background: #212330;
+}
+.app-dark .tabla-acciones-fija .p-datatable-thead > tr > th:last-child,
+.app-dark .tabla-acciones-fija .p-datatable-tbody > tr > td:last-child {
+  box-shadow: -6px 0 8px -6px rgba(0, 0, 0, 0.6);
+}
+
 /* Estados vacíos en todas las tablas: el mismo ícono en círculo azul tenue arriba del aviso de siempre.
    Mientras carga (esqueleto) no se muestra. Las pantallas con texto propio usan EstadoVacio. */
 .p-datatable-empty-message > td:not(:has(.p-skeleton, .estado-vacio))::before {
