@@ -110,3 +110,15 @@ body {
 .app-dark .swal2-html-container {
   color: #e4e4e7;
 }
+
+/* Pulido (Javier, 23-dic-2026): el aviso de tabla vacía se ve igual en todo el portal, centrado y en gris neutro.
+   El esqueleto de carga (EsqueletoTabla) ocupa todo el ancho, así que solo se centra el texto. */
+.p-datatable-empty-message > td {
+  text-align: center;
+  color: var(--p-neutral-500, #737373);
+  padding-top: 1.5rem !important;
+  padding-bottom: 1.5rem !important;
+}
+.app-dark .p-datatable-empty-message > td {
+  color: #a1a1aa;
+}

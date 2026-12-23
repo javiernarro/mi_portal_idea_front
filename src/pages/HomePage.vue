@@ -85,7 +85,7 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
   <div class="tablero-inicio flex flex-col gap-3" :class="{ ajustar: conTablero }">
     <!-- Bienvenida con el logo IDEA de marca de agua -->
     <section
-      class="mov-entrada relative overflow-hidden rounded-xl bg-[#283d98] text-white px-7 py-5 shadow-2xs shrink-0"
+      class="banner-inicio mov-entrada relative overflow-hidden rounded-xl bg-[#283d98] text-white px-7 py-5 shadow-2xs shrink-0"
       aria-label="Bienvenida"
     >
       <img
@@ -118,7 +118,7 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
       :class="conTablero ? 'xl:grid-cols-4' : 'xl:grid-cols-3'"
     >
       <TarjetaInicio v-for="(k, i) in conTablero ? indicadores : misIndicadores" :key="k.titulo" :titulo="k.titulo" :orden="i + 1">
-        <div class="text-4xl! font-bold text-[#283d98] dark:text-[#8ea0f0] leading-tight tabular-nums">{{ k.valor }}</div>
+        <div class="kpi-valor text-4xl! font-bold text-[#283d98] dark:text-[#8ea0f0] leading-tight tabular-nums">{{ k.valor }}</div>
         <div class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1">{{ k.nota }}</div>
       </TarjetaInicio>
     </div>
@@ -165,7 +165,7 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
         <AvisosInicio :orden="4" />
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3 shrink-0">
+      <div class="fila-baja grid grid-cols-1 lg:grid-cols-3 gap-3 shrink-0">
         <TarjetaInicio :titulo="`Cursos más impartidos ${tablero.anio}`" :orden="3">
           <p v-if="!cursosAnio.length" class="text-sm! text-neutral-500 dark:text-zinc-400 m-0">Sin capacitaciones este año.</p>
           <div v-for="c in cursosAnio" :key="c.fila.curso" class="mb-2 last:mb-0">
@@ -193,7 +193,7 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
 
         <TarjetaInicio :titulo="`Calificación ${tablero.anio}`" :orden="4">
           <div class="flex items-center gap-5">
-            <svg viewBox="0 0 100 100" class="w-24 h-24 shrink-0 -rotate-90" role="img" :aria-label="`${pct(calificacion?.porcentaje)} % acreditadas`">
+            <svg viewBox="0 0 100 100" class="dona w-24 h-24 shrink-0 -rotate-90" role="img" :aria-label="`${pct(calificacion?.porcentaje)} % acreditadas`">
               <circle cx="50" cy="50" r="40" fill="none" stroke-width="12" class="stroke-neutral-200 dark:stroke-zinc-700" />
               <circle
                 cx="50"
@@ -242,7 +242,7 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
 /* Revisión te5t (Javier, 22-dic-2026): en computadoras el tablero se ajusta a la altura de la pantalla para que
    el pie de página se vea sin bajar. La fila central toma el espacio que sobra; si no cabe todo, las listas
    se recorren por dentro. En pantallas bajas o celulares se ve en columna, como antes. */
-@media (min-width: 1280px) and (min-height: 700px) {
+@media (min-width: 1280px) and (min-height: 600px) {
   .tablero-inicio.ajustar {
     height: calc(100vh - 10rem);
   }
@@ -260,6 +260,34 @@ const pendientesCalificar = computed(() => (calificacion.value?.porCalificar ?? 
     height: auto;
     flex: 1 1 0;
     min-height: 0;
+  }
+}
+/* Punto 18 (Javier, 23-dic-2026): laptops de 1366x768 y 1920x1080 al 125 % (alto útil de 600 a 820 px).
+   Se compactan bienvenida, indicadores y la fila de abajo para que todo quepa con el pie de página. */
+@media (min-width: 1280px) and (min-height: 600px) and (max-height: 820px) {
+  .ajustar .banner-inicio {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+  }
+  .ajustar .banner-inicio h1,
+  .ajustar .banner-inicio h1 span {
+    font-size: 1.5rem !important;
+  }
+  .ajustar :deep(.kpi-valor) {
+    font-size: 1.875rem !important;
+  }
+  .ajustar .fila-baja {
+    height: 9.5rem;
+  }
+  .ajustar .fila-baja > :deep(section) {
+    min-height: 0;
+  }
+  .ajustar .fila-baja > :deep(section .tarjeta-cuerpo) {
+    overflow-y: auto;
+  }
+  .ajustar .dona {
+    width: 5rem;
+    height: 5rem;
   }
 }
 </style>

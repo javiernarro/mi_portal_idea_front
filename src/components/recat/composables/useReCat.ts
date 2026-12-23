@@ -83,7 +83,8 @@ export const useDescargaReCat = () => {
           const fichas = await getFichasReCat(ids)
           await descargarFichas(fichas, (etapa, hechas, total) => {
             if (etapa === 'ficha') avanzarPaso(1, `${hechas} de ${total}`, (hechas / total) * 60)
-            else avanzarPaso(2, '', null)
+            // El armado del PDF no puede informar avance (pdfmake trabaja de corrido): la barra se queda visible
+            else avanzarPaso(2, `${total} ${total === 1 ? 'ficha' : 'fichas'} en un solo archivo`, 65)
           })
         },
         ids.length === 1 ? '1 ficha' : `${ids.length} fichas`,

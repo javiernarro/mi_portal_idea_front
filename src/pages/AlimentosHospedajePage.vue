@@ -93,7 +93,7 @@ const vistas = [
 
   <v-card>
     <template #content>
-      <div class="flex flex-col gap-4">
+      <div class="flex flex-col gap-4 [@media(max-height:820px)]:gap-2.5">
         <!-- Semana y noche -->
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2">
@@ -169,7 +169,7 @@ const vistas = [
           <v-skeleton v-for="i in 14" :key="i" height="96px" />
         </div>
 
-        <div v-else class="grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_360px] gap-4 items-start">
+        <div v-else class="grid grid-cols-1 2xl:grid-cols-[minmax(0,1fr)_360px] gap-4 [@media(max-height:820px)]:gap-2.5 items-start">
           <div class="min-w-0">
             <PlanoPiso
               v-if="vista === 'plano'"

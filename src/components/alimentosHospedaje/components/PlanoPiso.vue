@@ -46,7 +46,7 @@ const titulo = (c: ICama) => {
 
 <template>
   <div class="overflow-x-auto">
-    <div class="grid grid-cols-7 auto-rows-[minmax(96px,auto)] gap-2 min-w-[720px]">
+    <div class="plano grid grid-cols-7 auto-rows-[minmax(96px,auto)] gap-2 min-w-[720px]">
       <div
         v-for="a in areas"
         :key="a.nombre"
@@ -82,7 +82,7 @@ const titulo = (c: ICama) => {
             type="button"
             :title="titulo(c)"
             @click="emit('seleccionar', c.id)"
-            class="min-w-9 h-9 px-2 rounded-md border text-xs font-semibold transition-colors cursor-pointer"
+            class="cama min-w-9 h-9 px-2 rounded-md border text-xs font-semibold transition-colors cursor-pointer"
             :class="[
               ESTILO_ESTADO[estado(c.id, noche)].caja,
               ESTILO_ESTADO[estado(c.id, noche)].texto,
@@ -98,3 +98,22 @@ const titulo = (c: ICama) => {
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Punto 18 (Javier, 23-dic-2026): en laptops (alto útil hasta 820 px) el plano se compacta para verse casi completo */
+@media (min-width: 1280px) and (max-height: 820px) {
+  .plano {
+    grid-auto-rows: minmax(60px, auto);
+    gap: 0.375rem;
+  }
+  .plano > div {
+    padding: 0.375rem;
+    gap: 0.25rem;
+  }
+  .cama {
+    min-width: 1.85rem;
+    height: 1.85rem;
+    padding: 0 0.375rem;
+  }
+}
+</style>

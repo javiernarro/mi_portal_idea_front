@@ -29,7 +29,7 @@ const fechaCorta = (f?: string | null) => (f ? moment(f.slice(0, 10)).format('DD
 
 // ---------- Administrar (solo con el permiso) ----------
 const abierto = ref(false)
-const { data: todos, isFetching: cargandoTodos } = useQuery({
+const { data: todos, isLoading: cargandoTodos } = useQuery({
   queryKey: ['avisos'],
   queryFn: getAvisos,
   enabled: computed(() => abierto.value && puedeAdministrar),
@@ -45,9 +45,12 @@ const vacio = (): { id: number | null; titulo: string; texto: string; inicio: Da
 })
 const form = ref(vacio())
 const editando = ref(false)
+// El aviso en rojo solo aparece después de que la persona escribe o sale del campo (no al abrir el formulario)
+const tocado = ref(false)
 
 const nuevo = () => {
   form.value = vacio()
+  tocado.value = false
   editando.value = true
 }
 const editar = (a: Aviso) => {
@@ -59,6 +62,7 @@ const editar = (a: Aviso) => {
     fin: a.fechaFin ? moment(a.fechaFin.slice(0, 10)).toDate() : null,
     activo: !!Number(a.activo),
   }
+  tocado.value = true
   editando.value = true
 }
 
@@ -154,13 +158,13 @@ const vigente = (a: Aviso) => {
     :style="{ width: '52rem' }"
     :breakpoints="{ '960px': '95vw' }"
     position="top"
-    :contentStyle="{ minHeight: '20rem' }"
+    :contentStyle="{ minHeight: '27rem' }"
     @hide="editando = false"
   >
     <div v-if="editando" class="flex flex-col gap-4">
       <div class="flex flex-col gap-1">
         <label for="aviso-titulo" class="text-sm! font-medium">Título</label>
-        <v-inputtext id="aviso-titulo" v-model="form.titulo" maxlength="120" />
+        <v-inputtext id="aviso-titulo" v-model="form.titulo" maxlength="120" @blur="tocado = true" @input="tocado = true" />
         <small class="text-neutral-500 dark:text-zinc-400">{{ form.titulo.length }} de 120</small>
       </div>
       <div class="flex flex-col gap-1">
@@ -182,7 +186,7 @@ const vigente = (a: Aviso) => {
           <label for="aviso-activo" class="text-sm!">Activo</label>
         </div>
       </div>
-      <small v-if="errorForm" class="text-red-600 dark:text-red-400">{{ errorForm }}</small>
+      <small v-if="errorForm && tocado" class="text-red-600 dark:text-red-400">{{ errorForm }}</small>
       <div class="flex justify-end gap-2">
         <v-button label="Cancelar" severity="secondary" text @click="editando = false" />
         <v-button
@@ -200,7 +204,7 @@ const vigente = (a: Aviso) => {
         <v-button icon="pi pi-plus" label="Nuevo aviso" size="small" @click="nuevo" />
       </div>
       <v-datatable :value="todos ?? []" :loading="cargandoTodos" size="small" paginator :rows="8" dataKey="id">
-        <template #empty><EsqueletoTabla v-if="cargandoTodos" /><template v-else>Todavía no hay avisos.</template></template>
+        <template #empty><EsqueletoTabla v-if="cargandoTodos" :renglones="4" /><template v-else>Todavía no hay avisos.</template></template>
         <v-column field="titulo" header="Título" />
         <v-column header="Vigencia">
           <template #body="{ data }">
@@ -212,6 +216,7 @@ const vigente = (a: Aviso) => {
             <v-tag
               :value="vigente(data) ? 'Se muestra' : Number(data.activo) ? 'Fuera de fechas' : 'Inactivo'"
               :severity="vigente(data) ? 'success' : 'secondary'"
+              class="whitespace-nowrap"
             />
           </template>
         </v-column>
