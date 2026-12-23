@@ -4,6 +4,8 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import NavBar from '@/layout/NavBar.vue'
+import TarjetaInicio from '@/components/inicio/components/TarjetaInicio.vue'
+import { leerSesion } from '@/helper/sesionLocal'
 import { refrescarSesion } from '@/helper/sesionLocal'
 import { mensajeError, mensajeOk } from '@/helper/mensajes'
 import ReproductorTutorial from '@/components/tutoriales/components/ReproductorTutorial.vue'
@@ -69,145 +71,171 @@ const opinar = async (util: boolean | null) => {
 }
 
 const duracion = (s: number) => (s >= 60 ? `${Math.round(s / 60)} min` : `${s} s`)
+const nombre = computed(() => {
+  const d = leerSesion()?.data
+  return (d?.primerNombre ?? '').toLowerCase().replace(/(^|\s)\S/g, (l: string) => l.toUpperCase())
+})
+const listaVideos = computed(() => [
+  ...induccion.value.map((v, i) => ({ ...v, numero: i + 1 })),
+  ...novedades.value.map((v) => ({ ...v, numero: 0 })),
+])
+const pendientesNovedad = computed(() => data.value?.estado.novedadesPendientes.length ?? 0)
 const irAInicio = () => router.push('/home')
 </script>
 
 <template>
   <NavBar titulo="Tutoriales" />
 
-  <v-card v-if="bloqueado || (data?.induccionAprobada && !data?.estado.novedadesPendientes.length && data?.estado.vigentes)" class="mb-3">
-    <template #title></template>
-    <template #content>
-      <div v-if="bloqueado" role="status">
-        <strong>Bienvenido a Mi Portal IDEA.</strong>
-        Antes de usar el portal mira los videos de tu perfil y aprueba la evaluación. Si sales, al volver continúas donde te
-        quedaste.
-      </div>
-      <div v-else class="flex flex-wrap items-center justify-between gap-3">
-        <span>Ya completaste tu inducción. Los videos quedan aquí por si tienes dudas.</span>
-        <v-button icon="pi pi-home" label="Ir a Inicio" size="small" @click="irAInicio" />
-      </div>
-    </template>
-  </v-card>
+  <div class="flex flex-col gap-3">
+    <!-- Mismo banner que Inicio (Javier, 22-dic-2026: reutilizar los elementos que ya tiene el portal) -->
+    <section
+      class="mov-entrada relative overflow-hidden rounded-xl bg-[#283d98] text-white px-7 py-5 shadow-2xs"
+      aria-label="Tutoriales"
+    >
+      <img
+        src="/logo-idea-blanco.svg"
+        alt=""
+        aria-hidden="true"
+        class="absolute -right-6 top-1/2 -translate-y-1/2 h-[150%] max-w-none opacity-[0.12] pointer-events-none select-none hidden sm:block"
+      />
+      <h1 class="relative text-3xl! font-bold! m-0! text-white!">
+        Bienvenido<span v-if="nombre" class="text-3xl! font-bold">, {{ nombre }}</span>
+      </h1>
+      <p class="relative m-0 mt-1 text-white/85">
+        {{
+          bloqueado
+            ? 'Antes de usar el portal mira los videos de tu perfil y aprueba la evaluación. Si sales, al volver continúas donde te quedaste.'
+            : 'Tus videos de inducción y novedades quedan aquí por si tienes dudas.'
+        }}
+      </p>
+    </section>
 
-  <v-card>
-    <template #title></template>
-    <template #content>
-      <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-4">
-        <v-skeleton height="20rem" />
-        <v-skeleton height="24rem" />
+    <!-- Mismas tarjetas de indicadores que Inicio -->
+    <div v-if="isLoading" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div v-for="i in 3" :key="i" class="bg-white dark:bg-zinc-800 rounded-xl p-5">
+        <v-skeleton width="50%" height="0.8rem" class="mb-3" />
+        <v-skeleton width="40%" height="2rem" class="mb-2" />
+        <v-skeleton width="70%" height="0.8rem" />
       </div>
+    </div>
+    <div v-else class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <TarjetaInicio titulo="Inducción" :orden="1">
+        <div class="text-4xl! font-bold text-[#283d98] dark:text-[#8ea0f0] leading-tight tabular-nums">
+          {{ vistos }} de {{ induccion.length }}
+        </div>
+        <div class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1">videos vistos</div>
+      </TarjetaInicio>
+      <TarjetaInicio titulo="Novedades" :orden="2">
+        <div class="text-4xl! font-bold text-[#283d98] dark:text-[#8ea0f0] leading-tight tabular-nums">{{ pendientesNovedad }}</div>
+        <div class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1">obligatorias pendientes</div>
+      </TarjetaInicio>
+      <TarjetaInicio titulo="Evaluación" :orden="3">
+        <template v-if="data?.induccionAprobada" #acciones>
+          <v-button icon="pi pi-home" label="Ir a Inicio" size="small" @click="irAInicio" />
+        </template>
+        <div class="text-4xl! font-bold text-[#283d98] dark:text-[#8ea0f0] leading-tight">
+          {{ data?.induccionAprobada ? 'Aprobada' : 'Pendiente' }}
+        </div>
+        <div class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1">se aprueba con 100</div>
+      </TarjetaInicio>
+    </div>
 
-      <p v-else-if="!data?.videos.length" class="m-0">No se encontraron tutoriales para tu perfil.</p>
+    <TarjetaInicio v-if="!isLoading && !data?.videos.length" :orden="2">
+      <p class="text-sm! text-neutral-500 dark:text-zinc-400 m-0 py-4">Por ahora no hay tutoriales para tu perfil.</p>
+    </TarjetaInicio>
 
-      <div v-else class="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-5 items-start">
-        <!-- Lista de videos -->
-        <div class="grid grid-cols-1 gap-5">
-          <v-fieldset v-if="induccion.length" :legend="`Inducción · ${vistos} de ${induccion.length} vistos`">
-            <div class="h-1.5 rounded bg-neutral-200 dark:bg-zinc-700 overflow-hidden mb-3">
+    <div v-else-if="!isLoading" class="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-3 items-start">
+      <!-- Lista con el mismo estilo que "Próximas capacitaciones" de Inicio -->
+      <TarjetaInicio titulo="Videos" :orden="2">
+        <ul class="list-none p-0 m-0 divide-y divide-neutral-200 dark:divide-zinc-700">
+          <li
+            v-for="v in listaVideos"
+            :key="v.id"
+            class="flex items-center gap-3 py-2.5 cursor-pointer group"
+            role="button"
+            tabindex="0"
+            :aria-current="v.id === elegidoId"
+            @click="elegidoId = v.id"
+            @keydown.enter="elegidoId = v.id"
+          >
+            <div
+              class="w-11 shrink-0 rounded-lg text-center py-1 leading-none transition-colors duration-200"
+              :class="
+                v.id === elegidoId
+                  ? 'bg-[#283d98] text-white dark:bg-[#8ea0f0] dark:text-zinc-900'
+                  : 'bg-[#283d98]/8 dark:bg-[#8ea0f0]/12 text-[#283d98] dark:text-[#8ea0f0]'
+              "
+            >
+              <div class="text-lg! font-bold">
+                <i v-if="v.esNovedad" class="pi pi-megaphone text-base!" aria-hidden="true"></i>
+                <template v-else>{{ v.numero }}</template>
+              </div>
+              <div class="text-[10px]! font-semibold mt-0.5">{{ duracion(v.duracionSeg) }}</div>
+            </div>
+            <div class="min-w-0 flex-1">
               <div
-                class="h-full bg-[#283d98] dark:bg-[#8ea0f0] transition-all duration-300"
-                :style="{ width: `${(vistos * 100) / induccion.length}%` }"
-              ></div>
-            </div>
-            <div class="grid grid-cols-1 gap-1">
-              <button
-                v-for="(v, i) in induccion"
-                :key="v.id"
-                type="button"
-                class="flex items-center gap-3 text-left px-3 py-2 rounded-md cursor-pointer transition-colors duration-200"
-                :class="
-                  v.id === elegidoId
-                    ? 'bg-[#283d98] text-white dark:bg-[#8ea0f0] dark:text-zinc-900'
-                    : 'hover:bg-neutral-100 dark:hover:bg-zinc-700'
-                "
-                @click="elegidoId = v.id"
+                class="text-sm! font-medium text-neutral-800 dark:text-zinc-100 truncate transition-colors duration-150 group-hover:text-[#283d98] dark:group-hover:text-[#8ea0f0]"
               >
-                <i :class="v.completado ? 'pi pi-check-circle' : 'pi pi-play-circle'" aria-hidden="true"></i>
-                <span class="flex-1">
-                  <span class="block">{{ i + 1 }}. {{ v.titulo }}</span>
-                  <small class="block opacity-75">{{ duracion(v.duracionSeg) }}{{ v.completado ? ' · Visto' : '' }}</small>
-                </span>
-              </button>
-            </div>
-          </v-fieldset>
-
-          <v-fieldset v-if="novedades.length" legend="Novedades">
-            <div class="grid grid-cols-1 gap-1">
-              <button
-                v-for="v in novedades"
-                :key="v.id"
-                type="button"
-                class="flex items-center gap-3 text-left px-3 py-2 rounded-md cursor-pointer transition-colors duration-200"
-                :class="
-                  v.id === elegidoId
-                    ? 'bg-[#283d98] text-white dark:bg-[#8ea0f0] dark:text-zinc-900'
-                    : 'hover:bg-neutral-100 dark:hover:bg-zinc-700'
-                "
-                @click="elegidoId = v.id"
-              >
-                <i
-                  :class="v.novedadAprobada || (v.completado && !v.pendiente) ? 'pi pi-check-circle' : 'pi pi-megaphone'"
-                  aria-hidden="true"
-                ></i>
-                <span class="flex-1">
-                  <span class="block">{{ v.titulo }}</span>
-                  <small class="block opacity-75">{{ duracion(v.duracionSeg) }}{{ v.pendiente ? ' · Obligatoria' : '' }}</small>
-                </span>
-              </button>
-            </div>
-          </v-fieldset>
-        </div>
-
-        <!-- Video elegido -->
-        <div v-if="elegido" class="grid grid-cols-1 gap-4 min-w-0">
-          <v-fieldset :legend="elegido.titulo">
-            <p v-if="elegido.descripcion" class="mt-0">{{ elegido.descripcion }}</p>
-            <ReproductorTutorial :key="elegido.id" :video="elegido" @completado="alCompletar" />
-          </v-fieldset>
-
-          <!-- ¿Te sirvió? -->
-          <v-fieldset v-if="elegido.completado && !opinado[elegido.id]" legend="¿Te sirvió este video?">
-            <div class="grid grid-cols-1 gap-3">
-              <div class="flex gap-3">
-                <v-button icon="pi pi-thumbs-up" label="Si" size="small" severity="success" :disabled="enviandoOpinion" @click="opinar(true)" />
-                <v-button icon="pi pi-thumbs-down" label="No" size="small" severity="danger" :disabled="enviandoOpinion" @click="opinar(false)" />
+                {{ v.titulo }}
               </div>
-              <div>
-                <label :for="`duda-${elegido.id}`">¿Tienes otra duda? Escríbela aquí</label>
-                <v-textarea :id="`duda-${elegido.id}`" fluid v-model="duda" rows="2" maxlength="500" autoResize />
-              </div>
-              <div class="flex justify-end">
-                <v-button
-                  icon="pi pi-send"
-                  label="Enviar duda"
-                  size="small"
-                  :disabled="!duda.trim() || enviandoOpinion"
-                  @click="opinar(null)"
-                />
+              <div class="text-xs! text-neutral-500 dark:text-zinc-400 truncate">
+                {{ v.esNovedad ? (v.pendiente ? 'Novedad obligatoria' : 'Novedad') : 'Inducción' }}
               </div>
             </div>
-          </v-fieldset>
+            <span
+              class="shrink-0 text-xs! font-medium px-2 py-0.5 rounded-full"
+              :class="
+                v.completado
+                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  : 'bg-neutral-100 text-neutral-500 dark:bg-zinc-700 dark:text-zinc-300'
+              "
+              >{{ v.completado ? 'Visto' : 'Pendiente' }}</span
+            >
+          </li>
+        </ul>
+      </TarjetaInicio>
 
-          <!-- Evaluación de la novedad elegida -->
-          <v-fieldset v-if="novedadPorEvaluar" legend="Preguntas de la novedad">
-            <EvaluacionTutorial
-              :key="`n${elegido.id}`"
-              tipo="NOVEDAD"
-              :video-id="elegido.id"
-              :titulo="elegido.titulo"
-              @terminada="alTerminarEvaluacion"
-            />
-          </v-fieldset>
-        </div>
+      <div v-if="elegido" class="flex flex-col gap-3 min-w-0">
+        <TarjetaInicio :titulo="elegido.titulo" :orden="3">
+          <p v-if="elegido.descripcion" class="text-sm! text-neutral-500 dark:text-zinc-400 m-0 mb-3">{{ elegido.descripcion }}</p>
+          <ReproductorTutorial :key="elegido.id" :video="elegido" @completado="alCompletar" />
+        </TarjetaInicio>
+
+        <!-- ¿Te sirvió? -->
+        <TarjetaInicio v-if="elegido.completado && !opinado[elegido.id]" titulo="¿Te sirvió este video?" :orden="4">
+          <div class="grid grid-cols-1 gap-3">
+            <div class="flex gap-3">
+              <v-button icon="pi pi-thumbs-up" label="Si" size="small" severity="success" :disabled="enviandoOpinion" @click="opinar(true)" />
+              <v-button icon="pi pi-thumbs-down" label="No" size="small" severity="danger" :disabled="enviandoOpinion" @click="opinar(false)" />
+            </div>
+            <div>
+              <label :for="`duda-${elegido.id}`">¿Tienes otra duda? Escríbela aquí</label>
+              <v-textarea :id="`duda-${elegido.id}`" fluid v-model="duda" rows="2" maxlength="500" autoResize />
+            </div>
+            <div class="flex justify-end">
+              <v-button icon="pi pi-send" label="Enviar duda" size="small" :disabled="!duda.trim() || enviandoOpinion" @click="opinar(null)" />
+            </div>
+          </div>
+        </TarjetaInicio>
+
+        <!-- Evaluación de la novedad elegida -->
+        <TarjetaInicio v-if="novedadPorEvaluar" titulo="Preguntas de la novedad" :orden="4">
+          <EvaluacionTutorial
+            :key="`n${elegido.id}`"
+            tipo="NOVEDAD"
+            :video-id="elegido.id"
+            :titulo="elegido.titulo"
+            @terminada="alTerminarEvaluacion"
+          />
+        </TarjetaInicio>
       </div>
+    </div>
 
-      <!-- Evaluación de la inducción (cuando ya vio todos los videos) -->
-      <v-fieldset v-if="evaluacionInduccion" legend="Evaluación de tu inducción" class="mt-5">
-        <EvaluacionTutorial tipo="INDUCCION" titulo="Ya viste todos los videos" @terminada="alTerminarEvaluacion" />
-      </v-fieldset>
-    </template>
-  </v-card>
+    <!-- Evaluación de la inducción (cuando ya vio todos los videos) -->
+    <TarjetaInicio v-if="evaluacionInduccion" titulo="Evaluación de tu inducción" :orden="4">
+      <EvaluacionTutorial tipo="INDUCCION" titulo="Ya viste todos los videos" @terminada="alTerminarEvaluacion" />
+    </TarjetaInicio>
+  </div>
 </template>
 
 <style scoped></style>
