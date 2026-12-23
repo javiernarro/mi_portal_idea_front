@@ -18,14 +18,14 @@ const vista = ref<'personas' | 'videos' | 'preguntas'>('personas')
 const filtro = ref('')
 const estatus = ref<string>('todos')
 // Refero 6.5.1: resumen arriba que filtra al dar clic (reemplaza el select de Estatus).
-// "Reprobó" se distingue en pantalla: va en curso, ya presentó la evaluación y no la ha aprobado.
+// "No aprobado" se distingue en pantalla: va en curso, ya presentó la evaluación y no la ha aprobado.
 const estado = (p: FilaReportePersona) =>
-  p.estatus === 'En curso' && p.intentos > 0 && !p.aprobadaEn ? 'Reprobó' : p.estatus
+  p.estatus === 'En curso' && p.intentos > 0 && !p.aprobadaEn ? 'No aprobado' : p.estatus
 const RESUMEN = [
   { valor: 'todos', texto: 'personas', clase: 'text-[#283d98] dark:text-[#8ea0f0]' },
   { valor: 'Aprobado', texto: 'aprobaron', clase: 'text-green-600 dark:text-green-400' },
   { valor: 'En curso', texto: 'en curso', clase: 'text-sky-600 dark:text-sky-400' },
-  { valor: 'Reprobó', texto: 'reprobaron', clase: 'text-red-600 dark:text-red-400' },
+  { valor: 'No aprobado', texto: 'no aprobados', clase: 'text-red-600 dark:text-red-400' },
   { valor: 'Sin iniciar', texto: 'sin iniciar', clase: 'text-neutral-500 dark:text-zinc-400' },
   { valor: 'Exento', texto: 'exentos', clase: 'text-neutral-500 dark:text-zinc-400' },
 ]
@@ -38,7 +38,7 @@ const resumen = computed(() =>
 const PUNTO: Record<string, string> = {
   Aprobado: 'bg-green-500',
   'En curso': 'bg-sky-500',
-  Reprobó: 'bg-red-500',
+  'No aprobado': 'bg-red-500',
   'Sin iniciar': 'bg-neutral-400',
   Exento: 'bg-neutral-400',
 }
@@ -118,10 +118,7 @@ const verDetalle = async (p: FilaReportePersona) => {
     </button>
   </nav>
 
-  <div
-    v-if="vista === 'personas' && data"
-    class="flex flex-wrap gap-3 mb-3"
-  >
+  <div v-if="vista === 'personas' && data" class="flex flex-wrap gap-3 mb-3">
     <button
       v-for="r in resumen"
       :key="r.valor"
