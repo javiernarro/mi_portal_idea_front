@@ -203,43 +203,81 @@ export const pdfFueraServicio = async (r: IFueraServicio) => {
 }
 
 /** Hoja para imprimir y colocar en Caseta: un solo QR para llegada y salida. */
-export const pdfQrCaseta = async (url: string, vence?: string | null) => {
-  const doc: TDocumentDefinitions = {
+// Hoja del QR de Caseta (Refero, Javier 23-dic-2026): logo IDEA arriba, marco azul alrededor del QR,
+// cuatro pasos numerados en una fila y franja azul inferior con la regla de Caseta y la vigencia.
+// El QR es el mismo de siempre (misma liga); solo cambia la presentación de la hoja.
+const MARCA = '#283d98'
+const fechaCortaAnio = (iso: string) => {
+  const [y, m, d] = iso.slice(0, 10).split('-')
+  const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+  return `${Number(d)}-${meses[Number(m) - 1]}-${y}`
+}
+const logoIdea = async () => {
+  try {
+    const r = await fetch('/logo-idea.svg')
+    return r.ok ? await r.text() : null
+  } catch {
+    return null
+  }
+}
+
+export const docQrCaseta = async (url: string, vence?: string | null): Promise<TDocumentDefinitions> => {
+  const svg = await logoIdea()
+  const ANCHO = 612 // carta, en puntos
+  const LADO_QR = 330
+  const MARCO = LADO_QR + 36
+  const pasos = ['Escanea con la cámara', 'Entra con tu usuario', 'Permite la ubicación', 'Toca Llegada o Salida']
+  const franja = `Solo funciona en Caseta y con tu propia reserva${vence ? ` · Vigente hasta el ${fechaCortaAnio(vence)}` : ''}`
+  return {
     pageSize: 'LETTER',
-    pageMargins: [48, 60, 48, 48],
+    pageMargins: [48, 48, 48, 80],
     info: { title: 'QR Caseta' },
     content: [
-      encabezado('CENTRO DE ENTRENAMIENTO · HOSPEDAJE', 'Registro de llegada y salida'),
+      ...(svg ? [{ svg, width: 120, alignment: 'center' as const, margin: [0, 0, 0, 10] as [number, number, number, number] }] : []),
       {
-        text: 'Escanea este código con la cámara de tu teléfono',
+        text: 'CENTRO DE ENTRENAMIENTO · HOSPEDAJE',
         alignment: 'center',
-        fontSize: 16,
-        bold: true,
-        color: AZUL,
-        margin: [0, 24, 0, 16],
-      },
-      { qr: url, fit: 300, alignment: 'center', foreground: AZUL },
-      {
-        ol: [
-          'Entra con tu usuario de Mi Portal IDEA.',
-          'Permite que el portal use la ubicación de tu teléfono.',
-          'Toca "Registrar llegada" o "Registrar salida".',
-        ],
-        fontSize: 12,
-        margin: [80, 28, 40, 0],
-      },
-      {
-        text: 'Solo funciona en Caseta y con tu propia reserva.',
-        alignment: 'center',
-        color: GRIS,
         fontSize: 10,
-        margin: [0, 24, 0, 0],
+        color: GRIS,
+        characterSpacing: 1.5,
       },
-      ...(vence
-        ? [{ text: `Vigente hasta el ${fechaLarga(vence)}`, alignment: 'center' as const, color: GRIS, fontSize: 10, margin: [0, 6, 0, 0] as [number, number, number, number] }]
-        : []),
+      {
+        text: 'Registra tu llegada y salida',
+        alignment: 'center',
+        fontSize: 22,
+        bold: true,
+        color: MARCA,
+        margin: [0, 8, 0, 18],
+      },
+      // Marco azul con esquinas redondeadas y el QR al centro
+      {
+        canvas: [{ type: 'rect', x: (ANCHO - 96 - MARCO) / 2, y: 0, w: MARCO, h: MARCO, r: 18, lineWidth: 3, lineColor: MARCA }],
+      },
+      { qr: url, fit: LADO_QR, alignment: 'center', foreground: MARCA, margin: [0, -MARCO + 18, 0, 18] },
+      {
+        columns: pasos.map((t, i) => ({
+          width: '*',
+          stack: [
+            { canvas: [{ type: 'ellipse', x: (ANCHO - 96) / 8, y: 13, r1: 13, r2: 13, color: MARCA }] },
+            { text: String(i + 1), alignment: 'center', color: 'white', bold: true, fontSize: 12, margin: [0, -20, 0, 0] },
+            { text: t, alignment: 'center', fontSize: 11, color: '#262626', margin: [8, 12, 8, 0] },
+          ],
+        })),
+        margin: [0, 18, 0, 0],
+      },
     ],
+    footer: () => ({
+      stack: [
+        { canvas: [{ type: 'rect', x: 0, y: 0, w: ANCHO, h: 52, color: MARCA }] },
+        { text: franja, alignment: 'center', color: 'white', fontSize: 11, margin: [48, -34, 48, 0] },
+      ],
+      margin: [0, 28, 0, 0],
+    }),
   }
+}
+
+export const pdfQrCaseta = async (url: string, vence?: string | null) => {
+  const doc = await docQrCaseta(url, vence)
   const pdfMake = await cargarPdfMake()
   pdfMake.createPdf(doc).download('QR_CASETA_HOSPEDAJE.pdf')
 }
