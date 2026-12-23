@@ -204,7 +204,7 @@ const guardarArchivos = async () => {
   try {
     if (mp4.value) {
       iniciarPasos('Subiendo video', ['Enviando el video al servidor', 'Preparando el video protegido'], v.titulo)
-      await subirVideo(v.id, mp4.value, (p) => avanzarPaso(0, `${p} %`, p))
+      await subirVideo(v.id, mp4.value, (p) => avanzarPaso(0, '', p))
       avanzarPaso(1)
     }
     if (subtitulos.value) await subirSubtitulos(v.id, subtitulos.value)
