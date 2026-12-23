@@ -34,47 +34,45 @@ const fechaCorta = (fecha?: string | Date) => {
 
 // Colores y etiqueta según el estatus de la clase. "Por calificar" (finalizada, sin calificar y sin agente
 // externo) va en violeta suave; "pendiente" se llama "Programado" (Javier, revisión te5t 22-dic-2026).
+// Refero (Javier, 23-dic-2026): un solo color por clase (franja izquierda + botón), sin relleno ni sombra;
+// "Programado" con borde punteado porque aún no ocurre.
+const ESTATUS = {
+  porCalificar: {
+    severity: 'help',
+    borderClass: 'border-purple-300 border-l-purple-500 dark:border-purple-800 dark:border-l-purple-400',
+    textoClass: 'text-purple-800 dark:text-purple-200',
+    label: 'Por calificar',
+    muestra: 'border-purple-400 dark:border-purple-400',
+  },
+  finalizada: {
+    severity: 'success',
+    borderClass: 'border-green-300 border-l-green-500 dark:border-green-800 dark:border-l-green-400',
+    textoClass: 'text-green-800 dark:text-green-200',
+    label: 'Finalizada',
+    muestra: 'border-green-500 dark:border-green-400',
+  },
+  enCurso: {
+    severity: 'warn',
+    borderClass: 'border-orange-300 border-l-orange-500 dark:border-orange-800 dark:border-l-orange-400',
+    textoClass: 'text-orange-800 dark:text-orange-200',
+    label: 'En curso',
+    muestra: 'border-orange-500 dark:border-orange-400',
+  },
+  programado: {
+    severity: 'info',
+    borderClass: 'border-dashed border-sky-300 [border-left-style:solid] border-l-sky-500 dark:border-sky-700 dark:border-l-sky-400',
+    textoClass: 'text-sky-800 dark:text-sky-200',
+    label: 'Programado',
+    muestra: 'border-dashed border-sky-500 dark:border-sky-400',
+  },
+} as const
+
 const estiloEstatus = (clase?: IClase) => {
   const e = clase?.estatus?.toLowerCase()
-  if (e === 'finalizada' && !clase?.calificada && !clase?.agenteId)
-    return {
-      severity: 'help',
-      borderClass:
-        'border-purple-200 hover:border-purple-300 dark:border-purple-800 dark:hover:border-purple-600',
-      bgClass: 'bg-purple-50/70 dark:bg-purple-950/40',
-      headerBg: 'bg-purple-100/90 text-purple-900 dark:bg-purple-900/50 dark:text-purple-100',
-      label: 'Por calificar',
-      dotColor: 'bg-purple-400',
-    }
-  if (e === 'finalizada')
-    return {
-      severity: 'success',
-      borderClass:
-        'border-green-200 hover:border-green-300 dark:border-green-800 dark:hover:border-green-600',
-      bgClass: 'bg-green-50/70 dark:bg-green-950/50',
-      headerBg: 'bg-green-100/90 text-green-900 dark:bg-green-900/60 dark:text-green-100',
-      label: 'Finalizada',
-      dotColor: 'bg-green-500',
-    }
-  if (e === 'en curso')
-    return {
-      severity: 'warn',
-      borderClass:
-        'border-orange-200 hover:border-orange-300 dark:border-orange-800 dark:hover:border-orange-600',
-      bgClass: 'bg-orange-50/70 dark:bg-orange-950/50',
-      headerBg: 'bg-orange-100/90 text-orange-900 dark:bg-orange-900/60 dark:text-orange-100',
-      label: 'En curso',
-      dotColor: 'bg-orange-500',
-    }
-  return {
-    severity: 'info',
-    borderClass:
-      'border-sky-200 hover:border-sky-300 dark:border-sky-800 dark:hover:border-sky-600',
-    bgClass: 'bg-sky-50/70 dark:bg-sky-950/50',
-    headerBg: 'bg-sky-100/90 text-sky-900 dark:bg-sky-900/60 dark:text-sky-100',
-    label: 'Programado',
-    dotColor: 'bg-sky-500',
-  }
+  if (e === 'finalizada' && !clase?.calificada && !clase?.agenteId) return ESTATUS.porCalificar
+  if (e === 'finalizada') return ESTATUS.finalizada
+  if (e === 'en curso') return ESTATUS.enCurso
+  return ESTATUS.programado
 }
 
 const verDetalle = (id: number) => {
@@ -187,6 +185,14 @@ const menuItems = (clase: IClase) => {
   return items
 }
 
+// "+N más": lista de las clases que no caben ese día
+const panelMas = ref()
+const listaMas = ref<Segmento[]>([])
+const abrirMas = (evento: Event, lista: Segmento[]) => {
+  listaMas.value = lista
+  panelMas.value?.toggle(evento)
+}
+
 function startOfMonth(d: Date) {
   return new Date(d.getFullYear(), d.getMonth(), 1)
 }
@@ -256,7 +262,11 @@ interface Segmento {
   isEnd: boolean
   isMultiDay: boolean
   totalDias: number
+  carril: number
 }
+
+// Refero: cada semana muestra hasta 3 clases por día; las demás quedan en "+N más" para que la semana no crezca
+const CARRILES = 3
 
 // Semanas del mes; cada clase se dibuja como una barra que abarca sus días
 const semanas = computed(() => {
@@ -265,7 +275,7 @@ const semanas = computed(() => {
   const firstDayToShow = new Date(start)
   firstDayToShow.setDate(start.getDate() - mondayIndex)
 
-  const resultado: Array<{ key: string; days: DiaCalendario[]; segments: Segmento[] }> = []
+  const resultado: Array<{ key: string; days: DiaCalendario[]; segments: Segmento[]; ocultas: Segmento[][] }> = []
 
   const rangos = (clases.value || []).map((clase) => {
     const ini = parseLocalDate(clase.fechaInicio)
@@ -328,7 +338,7 @@ const semanas = computed(() => {
         } else endCol = ((endD.getDay() + 6) % 7) + 1
 
         const spanCols = Math.max(1, endCol - startCol + 1)
-        segments.push({ clase, startCol, endCol, spanCols, isStart, isEnd, isMultiDay, totalDias })
+        segments.push({ clase, startCol, endCol, spanCols, isStart, isEnd, isMultiDay, totalDias, carril: 0 })
       }
     })
 
@@ -336,7 +346,29 @@ const semanas = computed(() => {
       b.spanCols !== a.spanCols ? b.spanCols - a.spanCols : a.startCol - b.startCol,
     )
 
-    resultado.push({ key: `week-${w}-${isoDate(days[0]!.date)}`, days, segments })
+    // Carril de cada clase: el primero libre en todos sus días
+    const ocupado: boolean[][] = []
+    segments.forEach((seg) => {
+      let carril = 0
+      while (ocupado[carril]?.slice(seg.startCol, seg.endCol + 1).some(Boolean)) carril++
+      ocupado[carril] ??= []
+      for (let c = seg.startCol; c <= seg.endCol; c++) ocupado[carril]![c] = true
+      seg.carril = carril
+    })
+    // Clases que no caben, por día (índice 0 = lunes)
+    const ocultas: Segmento[][] = Array.from({ length: 7 }, () => [])
+    segments
+      .filter((seg) => seg.carril >= CARRILES)
+      .forEach((seg) => {
+        for (let c = seg.startCol; c <= seg.endCol; c++) ocultas[c - 1]!.push(seg)
+      })
+
+    resultado.push({
+      key: `week-${w}-${isoDate(days[0]!.date)}`,
+      days,
+      segments: segments.filter((seg) => seg.carril < CARRILES),
+      ocultas,
+    })
   }
 
   return resultado
@@ -416,7 +448,7 @@ const semanas = computed(() => {
         v-for="(d, index) in weekdays"
         :key="d"
         :class="[
-          'py-1.5 text-xs font-semibold uppercase tracking-wider text-neutral-600 dark:text-zinc-400',
+          'py-1.5 text-[11px]! font-medium uppercase tracking-wider text-neutral-500 dark:text-zinc-400',
           index >= 5
             ? 'text-neutral-400 dark:text-zinc-500 bg-neutral-100/40 dark:bg-zinc-800/40'
             : '',
@@ -444,8 +476,8 @@ const semanas = computed(() => {
             :key="day.key"
             :class="[
               day.otherMonth ? 'bg-neutral-50/50 dark:bg-zinc-950/60' : 'bg-white dark:bg-zinc-900',
-              day.isToday ? 'bg-primary-50/20' : '',
-              day.isPast && !day.otherMonth ? 'bg-neutral-50/30 dark:bg-zinc-950/40' : '',
+              day.isPast && !day.otherMonth && !day.isToday ? 'bg-neutral-50/30 dark:bg-zinc-950/40' : '',
+              day.isToday ? 'bg-[#eef1fc]! dark:bg-[#8ea0f0]/10!' : '',
             ]"
           ></div>
         </div>
@@ -460,7 +492,7 @@ const semanas = computed(() => {
             <span
               v-if="day.isToday"
               v-tooltip.top="'Hoy'"
-              class="w-6 h-6 rounded-full bg-primary-600 text-white font-bold text-xs flex items-center justify-center shadow-xs"
+              class="w-6 h-6 rounded-full bg-[#283d98] text-white dark:bg-[#8ea0f0] dark:text-zinc-900 font-bold text-xs! flex items-center justify-center shadow-xs"
             >
               {{ day.date.getDate() }}
             </span>
@@ -483,12 +515,11 @@ const semanas = computed(() => {
           <div
             v-for="seg in semana.segments"
             :key="`${seg.clase.id}-${seg.startCol}-${semana.key}`"
-            :style="{ gridColumnStart: seg.startCol, gridColumnEnd: `span ${seg.spanCols}` }"
+            :style="{ gridColumnStart: seg.startCol, gridColumnEnd: `span ${seg.spanCols}`, gridRowStart: seg.carril + 1 }"
             :class="[
-              'group relative rounded-lg border transition-all duration-150 shadow-2xs hover:shadow-xs overflow-hidden text-left',
+              'group relative rounded-lg border border-l-[3px] bg-white dark:bg-zinc-900 transition-colors duration-150 overflow-hidden text-left',
               [
                 estiloEstatus(seg.clase).borderClass,
-                estiloEstatus(seg.clase).bgClass,
                 seg.isStart ? '' : 'rounded-l-none',
                 seg.isEnd ? '' : 'rounded-r-none',
               ],
@@ -496,12 +527,12 @@ const semanas = computed(() => {
           >
             <div
               :class="[
-                'flex items-center justify-between px-2 py-0.5 text-[10px] font-semibold border-b border-black/5 dark:border-white/10 gap-1',
-                estiloEstatus(seg.clase).headerBg,
+                'flex items-center justify-between px-2 py-0.5 text-[10px]! font-semibold gap-1',
+                estiloEstatus(seg.clase).textoClass,
               ]"
             >
               <div class="flex items-center gap-1.5 truncate">
-                <span class="font-mono font-bold">#{{ seg.clase.id }}</span>
+                <span class="font-mono font-bold text-[10px]!">#{{ seg.clase.id }}</span>
                 <span
                   v-if="seg.clase.enlazada"
                   class="inline-flex items-center text-primary-700"
@@ -513,15 +544,15 @@ const semanas = computed(() => {
                 </span>
                 <span
                   v-if="seg.isMultiDay"
-                  class="text-[9px] font-normal opacity-90 hidden sm:inline"
+                  class="text-[9px]! font-normal opacity-90 hidden sm:inline"
                 >
                   ({{ seg.totalDias }} días: {{ fechaCorta(seg.clase.fechaInicio) }} -
                   {{ fechaCorta(seg.clase.fechaFinalizacion) }})
                 </span>
               </div>
               <div class="flex items-center gap-1 font-normal opacity-90 shrink-0">
-                <i class="pi pi-clock text-[9px]"></i>
-                <span>{{ seg.clase.horaInicio }} - {{ seg.clase.horaFinalizacion }}</span>
+                <i class="pi pi-clock text-[9px]!"></i>
+                <span class="text-[10px]!">{{ seg.clase.horaInicio }} - {{ seg.clase.horaFinalizacion }}</span>
               </div>
             </div>
             <div class="p-0.5">
@@ -540,9 +571,44 @@ const semanas = computed(() => {
               />
             </div>
           </div>
+          <template v-for="(lista, i) in semana.ocultas" :key="`mas-${semana.key}-${i}`">
+            <button
+              v-if="lista.length"
+              type="button"
+              class="justify-self-start px-1.5 text-xs! font-medium text-[#283d98] dark:text-[#8ea0f0] hover:underline cursor-pointer"
+              :style="{ gridColumnStart: i + 1, gridRowStart: CARRILES + 1 }"
+              @click="abrirMas($event, lista)"
+            >
+              +{{ lista.length }} más
+            </button>
+          </template>
         </div>
       </div>
     </div>
+
+    <v-popover ref="panelMas">
+      <ul class="list-none p-0 m-0 w-72 divide-y divide-neutral-200 dark:divide-zinc-700">
+        <li
+          v-for="seg in listaMas"
+          :key="seg.clase.id"
+          class="flex items-center gap-2 py-2 cursor-pointer group"
+          role="button"
+          tabindex="0"
+          @click="verDetalle(seg.clase.id)"
+          @keydown.enter="verDetalle(seg.clase.id)"
+        >
+          <span class="w-1 self-stretch rounded-full border-l-[3px]" :class="estiloEstatus(seg.clase).borderClass" aria-hidden="true"></span>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm! font-medium truncate group-hover:text-[#283d98] dark:group-hover:text-[#8ea0f0]">
+              {{ seg.clase.curso?.nombre || 'Clase' }}
+            </div>
+            <div class="text-xs! text-neutral-500 dark:text-zinc-400">
+              #{{ seg.clase.id }} · {{ seg.clase.horaInicio }} - {{ seg.clase.horaFinalizacion }} · {{ estiloEstatus(seg.clase).label }}
+            </div>
+          </div>
+        </li>
+      </ul>
+    </v-popover>
   </div>
 </template>
 
