@@ -88,6 +88,9 @@ html:not(.app-dark) .p-datatable-hoverable .p-datatable-tbody > tr:not(.p-datata
   color: #283d98;
   font-size: 1rem;
 }
+.p-datatable-empty-message > td:not(:has(.p-skeleton, .estado-vacio)) {
+  text-align: center;
+}
 .app-dark .p-datatable-empty-message > td:not(:has(.p-skeleton, .estado-vacio))::before {
   background: rgba(142, 160, 240, 0.14);
   color: #8ea0f0;
