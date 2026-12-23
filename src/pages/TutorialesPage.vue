@@ -134,9 +134,11 @@ const irAInicio = () => router.push('/home')
           <v-button icon="pi pi-home" label="Ir a Inicio" size="small" @click="irAInicio" />
         </template>
         <div class="text-4xl! font-bold text-[#283d98] dark:text-[#8ea0f0] leading-tight">
-          {{ data?.induccionAprobada ? 'Aprobada' : 'Pendiente' }}
+          {{ !induccion.length ? 'No aplica' : data?.induccionAprobada ? 'Aprobada' : 'Pendiente' }}
         </div>
-        <div class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1">se aprueba con 100</div>
+        <div class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1">
+          {{ induccion.length ? 'se aprueba con 100' : 'tu perfil no tiene videos de inducción' }}
+        </div>
       </TarjetaInicio>
     </div>
 
