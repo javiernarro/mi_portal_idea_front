@@ -23,7 +23,8 @@ onMounted(() => {})
     v-on:after-hide="router.back()"
     header="Certificado DC-3"
   >
-    <v-skeleton v-if="isLoading" width="100%" height="70vh" />
+    <!-- Hallazgo 27 (23-dic-2026): renglones grises también mientras se arma el PDF, no un recuadro en blanco -->
+    <v-skeleton v-if="isLoading || !pdfUrl" width="100%" height="70vh" />
 
     <div class="dialog-content" v-else>
       <iframe v-if="pdfUrl" :src="pdfUrl" class="pdf-iframe"></iframe>
