@@ -127,439 +127,460 @@ const onSubmit = handleSubmit((values) => {
     @submit="onSubmit"
     :initial-values="initialValues"
     :validation-schema="empleado ? getSchema(true) : getSchema(false)"
-    class="grid grid-cols-1 gap-3"
+    class="grid grid-cols-1 gap-5"
   >
-    <Field name="tipo" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="tipo">Tipo de empleado</label>
-        <v-select
-          fluid
-          :options="tipoEmpleado"
-          optionLabel="item"
-          optionValue="value"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="tipo" class="text-red-500" />
+    <section class="seccion-form">
+      <h3 class="seccion-form-titulo">Datos personales</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
+        <Field name="tipo" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="tipo">Tipo de empleado</label>
+            <v-select
+              fluid
+              :options="tipoEmpleado"
+              optionLabel="item"
+              optionValue="value"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="tipo" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="idUsuario" v-slot="{ field, meta, errors }" v-if="values.tipo === 'interno'">
+          <div>
+            <label for="idUsuario">Número de empleado</label>
+            <v-inputtext
+              fluid
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="idUsuario" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="primerNombre" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="primerNombre">Primer nombre</label>
+            <v-inputtext
+              fluid
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="primerNombre" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="segundoNombre" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="segundoNombre">Segundo nombre</label>
+            <v-inputtext
+              fluid
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="segundoNombre" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="apellidoPaterno" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="apellidoPaterno">Apellido paterno</label>
+            <v-inputtext
+              fluid
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="apellidoPaterno" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="apellidoMaterno" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="apellidoMaterno">Apellido materno</label>
+            <v-inputtext
+              fluid
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="apellidoMaterno" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="fechaNacimiento" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="fechaNacimiento">Fecha de nacimiento</label>
+            <v-datepicker
+              fluid
+              dateFormat="yy-mm-dd"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="fechaNacimiento" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="rfc" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="rfc">RFC</label>
+            <v-inputtext
+              fluid
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="rfc" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="curp" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="curp">CURP</label>
+            <v-inputtext
+              fluid
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="curp" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="activo" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="activo">Estatus</label>
+            <v-select
+              fluid
+              :options="activo"
+              optionLabel="item"
+              optionValue="value"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+              disabled
+            />
+            <ErrorMessage name="activo" class="text-red-500" />
+          </div>
+        </Field>
       </div>
-    </Field>
+    </section>
 
-    <Field name="idUsuario" v-slot="{ field, meta, errors }" v-if="values.tipo === 'interno'">
-      <div>
-        <label for="idUsuario">Numero de empleado</label>
-        <v-inputtext
-          fluid
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="idUsuario" class="text-red-500" />
+    <section class="seccion-form">
+      <h3 class="seccion-form-titulo">Cuenta en el portal</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
+        <Field name="email" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="email">Correo</label>
+            <v-inputtext
+              fluid
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="email" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="tieneUsuario" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="tieneUsuario">¿Tiene usuario en el sistema?</label>
+            <v-select
+              fluid
+              :options="tieneUsuario"
+              optionLabel="item"
+              optionValue="value"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="tieneUsuario" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="usuario" v-slot="{ field, meta, errors }" v-if="values.tieneUsuario">
+          <div>
+            <label for="usuario">Usuario</label>
+            <v-inputtext
+              fluid
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="usuario" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="perfilId" v-slot="{ field, meta, errors }" v-if="values.tieneUsuario">
+          <div>
+            <label for="perfilId">Perfil de usuario</label>
+            <v-select
+              fluid
+              :options="perfiles"
+              optionLabel="nombre"
+              optionValue="id"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="perfilId" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="password" v-slot="{ field, meta, errors }" v-if="values.tieneUsuario">
+          <div>
+            <label for="password">Password</label>
+            <v-password
+              fluid
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+              toggleMask
+            />
+            <ErrorMessage name="password" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="verificarPassword" v-slot="{ field, meta, errors }" v-if="values.tieneUsuario">
+          <div>
+            <label for="verificarPassword">Verificar password</label>
+            <v-password
+              fluid
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+              :feedback="false"
+              toggleMask
+            />
+            <ErrorMessage name="verificarPassword" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="verificado" v-slot="{ field, meta, errors }" v-if="values.tieneUsuario">
+          <div>
+            <label for="verificado">Cuenta verificada</label>
+            <v-select
+              fluid
+              :options="verificado"
+              optionLabel="item"
+              optionValue="value"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="verificado" class="text-red-500" />
+          </div>
+        </Field>
       </div>
-    </Field>
+    </section>
 
-    <Field name="primerNombre" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="primerNombre">Primer nombre</label>
-        <v-inputtext
-          fluid
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="primerNombre" class="text-red-500" />
-      </div>
-    </Field>
+    <section class="seccion-form">
+      <h3 class="seccion-form-titulo">Empresa y puesto</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
+        <Field name="empresaId" v-slot="{ meta, errors }">
+          <div>
+            <label for="empresaId">Empresa</label>
+            <v-autocomplete
+              fluid
+              :modelValue="empleado?.empresa.razonSocial"
+              :suggestions="empresas"
+              @complete="buscarEmpresa"
+              optionLabel="razonSocial"
+              @update:modelValue="
+                (empresa: IEmpresa) => {
+                  if (typeof empresa === 'object') {
+                    empresaId = empresa.id
+                    setFieldValue('empresaId', empresa.id)
+                  }
+                }
+              "
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="empresaId" class="text-red-500" />
+          </div>
+        </Field>
 
-    <Field name="segundoNombre" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="segundoNombre">Segundo nombre</label>
-        <v-inputtext
-          fluid
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="segundoNombre" class="text-red-500" />
-      </div>
-    </Field>
+        <Field name="sucursalId" v-slot="{ field, meta, errors }" v-if="values.tipo === 'interno'">
+          <div>
+            <label for="sucursalId">Sucursal</label>
+            <v-select
+              fluid
+              :options="sucursales"
+              optionLabel="nombre"
+              optionValue="id"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="sucursalId" class="text-red-500" />
+          </div>
+        </Field>
 
-    <Field name="apellidoPaterno" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="apellidoPaterno">Apellido paterno</label>
-        <v-inputtext
-          fluid
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="apellidoPaterno" class="text-red-500" />
-      </div>
-    </Field>
+        <Field name="cargoId" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="cargoId">Cargo</label>
+            <v-select
+              fluid
+              :options="cargos"
+              optionLabel="nombre"
+              optionValue="id"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="cargoId" class="text-red-500" />
+          </div>
+        </Field>
 
-    <Field name="apellidoMaterno" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="apellidoMaterno">Apellido materno</label>
-        <v-inputtext
-          fluid
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="apellidoMaterno" class="text-red-500" />
-      </div>
-    </Field>
+        <Field name="puestoId" v-slot="{ field, meta, errors }" v-if="values.tipo === 'interno'">
+          <div>
+            <label for="puestoId">Puesto</label>
+            <v-select
+              fluid
+              :options="puestos"
+              optionLabel="nombre"
+              optionValue="id"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="puestoId" class="text-red-500" />
+          </div>
+        </Field>
 
-    <Field name="fechaNacimiento" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="fechaNacimiento">Fecha de nacimiento</label>
-        <v-datepicker
-          fluid
-          dateFormat="yy-mm-dd"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="fechaNacimiento" class="text-red-500" />
-      </div>
-    </Field>
+        <Field name="departamentoId" v-slot="{ field, meta, errors }" v-if="values.tipo === 'interno'">
+          <div>
+            <label for="departamentoId">Departamento</label>
+            <v-select
+              fluid
+              :options="departamentos"
+              optionLabel="nombre"
+              optionValue="id"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="departamentoId" class="text-red-500" />
+          </div>
+        </Field>
 
-    <Field name="rfc" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="rfc">RFC</label>
-        <v-inputtext
-          fluid
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="rfc" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="curp" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="curp">CURP</label>
-        <v-inputtext
-          fluid
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="curp" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="activo" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="activo">Estatus</label>
-        <v-select
-          fluid
-          :options="activo"
-          optionLabel="item"
-          optionValue="value"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-          disabled
-        />
-        <ErrorMessage name="activo" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="email" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="email">Correo</label>
-        <v-inputtext
-          fluid
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="email" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="tieneUsuario" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="tieneUsuario">Tiene usuario en el sistema?</label>
-        <v-select
-          fluid
-          :options="tieneUsuario"
-          optionLabel="item"
-          optionValue="value"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="tieneUsuario" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="usuario" v-slot="{ field, meta, errors }" v-if="values.tieneUsuario">
-      <div>
-        <label for="usuario">Usuario</label>
-        <v-inputtext
-          fluid
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="usuario" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="password" v-slot="{ field, meta, errors }" v-if="values.tieneUsuario">
-      <div>
-        <label for="password">Password</label>
-        <v-password
-          fluid
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-          toggleMask
-        />
-        <ErrorMessage name="password" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="verificarPassword" v-slot="{ field, meta, errors }" v-if="values.tieneUsuario">
-      <div>
-        <label for="verificarPassword">Verificar password</label>
-        <v-password
-          fluid
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-          :feedback="false"
-          toggleMask
-        />
-        <ErrorMessage name="verificarPassword" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="perfilId" v-slot="{ field, meta, errors }" v-if="values.tieneUsuario">
-      <div>
-        <label for="perfilId">Perfil de usuario</label>
-        <v-select
-          fluid
-          :options="perfiles"
-          optionLabel="nombre"
-          optionValue="id"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="perfilId" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="verificado" v-slot="{ field, meta, errors }" v-if="values.tieneUsuario">
-      <div>
-        <label for="verificado">Cuenta verificada</label>
-        <v-select
-          fluid
-          :options="verificado"
-          optionLabel="item"
-          optionValue="value"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="verificado" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="instructor" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="instructor">Es instructor?</label>
-        <v-select
-          fluid
-          :options="instructor"
-          optionLabel="item"
-          optionValue="value"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="instructor" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="empresaId" v-slot="{ meta, errors }">
-      <div>
-        <label for="empresaId">Empresa</label>
-        <v-autocomplete
-          fluid
-          :modelValue="empleado?.empresa.razonSocial"
-          :suggestions="empresas"
-          @complete="buscarEmpresa"
-          optionLabel="razonSocial"
-          @update:modelValue="
-            (empresa: IEmpresa) => {
-              if (typeof empresa === 'object') {
-                empresaId = empresa.id
-                setFieldValue('empresaId', empresa.id)
-              }
-            }
-          "
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="empresaId" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="sucursalId" v-slot="{ field, meta, errors }" v-if="values.tipo === 'interno'">
-      <div>
-        <label for="sucursalId">Sucursal</label>
-        <v-select
-          fluid
-          :options="sucursales"
-          optionLabel="nombre"
-          optionValue="id"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="sucursalId" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="ocupacionesEmpleado" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="ocupacionesEmpleado">Ocupaciones especificas</label>
-        <v-multiselect
-          filter
-          fluid
-          :options="ocupaciones"
-          optionLabel="nombre"
-          optionValue="id"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length !== 0"
-        />
-        <ErrorMessage name="ocupacionesEmpleado" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="cargoId" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="cargoId">Cargo</label>
-        <v-select
-          fluid
-          :options="cargos"
-          optionLabel="nombre"
-          optionValue="id"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="cargoId" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="puestoId" v-slot="{ field, meta, errors }" v-if="values.tipo === 'interno'">
-      <div>
-        <label for="puestoId">Puesto</label>
-        <v-select
-          fluid
-          :options="puestos"
-          optionLabel="nombre"
-          optionValue="id"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="puestoId" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="departamentoId" v-slot="{ field, meta, errors }" v-if="values.tipo === 'interno'">
-      <div>
-        <label for="departamentoId">Departamento</label>
-        <v-select
-          fluid
-          :options="departamentos"
-          optionLabel="nombre"
-          optionValue="id"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="departamentoId" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="centroCostoId" v-slot="{ field, meta, errors }" v-if="values.tipo === 'interno'">
-      <div>
-        <label for="centroCostoId">Centro de costos</label>
-        <v-select
-          fluid
-          filter
-          :options="centrosCostos"
-          optionValue="id"
-          optionLabel="nombre"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-        >
-          <template #option="slotProps">
-            {{ slotProps.option.clave }}-{{ slotProps.option.nombre }}
-          </template>
-        </v-select>
-        <ErrorMessage name="centroCostoId" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="padreId">
-      <div>
-        <label for="padreId">Depende de:</label>
-        <BusquedaEmpleados
-          :nombre="formatearNombre(empleado?.hijos[0]?.padre!)"
-          :seleccionarEmpleado="seleccionarEmpleado"
-          :boton="false"
-        />
-        <ErrorMessage name="padreId" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="file">
-      <div>
-        <label for="pdf">PDF de orden</label>
-        <v-fileupload
-          chooseLabel="Seleccionar archivo"
-          cancelLabel="Cancelar"
-          :showUploadButton="false"
-          :multiple="false"
-          accept="image/png"
-          @select="onFileSelect"
-          @remove="onFileRemove"
-          @clear="onFileRemove"
-          @removeUploadedFile="onFileRemove"
-        >
-          <template #content>
-            <!-- Nombre del archivo -->
-            <div v-if="imageName" class="mt-2 text-sm text-gray-700 dark:text-zinc-300">
-              Archivo seleccionado: <strong>{{ imageName }}</strong>
-            </div>
-
-            <!-- Previsualización PDF -->
-            <div v-if="imagePreview" class="mt-3 border rounded h-[400px]">
-              <iframe :src="imagePreview" class="w-full h-full rounded"></iframe>
-            </div>
-
-            <div
-              v-if="empleado?.pathArchivo !== null && !imagePreview"
-              class="mt-3 border rounded h-[400px]"
+        <Field name="centroCostoId" v-slot="{ field, meta, errors }" v-if="values.tipo === 'interno'">
+          <div>
+            <label for="centroCostoId">Centro de costos</label>
+            <v-select
+              fluid
+              filter
+              :options="centrosCostos"
+              optionValue="id"
+              optionLabel="nombre"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
             >
-              <img v-if="firmaGuardada" :src="firmaGuardada" />
-            </div>
-
-            <ErrorMessage name="file" class="text-red-500" />
-          </template>
-        </v-fileupload>
+              <template #option="slotProps">
+                {{ slotProps.option.clave }}-{{ slotProps.option.nombre }}
+              </template>
+            </v-select>
+            <ErrorMessage name="centroCostoId" class="text-red-500" />
+          </div>
+        </Field>
       </div>
-    </Field>
+    </section>
+
+    <section class="seccion-form">
+      <h3 class="seccion-form-titulo">Instructor y jerarquía</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
+        <Field name="instructor" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="instructor">¿Es instructor?</label>
+            <v-select
+              fluid
+              :options="instructor"
+              optionLabel="item"
+              optionValue="value"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="instructor" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="ocupacionesEmpleado" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="ocupacionesEmpleado">Ocupaciones específicas</label>
+            <v-multiselect
+              filter
+              fluid
+              :options="ocupaciones"
+              optionLabel="nombre"
+              optionValue="id"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length !== 0"
+            />
+            <ErrorMessage name="ocupacionesEmpleado" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="padreId">
+          <div>
+            <label for="padreId">Depende de:</label>
+            <BusquedaEmpleados
+              :nombre="formatearNombre(empleado?.hijos[0]?.padre!)"
+              :seleccionarEmpleado="seleccionarEmpleado"
+              :boton="false"
+            />
+            <ErrorMessage name="padreId" class="text-red-500" />
+          </div>
+        </Field>
+      </div>
+      <div class="mt-3">
+        <Field name="file">
+          <div>
+            <label for="pdf">PDF de orden</label>
+            <v-fileupload
+              chooseLabel="Seleccionar archivo"
+              cancelLabel="Cancelar"
+              :showUploadButton="false"
+              :multiple="false"
+              accept="image/png"
+              @select="onFileSelect"
+              @remove="onFileRemove"
+              @clear="onFileRemove"
+              @removeUploadedFile="onFileRemove"
+            >
+              <template #content>
+                <!-- Nombre del archivo -->
+                <div v-if="imageName" class="mt-2 text-sm text-gray-700 dark:text-zinc-300">
+                  Archivo seleccionado: <strong>{{ imageName }}</strong>
+                </div>
+
+                <!-- Previsualización PDF -->
+                <div v-if="imagePreview" class="mt-3 border rounded h-[400px]">
+                  <iframe :src="imagePreview" class="w-full h-full rounded"></iframe>
+                </div>
+
+                <div
+                  v-if="empleado?.pathArchivo !== null && !imagePreview"
+                  class="mt-3 border rounded h-[400px]"
+                >
+                  <img v-if="firmaGuardada" :src="firmaGuardada" />
+                </div>
+
+                <ErrorMessage name="file" class="text-red-500" />
+              </template>
+            </v-fileupload>
+          </div>
+        </Field>
+      </div>
+    </section>
 
     <div class="flex justify-end gap-3">
       <v-button
@@ -575,4 +596,21 @@ const onSubmit = handleSubmit((values) => {
   </form>
 </template>
 
-<style scoped></style>
+
+<style scoped>
+/* Refero (Javier, 23-dic-2026): formulario largo en secciones con título; mismos campos y validaciones */
+.seccion-form-titulo {
+  font-size: 11px !important;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #283d98;
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid #e5e5e5;
+}
+:global(.app-dark .seccion-form-titulo) {
+  color: #8ea0f0;
+  border-bottom-color: #3f3f46;
+}
+</style>
