@@ -13,6 +13,8 @@ defineProps<{ icono: string; titulo: string; texto?: string }>()
       <i :class="['pi', icono, 'text-lg!']"></i>
     </div>
     <div class="font-semibold text-neutral-800 dark:text-zinc-100">{{ titulo }}</div>
-    <div v-if="texto" class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1 max-w-md mx-auto">{{ texto }}</div>
+    <div v-if="texto" class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1 max-w-md mx-auto">
+      {{ texto }}
+    </div>
   </div>
 </template>

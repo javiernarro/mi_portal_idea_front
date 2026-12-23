@@ -92,3 +92,19 @@ html:not(.app-dark) .p-datatable-hoverable .p-datatable-tbody > tr:not(.p-datata
   background: rgba(142, 160, 240, 0.14);
   color: #8ea0f0;
 }
+
+/* Formularios largos (Crear empleado, Crear capacitación) en secciones con título; mismos campos y validaciones */
+.seccion-form-titulo {
+  font-size: 11px !important;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #283d98;
+  padding-bottom: 0.35rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid #e5e5e5;
+}
+.app-dark .seccion-form-titulo {
+  color: #8ea0f0;
+  border-bottom-color: #3f3f46;
+}

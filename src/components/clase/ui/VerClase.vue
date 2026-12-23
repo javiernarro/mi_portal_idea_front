@@ -19,7 +19,7 @@ const cancelar = () => {
 <template>
   <v-dialog
     v-model:visible="visible"
-    :style="{ width: '50%' }"
+    :style="{ width: 'min(60rem, 94vw)' }"
     v-on:after-hide="router.back()"
     header="Ver clase"
     :modal="true"

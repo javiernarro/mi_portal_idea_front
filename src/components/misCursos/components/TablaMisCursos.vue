@@ -29,7 +29,8 @@ const comentariosPendientes = (x: IClaseEmpleado) =>
   tieneComentarios(x) && !aceptados.value.has(x.id!)
 // Agentes externos (Javier, 15-dic-2026): la DC-3 es la hoja que entregó el agente (si ya se cargó)
 const deAgente = (x: IClaseEmpleado) => !!x.clase?.agenteId
-const documento = (x: IClaseEmpleado, tipo: 'DC3' | 'DIPLOMA') => x.documentos?.some((d) => d.tipo === tipo)
+const documento = (x: IClaseEmpleado, tipo: 'DC3' | 'DIPLOMA') =>
+  x.documentos?.some((d) => d.tipo === tipo)
 const puedeDescargar = (x: IClaseEmpleado) =>
   deAgente(x)
     ? !!x.aprobado && !!x.clase?.calificada && !!documento(x, 'DC3')
@@ -37,7 +38,10 @@ const puedeDescargar = (x: IClaseEmpleado) =>
 const agente = (x: IClaseEmpleado) => x.clase?.agente?.razonSocial ?? 'KOMATSU MAQUINARIAS MEXICO'
 const nombreArchivo = (x: IClaseEmpleado, tipo: string) => `${tipo} ${x.clase?.curso?.nombre ?? ''}`
 const bajarDeAgente = (x: IClaseEmpleado, tipo: 'DC3' | 'DIPLOMA') =>
-  guardarPdf(`/${tipo === 'DC3' ? 'constancia' : 'diploma'}-agente/${x.id}`, nombreArchivo(x, tipo === 'DC3' ? 'DC-3' : 'Diploma'))
+  guardarPdf(
+    `/${tipo === 'DC3' ? 'constancia' : 'diploma'}-agente/${x.id}`,
+    nombreArchivo(x, tipo === 'DC3' ? 'DC-3' : 'Diploma'),
+  )
 
 // Licencia (Javier, 15-dic-2026): vence = fin de la capacitación + meses del curso, solo si acreditó
 const vencimiento = (x: IClaseEmpleado) => {
@@ -45,7 +49,8 @@ const vencimiento = (x: IClaseEmpleado) => {
   if (!meses || !x.aprobado || !x.clase?.calificada || !x.clase?.fechaFinalizacion) return null
   return moment(String(x.clase.fechaFinalizacion).slice(0, 10)).add(meses, 'months')
 }
-const diasLicencia = (x: IClaseEmpleado) => vencimiento(x)?.diff(moment().startOf('day'), 'days') ?? null
+const diasLicencia = (x: IClaseEmpleado) =>
+  vencimiento(x)?.diff(moment().startOf('day'), 'days') ?? null
 const aceptarComentarios = (x: IClaseEmpleado) => {
   pregunta('Comentarios del instructor', `${x.comentarios}`).then(() => {
     aceptados.value = new Set(aceptados.value).add(x.id!)
@@ -58,11 +63,23 @@ const resumen = computed(() => {
   const vencidas = lista.filter((x) => (diasLicencia(x) ?? 0) < 0).length
   const filas = [
     { etiqueta: 'cursos', valor: lista.length, clase: 'text-[#283d98] dark:text-[#8ea0f0]' },
-    { etiqueta: 'acreditados', valor: lista.filter((x) => x.clase?.calificada && x.aprobado).length, clase: 'text-[#283d98] dark:text-[#8ea0f0]' },
-    { etiqueta: 'en curso', valor: lista.filter((x) => x.clase?.estatus?.toLowerCase() === 'en curso').length, clase: 'text-[#283d98] dark:text-[#8ea0f0]' },
+    {
+      etiqueta: 'acreditados',
+      valor: lista.filter((x) => x.clase?.calificada && x.aprobado).length,
+      clase: 'text-[#283d98] dark:text-[#8ea0f0]',
+    },
+    {
+      etiqueta: 'en curso',
+      valor: lista.filter((x) => x.clase?.estatus?.toLowerCase() === 'en curso').length,
+      clase: 'text-[#283d98] dark:text-[#8ea0f0]',
+    },
   ]
   if (lista.some((x) => x.clase?.curso?.licenciaMeses))
-    filas.push({ etiqueta: 'licencias vencidas', valor: vencidas, clase: vencidas ? 'text-red-600 dark:text-red-400' : 'text-[#283d98] dark:text-[#8ea0f0]' })
+    filas.push({
+      etiqueta: 'licencias vencidas',
+      valor: vencidas,
+      clase: vencidas ? 'text-red-600 dark:text-red-400' : 'text-[#283d98] dark:text-[#8ea0f0]',
+    })
   return filas
 })
 
@@ -72,7 +89,9 @@ const descargar = () => {
   const elegidos = certificadosSeleccionados.value.filter((x) => puedeDescargar(x))
   descargarCertificados(
     elegidos.filter((x) => !deAgente(x)).map((x) => x.id!),
-    elegidos.filter((x) => deAgente(x)).map((x) => ({ id: x.id!, nombre: nombreArchivo(x, 'DC-3') })),
+    elegidos
+      .filter((x) => deAgente(x))
+      .map((x) => ({ id: x.id!, nombre: nombreArchivo(x, 'DC-3') })),
   )
 }
 
@@ -128,7 +147,9 @@ const filters = ref({
       :key="t.etiqueta"
       class="rounded-xl border border-neutral-200 dark:border-zinc-700 px-4 py-2.5"
     >
-      <div class="text-2xl! font-bold tracking-tight tabular-nums" :class="t.clase">{{ t.valor }}</div>
+      <div class="text-2xl! font-bold tracking-tight tabular-nums" :class="t.clase">
+        {{ t.valor }}
+      </div>
       <div class="text-xs! text-neutral-500 dark:text-zinc-400">{{ t.etiqueta }}</div>
     </div>
   </div>
@@ -195,17 +216,30 @@ const filters = ref({
 
     <v-column header="Calificación" sortable>
       <template #body="{ data }: { data: IClaseEmpleado }">
-        <span v-if="data.calificacion === null || data.calificacion === undefined" class="text-neutral-400 dark:text-zinc-500">—</span>
+        <span
+          v-if="data.calificacion === null || data.calificacion === undefined"
+          class="text-neutral-400 dark:text-zinc-500"
+          >—</span
+        >
         <!-- Barrita con marca en 80 (aprobatoria): verde si acredita y roja si no -->
         <div v-else class="flex items-center gap-2" v-tooltip.top="'Aprobatoria: 80'">
           <b class="w-7 tabular-nums">{{ data.calificacion }}</b>
           <div class="relative w-16 h-1.5 rounded-full bg-neutral-200 dark:bg-zinc-700">
             <div
               class="h-full rounded-full"
-              :class="!data.clase?.calificada ? 'bg-neutral-400 dark:bg-zinc-500' : data.aprobado ? 'bg-green-600 dark:bg-green-400' : 'bg-red-600 dark:bg-red-400'"
+              :class="
+                !data.clase?.calificada
+                  ? 'bg-neutral-400 dark:bg-zinc-500'
+                  : data.aprobado
+                    ? 'bg-green-600 dark:bg-green-400'
+                    : 'bg-red-600 dark:bg-red-400'
+              "
               :style="{ width: `${Math.min(100, Math.max(0, Number(data.calificacion)))}%` }"
             ></div>
-            <div class="absolute left-[80%] -top-1 w-px h-3.5 bg-neutral-500 dark:bg-zinc-400" aria-hidden="true"></div>
+            <div
+              class="absolute left-[80%] -top-1 w-px h-3.5 bg-neutral-500 dark:bg-zinc-400"
+              aria-hidden="true"
+            ></div>
           </div>
         </div>
       </template>
@@ -227,7 +261,9 @@ const filters = ref({
         <v-tag
           v-if="vencimiento(data)"
           class="w-full"
-          :severity="diasLicencia(data)! < 0 ? 'danger' : diasLicencia(data)! <= 90 ? 'warn' : 'success'"
+          :severity="
+            diasLicencia(data)! < 0 ? 'danger' : diasLicencia(data)! <= 90 ? 'warn' : 'success'
+          "
           :value="`${diasLicencia(data)! < 0 ? 'Vencida' : 'Vence'} ${vencimiento(data)!.format('DD/MM/YYYY')}`"
         />
       </template>

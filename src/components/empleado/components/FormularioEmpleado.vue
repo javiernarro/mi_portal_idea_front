@@ -454,7 +454,11 @@ const onSubmit = handleSubmit((values) => {
           </div>
         </Field>
 
-        <Field name="departamentoId" v-slot="{ field, meta, errors }" v-if="values.tipo === 'interno'">
+        <Field
+          name="departamentoId"
+          v-slot="{ field, meta, errors }"
+          v-if="values.tipo === 'interno'"
+        >
           <div>
             <label for="departamentoId">Departamento</label>
             <v-select
@@ -470,7 +474,11 @@ const onSubmit = handleSubmit((values) => {
           </div>
         </Field>
 
-        <Field name="centroCostoId" v-slot="{ field, meta, errors }" v-if="values.tipo === 'interno'">
+        <Field
+          name="centroCostoId"
+          v-slot="{ field, meta, errors }"
+          v-if="values.tipo === 'interno'"
+        >
           <div>
             <label for="centroCostoId">Centro de costos</label>
             <v-select
@@ -595,22 +603,3 @@ const onSubmit = handleSubmit((values) => {
     </div>
   </form>
 </template>
-
-
-<style scoped>
-/* Refero (Javier, 23-dic-2026): formulario largo en secciones con título; mismos campos y validaciones */
-.seccion-form-titulo {
-  font-size: 11px !important;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #283d98;
-  padding-bottom: 0.35rem;
-  margin-bottom: 0.75rem;
-  border-bottom: 1px solid #e5e5e5;
-}
-:global(.app-dark .seccion-form-titulo) {
-  color: #8ea0f0;
-  border-bottom-color: #3f3f46;
-}
-</style>

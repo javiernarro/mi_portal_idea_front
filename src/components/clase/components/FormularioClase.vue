@@ -99,7 +99,13 @@ const normalizarFecha = (valor: unknown): string => {
   }
   const texto = String(valor).trim()
   if (/^\d{4}-\d{2}-\d{2}$/.test(texto)) return texto
-  const fecha = moment(texto, ['YYYY-MM-DD', 'DD/MM/YYYY', 'DD-MM-YYYY', 'YYYY/MM/DD', moment.ISO_8601])
+  const fecha = moment(texto, [
+    'YYYY-MM-DD',
+    'DD/MM/YYYY',
+    'DD-MM-YYYY',
+    'YYYY/MM/DD',
+    moment.ISO_8601,
+  ])
   return fecha.isValid() ? fecha.format('YYYY-MM-DD') : moment().format('YYYY-MM-DD')
 }
 
@@ -146,8 +152,10 @@ const { handleSubmit, values, setFieldValue } = useForm<IClase>({
 // Javier 16-dic-2026: si el curso es de Almacén, la División es Almacén y no se cambia; Almacén solo con esos cursos
 // (al abrir una capacitación guardada se toma de su curso o de su División; al elegir otro curso, de ese curso)
 const cursoElegidoAlmacen = ref<boolean | null>(null)
-const cursoAlmacen = computed(() =>
-  cursoElegidoAlmacen.value ?? (clase?.curso?.division === 'almacen' || values.division === 'almacen'),
+const cursoAlmacen = computed(
+  () =>
+    cursoElegidoAlmacen.value ??
+    (clase?.curso?.division === 'almacen' || values.division === 'almacen'),
 )
 const opcionesDivision = computed(() =>
   cursoAlmacen.value ? [{ item: 'Almacén', value: 'almacen' }] : division.value,
@@ -172,7 +180,12 @@ const horaAMinutos = (valor: unknown): number | null => {
 
 // Duración = días de la clase × horas por día
 const calcularDuracion = () => {
-  if (!values.fechaInicio || !values.horaInicio || !values.fechaFinalizacion || !values.horaFinalizacion)
+  if (
+    !values.fechaInicio ||
+    !values.horaInicio ||
+    !values.fechaFinalizacion ||
+    !values.horaFinalizacion
+  )
     return
   const inicio = moment(values.fechaInicio).startOf('day')
   const dias = moment(values.fechaFinalizacion).startOf('day').diff(inicio, 'days') + 1
@@ -208,9 +221,15 @@ watch(
 )
 
 // Texto que muestra cada buscador: el de la capacitación al modificar, o el valor inicial al crear
-const nombreEmpresa = ref<string>(clase ? (clase.empresa?.razonSocial ?? '') : INICIAL.empresa.nombre)
-const nombreOcupacion = ref<string>(clase ? (clase.ocupacion?.nombre ?? '') : INICIAL.ocupacion.nombre)
-const nombreAreaTematica = ref<string>(clase ? (clase.areaTematica?.nombre ?? '') : INICIAL.areaTematica.nombre)
+const nombreEmpresa = ref<string>(
+  clase ? (clase.empresa?.razonSocial ?? '') : INICIAL.empresa.nombre,
+)
+const nombreOcupacion = ref<string>(
+  clase ? (clase.ocupacion?.nombre ?? '') : INICIAL.ocupacion.nombre,
+)
+const nombreAreaTematica = ref<string>(
+  clase ? (clase.areaTematica?.nombre ?? '') : INICIAL.areaTematica.nombre,
+)
 const nombreRepresentanteEmpresa = ref<string>(
   clase ? formatearNombre(clase.representanteEmpresa!) : INICIAL.representanteEmpresa.nombre,
 )
@@ -276,417 +295,444 @@ onMounted(() => {
     @submit="submit"
     :initial-values="initialValues"
     :validation-schema="schema"
-    class="grid grid-cols-1 gap-3"
+    class="grid grid-cols-1 gap-5"
   >
-    <Field name="tieneOrden" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="tieneOrden">Tiene orden de trabajo</label>
-        <v-select
-          fluid
-          optionLabel="item"
-          optionValue="value"
-          :options="tieneOrden"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-          :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-        />
-        <ErrorMessage name="tieneOrden" class="text-red-500" />
-      </div>
-    </Field>
+    <section class="seccion-form">
+      <h3 class="seccion-form-titulo">Orden y empresa</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
+        <Field name="tieneOrden" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="tieneOrden">¿Tiene orden de trabajo?</label>
+            <v-select
+              fluid
+              optionLabel="item"
+              optionValue="value"
+              :options="tieneOrden"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+              :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+            />
+            <ErrorMessage name="tieneOrden" class="text-red-500" />
+          </div>
+        </Field>
 
-    <Field name="ordenId" v-slot="{ field, meta, errors }" v-if="values.tieneOrden">
-      <div>
-        <label for="ordenId">Orden</label>
-        <v-select
-          fluid
-          filter
-          :options="ordenes"
-          :modelValue="field.value"
-          optionLabel="referencia"
-          optionValue="id"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-          :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-        />
-        <ErrorMessage name="ordenId" class="text-red-500" />
-      </div>
-    </Field>
+        <Field name="ordenId" v-slot="{ field, meta, errors }" v-if="values.tieneOrden">
+          <div>
+            <label for="ordenId">Orden</label>
+            <v-select
+              fluid
+              filter
+              :options="ordenes"
+              :modelValue="field.value"
+              optionLabel="referencia"
+              optionValue="id"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+              :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+            />
+            <ErrorMessage name="ordenId" class="text-red-500" />
+          </div>
+        </Field>
 
-    <Field name="empresaId" v-slot="{ meta, errors }">
-      <div>
-        <label for="empresaId">Empresa</label>
-        <v-autocomplete
-          fluid
-          :modelValue="nombreEmpresa"
-          :suggestions="empresas"
-          @complete="buscarEmpresa"
-          optionLabel="razonSocial"
-          @update:modelValue="
-            (empresa: IEmpresa | string) => {
-              if (typeof empresa === 'object' && empresa) seleccionarEmpresa(empresa)
-              else nombreEmpresa = empresa ?? ''
-            }
-          "
-          :invalid="meta.touched && errors.length > 0"
-          :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-        />
-        <ErrorMessage name="empresaId" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="agenteId" v-slot="{ field, meta, errors }" v-if="puedeElegirAgente">
-      <div>
-        <label for="agenteId">Impartida por (agente capacitador)</label>
-        <v-select
-          fluid
-          :options="opcionesAgente"
-          optionLabel="item"
-          optionValue="value"
-          :modelValue="field.value ?? AGENTE_KMEX"
-          :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-          @update:modelValue="(v: number | null) => field.onChange(v || null)"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <small v-if="values.agenteId">
-          Los instructores deben ser del agente. No se califica: se cargan sus DC-3 al terminar.
-        </small>
-        <ErrorMessage name="agenteId" class="text-red-500" />
-      </div>
-    </Field>
-
-    <div v-if="soloVerAgente && clase">
-      <label for="impartidaPor">Impartida por (agente capacitador)</label>
-      <v-inputtext id="impartidaPor" fluid :modelValue="impartidaPor" disabled />
-    </div>
-
-    <div class="grid grid-cols-2 gap-3">
-      <Field name="fechaInicio" v-slot="{ field, meta, errors }">
-        <div>
-          <label for="fechaInicio">Fecha de inicio</label>
-          <v-datepicker
-            fluid
-            showIcon
-            dateFormat="dd/mm/yy"
-            :modelValue="field.value"
-            @update:modelValue="field.onChange"
-            v-on:value-change="calcularDuracion"
-            :invalid="meta.touched && errors.length > 0"
-            :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-          />
-          <!-- :minDate="values.fechaInicio" -->
-          <ErrorMessage name="fechaInicio" class="text-red-500" />
-        </div>
-      </Field>
-
-      <Field name="horaInicio" v-slot="{ field, meta, errors }">
-        <div>
-          <label for="horaInicio">Hora de inicio</label>
-          <v-inputtext
-            id="horaInicio"
-            type="time"
-            fluid
-            :modelValue="field.value"
-            @update:modelValue="field.onChange"
-            :invalid="meta.touched && errors.length > 0"
-            :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-          />
-          <ErrorMessage name="horaInicio" class="text-red-500" />
-        </div>
-      </Field>
-
-      <Field name="fechaFinalizacion" v-slot="{ field, meta, errors }">
-        <div>
-          <label for="fechaFinalizacion">Fecha de finalizacion</label>
-          <v-datepicker
-            id="fechaFinalizacion"
-            fluid
-            showIcon
-            dateFormat="dd/mm/yy"
-            :modelValue="field.value"
-            @update:modelValue="field.onChange"
-            v-on:value-change="calcularDuracion"
-            :invalid="meta.touched && errors.length > 0"
-            :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-          />
-          <!-- :minDate="values.fechaInicio" -->
-          <ErrorMessage name="fechaFinalizacion" class="text-red-500" />
-        </div>
-      </Field>
-
-      <Field name="horaFinalizacion" v-slot="{ field, meta, errors }">
-        <div>
-          <label for="horaFinalizacion">Hora de finalización</label>
-          <v-inputtext
-            id="horaFinalizacion"
-            type="time"
-            fluid
-            :modelValue="field.value"
-            @update:modelValue="field.onChange"
-            :invalid="meta.touched && errors.length > 0"
-            :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-          />
-          <ErrorMessage name="horaFinalizacion" class="text-red-500" />
-        </div>
-      </Field>
-
-      <Field name="duracion" v-slot="{ field, meta, errors }">
-        <div>
-          <label for="duracion">Duracion</label>
-          <v-inputtext
-            fluid
-            :modelValue="field.value"
-            @update:modelValue="field.onChange"
-            :invalid="meta.touched && errors.length > 0"
-            :disabled="true"
-          />
-          <ErrorMessage name="duracion" class="text-red-500" />
-        </div>
-      </Field>
-
-      <!-- Javier 9-dic-2026: División (EMS o Servicios). 16-dic-2026: Almacén la pone el curso -->
-      <Field name="division" v-slot="{ field, meta, errors }">
-        <div>
-          <label for="division">División</label>
-          <v-select
-            fluid
-            optionLabel="item"
-            optionValue="value"
-            :options="opcionesDivision"
-            :modelValue="field.value"
-            @update:modelValue="field.onChange"
-            :invalid="meta.touched && errors.length > 0"
-            :disabled="cursoAlmacen || clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-          />
-          <ErrorMessage name="division" class="text-red-500" />
-        </div>
-      </Field>
-    </div>
-
-    <Field name="tipo_clase" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="tipo_clase">Modalidad de capacitación</label>
-        <v-select
-          fluid
-          optionLabel="item"
-          optionValue="value"
-          :options="tipoClase"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-          :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-        />
-        <ErrorMessage name="tipo_clase" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="tipo_curso" v-slot="{ field, meta, errors }">
-      <div>
-        <label for="tipo_curso">Tipo de capacitación</label>
-        <v-select
-          fluid
-          optionLabel="item"
-          optionValue="value"
-          :options="tipoCurso"
-          :modelValue="field.value"
-          @update:modelValue="field.onChange"
-          :invalid="meta.touched && errors.length > 0"
-          :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-        />
-        <ErrorMessage name="tipo_curso" class="text-red-500" />
-      </div>
-    </Field>
-
-    <!-- numero de alumnos -->
-    <div class="grid grid-cols-2 gap-3">
-      <Field name="minimoAlumnos" v-slot="{ field, meta, errors }">
-        <div>
-          <label for="minimoAlumnos">Minimo alumnos</label>
-          <v-inputtext
-            fluid
-            :modelValue="field.value"
-            @update:modelValue="field.onChange"
-            :invalid="meta.touched && errors.length > 0"
-            :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-          />
-          <ErrorMessage name="minimoAlumnos" class="text-red-500" />
-        </div>
-      </Field>
-
-      <Field name="maximoAlumnos" v-slot="{ field, meta, errors }">
-        <div>
-          <label for="maximoAlumnos">Maximo de alumnos</label>
-          <v-inputtext
-            fluid
-            :modelValue="field.value"
-            @update:modelValue="field.onChange"
-            :invalid="meta.touched && errors.length > 0"
-            :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-          />
-          <ErrorMessage name="maximoAlumnos" class="text-red-500" />
-        </div>
-      </Field>
-    </div>
-    <!-- numero de alumnos -->
-
-    <div class="grid grid-cols-2 gap-3">
-      <Field name="cursoId" v-slot="{ meta, errors }">
-        <div>
-          <label for="cursoId">Curso</label>
-          <v-autocomplete
-            fluid
-            :modelValue="clase?.curso.nombre"
-            :suggestions="cursos"
-            @complete="buscarCurso"
-            optionLabel="nombre"
-            @update:modelValue="
-              (curso: ICurso) => {
-                if (typeof curso === 'object') {
-                  setFieldValue('cursoId', curso.id)
-                  elegirCursoDivision(curso)
+        <Field name="empresaId" v-slot="{ meta, errors }">
+          <div>
+            <label for="empresaId">Empresa</label>
+            <v-autocomplete
+              fluid
+              :modelValue="nombreEmpresa"
+              :suggestions="empresas"
+              @complete="buscarEmpresa"
+              optionLabel="razonSocial"
+              @update:modelValue="
+                (empresa: IEmpresa | string) => {
+                  if (typeof empresa === 'object' && empresa) seleccionarEmpresa(empresa)
+                  else nombreEmpresa = empresa ?? ''
                 }
-              }
-            "
-            :invalid="meta.touched && errors.length > 0"
-            :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-          />
-          <ErrorMessage name="cursoId" class="text-red-500" />
+              "
+              :invalid="meta.touched && errors.length > 0"
+              :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+            />
+            <ErrorMessage name="empresaId" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="agenteId" v-slot="{ field, meta, errors }" v-if="puedeElegirAgente">
+          <div>
+            <label for="agenteId">Impartida por (agente capacitador)</label>
+            <v-select
+              fluid
+              :options="opcionesAgente"
+              optionLabel="item"
+              optionValue="value"
+              :modelValue="field.value ?? AGENTE_KMEX"
+              :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+              @update:modelValue="(v: number | null) => field.onChange(v || null)"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <small v-if="values.agenteId">
+              Los instructores deben ser del agente. No se califica: se cargan sus DC-3 al terminar.
+            </small>
+            <ErrorMessage name="agenteId" class="text-red-500" />
+          </div>
+        </Field>
+
+        <div v-if="soloVerAgente && clase">
+          <label for="impartidaPor">Impartida por (agente capacitador)</label>
+          <v-inputtext id="impartidaPor" fluid :modelValue="impartidaPor" disabled />
         </div>
-      </Field>
-      <Field name="modeloId" v-slot="{ meta, errors }">
-        <div>
-          <label for="modeloId">Modelo</label>
-          <v-autocomplete
-            fluid
-            :modelValue="clase?.modelo?.nombre"
-            :suggestions="modelos"
-            @complete="buscarModelo"
-            optionLabel="nombre"
-            @update:modelValue="
-              (curso: ICurso) => {
-                if (typeof curso === 'object') {
-                  setFieldValue('modeloId', curso.id)
+      </div>
+    </section>
+
+    <section class="seccion-form">
+      <h3 class="seccion-form-titulo">Fechas y horario</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
+        <div class="contents">
+          <Field name="fechaInicio" v-slot="{ field, meta, errors }">
+            <div>
+              <label for="fechaInicio">Fecha de inicio</label>
+              <v-datepicker
+                fluid
+                showIcon
+                dateFormat="dd/mm/yy"
+                :modelValue="field.value"
+                @update:modelValue="field.onChange"
+                v-on:value-change="calcularDuracion"
+                :invalid="meta.touched && errors.length > 0"
+                :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+              />
+              <!-- :minDate="values.fechaInicio" -->
+              <ErrorMessage name="fechaInicio" class="text-red-500" />
+            </div>
+          </Field>
+
+          <Field name="horaInicio" v-slot="{ field, meta, errors }">
+            <div>
+              <label for="horaInicio">Hora de inicio</label>
+              <v-inputtext
+                id="horaInicio"
+                type="time"
+                fluid
+                :modelValue="field.value"
+                @update:modelValue="field.onChange"
+                :invalid="meta.touched && errors.length > 0"
+                :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+              />
+              <ErrorMessage name="horaInicio" class="text-red-500" />
+            </div>
+          </Field>
+
+          <Field name="fechaFinalizacion" v-slot="{ field, meta, errors }">
+            <div>
+              <label for="fechaFinalizacion">Fecha de finalización</label>
+              <v-datepicker
+                id="fechaFinalizacion"
+                fluid
+                showIcon
+                dateFormat="dd/mm/yy"
+                :modelValue="field.value"
+                @update:modelValue="field.onChange"
+                v-on:value-change="calcularDuracion"
+                :invalid="meta.touched && errors.length > 0"
+                :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+              />
+              <!-- :minDate="values.fechaInicio" -->
+              <ErrorMessage name="fechaFinalizacion" class="text-red-500" />
+            </div>
+          </Field>
+
+          <Field name="horaFinalizacion" v-slot="{ field, meta, errors }">
+            <div>
+              <label for="horaFinalizacion">Hora de finalización</label>
+              <v-inputtext
+                id="horaFinalizacion"
+                type="time"
+                fluid
+                :modelValue="field.value"
+                @update:modelValue="field.onChange"
+                :invalid="meta.touched && errors.length > 0"
+                :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+              />
+              <ErrorMessage name="horaFinalizacion" class="text-red-500" />
+            </div>
+          </Field>
+
+          <Field name="duracion" v-slot="{ field, meta, errors }">
+            <div>
+              <label for="duracion">Duración</label>
+              <v-inputtext
+                fluid
+                :modelValue="field.value"
+                @update:modelValue="field.onChange"
+                :invalid="meta.touched && errors.length > 0"
+                :disabled="true"
+              />
+              <ErrorMessage name="duracion" class="text-red-500" />
+            </div>
+          </Field>
+
+          <!-- Javier 9-dic-2026: División (EMS o Servicios). 16-dic-2026: Almacén la pone el curso -->
+          <Field name="division" v-slot="{ field, meta, errors }">
+            <div>
+              <label for="division">División</label>
+              <v-select
+                fluid
+                optionLabel="item"
+                optionValue="value"
+                :options="opcionesDivision"
+                :modelValue="field.value"
+                @update:modelValue="field.onChange"
+                :invalid="meta.touched && errors.length > 0"
+                :disabled="
+                  cursoAlmacen || clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'
+                "
+              />
+              <ErrorMessage name="division" class="text-red-500" />
+            </div>
+          </Field>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion-form">
+      <h3 class="seccion-form-titulo">Curso y cupo</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
+        <Field name="tipo_clase" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="tipo_clase">Modalidad de capacitación</label>
+            <v-select
+              fluid
+              optionLabel="item"
+              optionValue="value"
+              :options="tipoClase"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+              :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+            />
+            <ErrorMessage name="tipo_clase" class="text-red-500" />
+          </div>
+        </Field>
+
+        <Field name="tipo_curso" v-slot="{ field, meta, errors }">
+          <div>
+            <label for="tipo_curso">Tipo de capacitación</label>
+            <v-select
+              fluid
+              optionLabel="item"
+              optionValue="value"
+              :options="tipoCurso"
+              :modelValue="field.value"
+              @update:modelValue="field.onChange"
+              :invalid="meta.touched && errors.length > 0"
+              :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+            />
+            <ErrorMessage name="tipo_curso" class="text-red-500" />
+          </div>
+        </Field>
+
+        <!-- numero de alumnos -->
+        <div class="contents">
+          <Field name="minimoAlumnos" v-slot="{ field, meta, errors }">
+            <div>
+              <label for="minimoAlumnos">Mínimo de alumnos</label>
+              <v-inputtext
+                fluid
+                :modelValue="field.value"
+                @update:modelValue="field.onChange"
+                :invalid="meta.touched && errors.length > 0"
+                :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+              />
+              <ErrorMessage name="minimoAlumnos" class="text-red-500" />
+            </div>
+          </Field>
+
+          <Field name="maximoAlumnos" v-slot="{ field, meta, errors }">
+            <div>
+              <label for="maximoAlumnos">Máximo de alumnos</label>
+              <v-inputtext
+                fluid
+                :modelValue="field.value"
+                @update:modelValue="field.onChange"
+                :invalid="meta.touched && errors.length > 0"
+                :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+              />
+              <ErrorMessage name="maximoAlumnos" class="text-red-500" />
+            </div>
+          </Field>
+        </div>
+        <!-- numero de alumnos -->
+
+        <div class="contents">
+          <Field name="cursoId" v-slot="{ meta, errors }">
+            <div>
+              <label for="cursoId">Curso</label>
+              <v-autocomplete
+                fluid
+                :modelValue="clase?.curso.nombre"
+                :suggestions="cursos"
+                @complete="buscarCurso"
+                optionLabel="nombre"
+                @update:modelValue="
+                  (curso: ICurso) => {
+                    if (typeof curso === 'object') {
+                      setFieldValue('cursoId', curso.id)
+                      elegirCursoDivision(curso)
+                    }
+                  }
+                "
+                :invalid="meta.touched && errors.length > 0"
+                :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+              />
+              <ErrorMessage name="cursoId" class="text-red-500" />
+            </div>
+          </Field>
+          <Field name="modeloId" v-slot="{ meta, errors }">
+            <div>
+              <label for="modeloId">Modelo</label>
+              <v-autocomplete
+                fluid
+                :modelValue="clase?.modelo?.nombre"
+                :suggestions="modelos"
+                @complete="buscarModelo"
+                optionLabel="nombre"
+                @update:modelValue="
+                  (curso: ICurso) => {
+                    if (typeof curso === 'object') {
+                      setFieldValue('modeloId', curso.id)
+                    }
+                  }
+                "
+                :invalid="meta.touched && errors.length > 0"
+                :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+              />
+              <ErrorMessage name="modeloId" class="text-red-500" />
+            </div>
+          </Field>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion-form">
+      <h3 class="seccion-form-titulo">Lugar</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
+        <div class="contents">
+          <Field name="ubicacionId" v-slot="{ field, meta, errors }">
+            <div>
+              <label for="ubicacionId">Ubicación</label>
+              <v-select
+                fluid
+                :options="ubicaciones"
+                optionLabel="nombre"
+                optionValue="id"
+                :modelValue="field.value"
+                @update:modelValue="field.onChange"
+                :invalid="meta.touched && errors.length > 0"
+                :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+              />
+              <ErrorMessage name="ubicacionId" class="text-red-500" />
+            </div>
+          </Field>
+
+          <Field name="sala" v-slot="{ field, meta, errors }">
+            <div>
+              <label for="sala">Sala</label>
+              <v-inputtext
+                fluid
+                :modelValue="field.value"
+                @update:modelValue="field.onChange"
+                :invalid="meta.touched && errors.length > 0"
+                :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+              />
+              <ErrorMessage name="sala" class="text-red-500" />
+            </div>
+          </Field>
+        </div>
+
+        <!-- <TablaRequerimientosCurso :requerimientosCurso="clase?.curso!.requerimientosCursos!" /> -->
+      </div>
+    </section>
+
+    <section class="seccion-form">
+      <h3 class="seccion-form-titulo">Datos para la DC-3</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3">
+        <Field name="ocupacionId" v-slot="{ meta, errors }">
+          <div>
+            <label for="ocupacionId">Ocupación específica</label>
+            <v-autocomplete
+              fluid
+              :modelValue="nombreOcupacion"
+              :suggestions="ocupaciones"
+              @complete="buscarOcupacion"
+              optionLabel="nombre"
+              @update:modelValue="
+                (ocupacion: IOcupacion | string) => {
+                  if (typeof ocupacion === 'object' && ocupacion) {
+                    setFieldValue('ocupacionId', ocupacion.id)
+                    nombreOcupacion = ocupacion.nombre
+                  } else nombreOcupacion = ocupacion ?? ''
                 }
-              }
-            "
-            :invalid="meta.touched && errors.length > 0"
-            :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-          />
-          <ErrorMessage name="modeloId" class="text-red-500" />
-        </div>
-      </Field>
-    </div>
+              "
+              :invalid="meta.touched && errors.length > 0"
+              :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+            />
+            <ErrorMessage name="ocupacionId" class="text-red-500" />
+          </div>
+        </Field>
 
-    <div class="grid grid-cols-2 gap-3">
-      <Field name="ubicacionId" v-slot="{ field, meta, errors }">
-        <div>
-          <label for="ubicacionId">Ubicacion</label>
-          <v-select
-            fluid
-            :options="ubicaciones"
-            optionLabel="nombre"
-            optionValue="id"
-            :modelValue="field.value"
-            @update:modelValue="field.onChange"
-            :invalid="meta.touched && errors.length > 0"
-            :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-          />
-          <ErrorMessage name="ubicacionId" class="text-red-500" />
-        </div>
-      </Field>
+        <Field name="areaTematicaId" v-slot="{ meta, errors }">
+          <div>
+            <label for="areaTematicaId">Área temática</label>
+            <v-autocomplete
+              fluid
+              :modelValue="nombreAreaTematica"
+              :suggestions="areasTematicas"
+              @complete="buscarAreaTematica"
+              optionLabel="nombre"
+              @update:modelValue="
+                (areaTematica: IAreaTematica | string) => {
+                  if (typeof areaTematica === 'object' && areaTematica) {
+                    setFieldValue('areaTematicaId', areaTematica.id)
+                    nombreAreaTematica = areaTematica.nombre
+                  } else nombreAreaTematica = areaTematica ?? ''
+                }
+              "
+              :invalid="meta.touched && errors.length > 0"
+              :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+            />
+            <ErrorMessage name="areaTematicaId" class="text-red-500" />
+          </div>
+        </Field>
 
-      <Field name="sala" v-slot="{ field, meta, errors }">
-        <div>
-          <label for="sala">Sala</label>
-          <v-inputtext
-            fluid
-            :modelValue="field.value"
-            @update:modelValue="field.onChange"
-            :invalid="meta.touched && errors.length > 0"
-            :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-          />
-          <ErrorMessage name="sala" class="text-red-500" />
-        </div>
-      </Field>
-    </div>
+        <Field name="representanteEmpresaId" v-slot="{ meta, errors }">
+          <div>
+            <label for="representanteEmpresaId">Representante empresa</label>
+            <BusquedaEmpleados
+              :nombre="nombreRepresentanteEmpresa"
+              :seleccionar-empleado="seleccionarRepresentanteEmpresa"
+              :boton="false"
+              :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="representanteEmpresaId" class="text-red-500" />
+          </div>
+        </Field>
 
-    <!-- <TablaRequerimientosCurso :requerimientosCurso="clase?.curso!.requerimientosCursos!" /> -->
-
-    <Field name="ocupacionId" v-slot="{ meta, errors }">
-      <div>
-        <label for="ocupacionId">Ocupacion especifica</label>
-        <v-autocomplete
-          fluid
-          :modelValue="nombreOcupacion"
-          :suggestions="ocupaciones"
-          @complete="buscarOcupacion"
-          optionLabel="nombre"
-          @update:modelValue="
-            (ocupacion: IOcupacion | string) => {
-              if (typeof ocupacion === 'object' && ocupacion) {
-                setFieldValue('ocupacionId', ocupacion.id)
-                nombreOcupacion = ocupacion.nombre
-              } else nombreOcupacion = ocupacion ?? ''
-            }
-          "
-          :invalid="meta.touched && errors.length > 0"
-          :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-        />
-        <ErrorMessage name="ocupacionId" class="text-red-500" />
+        <Field name="representanteEmpleadosId" v-slot="{ meta, errors }">
+          <div>
+            <label for="representanteEmpleadosId">Representante trabajadores</label>
+            <BusquedaEmpleados
+              :nombre="nombreRepresentanteEmpleados"
+              :seleccionar-empleado="seleccionarRepresentanteEmpleados"
+              :boton="false"
+              :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
+              :invalid="meta.touched && errors.length > 0"
+            />
+            <ErrorMessage name="representanteEmpleadosId" class="text-red-500" />
+          </div>
+        </Field>
       </div>
-    </Field>
-
-    <Field name="areaTematicaId" v-slot="{ meta, errors }">
-      <div>
-        <label for="areaTematicaId">Area tematica</label>
-        <v-autocomplete
-          fluid
-          :modelValue="nombreAreaTematica"
-          :suggestions="areasTematicas"
-          @complete="buscarAreaTematica"
-          optionLabel="nombre"
-          @update:modelValue="
-            (areaTematica: IAreaTematica | string) => {
-              if (typeof areaTematica === 'object' && areaTematica) {
-                setFieldValue('areaTematicaId', areaTematica.id)
-                nombreAreaTematica = areaTematica.nombre
-              } else nombreAreaTematica = areaTematica ?? ''
-            }
-          "
-          :invalid="meta.touched && errors.length > 0"
-          :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-        />
-        <ErrorMessage name="areaTematicaId" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="representanteEmpresaId" v-slot="{ meta, errors }">
-      <div>
-        <label for="representanteEmpresaId">Representante empresa</label>
-        <BusquedaEmpleados
-          :nombre="nombreRepresentanteEmpresa"
-          :seleccionar-empleado="seleccionarRepresentanteEmpresa"
-          :boton="false"
-          :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="representanteEmpresaId" class="text-red-500" />
-      </div>
-    </Field>
-
-    <Field name="representanteEmpleadosId" v-slot="{ meta, errors }">
-      <div>
-        <label for="representanteEmpleadosId">Representante trabajadores</label>
-        <BusquedaEmpleados
-          :nombre="nombreRepresentanteEmpleados"
-          :seleccionar-empleado="seleccionarRepresentanteEmpleados"
-          :boton="false"
-          :disabled="clase?.estatus === 'en curso' || clase?.estatus === 'finalizada'"
-          :invalid="meta.touched && errors.length > 0"
-        />
-        <ErrorMessage name="representanteEmpleadosId" class="text-red-500" />
-      </div>
-    </Field>
+    </section>
 
     <div class="flex justify-end gap-3">
       <v-button
