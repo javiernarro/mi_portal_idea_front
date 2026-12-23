@@ -9,6 +9,15 @@ import usePdfsCertificados from '../composables/usePdfsCertificados'
 import { verificarPermiso } from '@/guards/verificarPermiso'
 import { guardarPdf } from '@/components/agente/helpers/descargar'
 import moment from 'moment'
+import EstadoVacio from '@/components/comunes/EstadoVacio.vue'
+
+// "2026-11-09" -> "9 nov 2026"
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
+const fechaLegible = (f?: string | Date | null) => {
+  if (!f) return ''
+  const [y, m, d] = String(f).slice(0, 10).split('-')
+  return `${Number(d)} ${MESES[Number(m) - 1]} ${y}`
+}
 
 const { misCursos } = defineProps<PropsTabla>()
 
@@ -43,6 +52,19 @@ const aceptarComentarios = (x: IClaseEmpleado) => {
   })
 }
 const { descargarCertificados, descargando } = usePdfsCertificados()
+
+const resumen = computed(() => {
+  const lista = misCursos ?? []
+  const vencidas = lista.filter((x) => (diasLicencia(x) ?? 0) < 0).length
+  const filas = [
+    { etiqueta: 'cursos', valor: lista.length, clase: 'text-[#283d98] dark:text-[#8ea0f0]' },
+    { etiqueta: 'acreditados', valor: lista.filter((x) => x.clase?.calificada && x.aprobado).length, clase: 'text-[#283d98] dark:text-[#8ea0f0]' },
+    { etiqueta: 'en curso', valor: lista.filter((x) => x.clase?.estatus?.toLowerCase() === 'en curso').length, clase: 'text-[#283d98] dark:text-[#8ea0f0]' },
+  ]
+  if (lista.some((x) => x.clase?.curso?.licenciaMeses))
+    filas.push({ etiqueta: 'licencias vencidas', valor: vencidas, clase: vencidas ? 'text-red-600 dark:text-red-400' : 'text-[#283d98] dark:text-[#8ea0f0]' })
+  return filas
+})
 
 const certificadosSeleccionados = ref<IClaseEmpleado[]>([])
 
@@ -99,6 +121,17 @@ const filters = ref({
 </script>
 
 <template>
+  <!-- Resumen (Refero, Javier 23-dic-2026): contado de la misma tabla -->
+  <div v-if="misCursos?.length" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-3">
+    <div
+      v-for="t in resumen"
+      :key="t.etiqueta"
+      class="rounded-xl border border-neutral-200 dark:border-zinc-700 px-4 py-2.5"
+    >
+      <div class="text-2xl! font-bold tracking-tight tabular-nums" :class="t.clase">{{ t.valor }}</div>
+      <div class="text-xs! text-neutral-500 dark:text-zinc-400">{{ t.etiqueta }}</div>
+    </div>
+  </div>
   <v-datatable
     :value="misCursos"
     showGridlines
@@ -125,7 +158,12 @@ const filters = ref({
 
     <template #empty>
       <EsqueletoTabla v-if="cargando" />
-      <template v-else><span>No se encontraron cursos.</span></template>
+      <EstadoVacio
+        v-else
+        icono="pi-book"
+        titulo="Aún no tienes cursos registrados"
+        texto="Cuando te inscriban a una capacitación aparecerá aquí con su calificación y su DC‑3."
+      />
     </template>
 
     <!-- <v-column header="Clase" sortable>
@@ -140,7 +178,7 @@ const filters = ref({
     </v-column>
     <v-column header="Fecha" sortable>
       <template #body="{ data }: { data: IClaseEmpleado }">
-        {{ data.clase!.fechaInicio }}
+        <span class="whitespace-nowrap">{{ fechaLegible(data.clase!.fechaInicio) }}</span>
       </template>
     </v-column>
     <v-column
@@ -155,9 +193,21 @@ const filters = ref({
       </template>
     </v-column>
 
-    <v-column header="Calificacion" sortable>
+    <v-column header="Calificación" sortable>
       <template #body="{ data }: { data: IClaseEmpleado }">
-        {{ deAgente(data) && (data.calificacion === null || data.calificacion === undefined) ? '—' : data.calificacion }}
+        <span v-if="data.calificacion === null || data.calificacion === undefined" class="text-neutral-400 dark:text-zinc-500">—</span>
+        <!-- Barrita con marca en 80 (aprobatoria): verde si acredita y roja si no -->
+        <div v-else class="flex items-center gap-2" v-tooltip.top="'Aprobatoria: 80'">
+          <b class="w-7 tabular-nums">{{ data.calificacion }}</b>
+          <div class="relative w-16 h-1.5 rounded-full bg-neutral-200 dark:bg-zinc-700">
+            <div
+              class="h-full rounded-full"
+              :class="!data.clase?.calificada ? 'bg-neutral-400 dark:bg-zinc-500' : data.aprobado ? 'bg-green-600 dark:bg-green-400' : 'bg-red-600 dark:bg-red-400'"
+              :style="{ width: `${Math.min(100, Math.max(0, Number(data.calificacion)))}%` }"
+            ></div>
+            <div class="absolute left-[80%] -top-1 w-px h-3.5 bg-neutral-500 dark:bg-zinc-400" aria-hidden="true"></div>
+          </div>
+        </div>
       </template>
     </v-column>
     <v-column header="Estado" sortable>
@@ -185,7 +235,8 @@ const filters = ref({
 
     <v-column header="Comentarios" :style="{ width: '300px' }">
       <template #body="{ data }: { data: IClaseEmpleado }">
-        <v-textarea fluid v-model="data.comentarios" disabled />
+        <span v-if="data.comentarios" class="text-sm">{{ data.comentarios }}</span>
+        <span v-else class="text-neutral-400 dark:text-zinc-500">—</span>
       </template>
     </v-column>
 

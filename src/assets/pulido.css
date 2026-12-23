@@ -71,3 +71,24 @@ html:not(.app-dark) .p-datatable-hoverable .p-datatable-tbody > tr:not(.p-datata
 .app-dark .p-datatable-hoverable .p-datatable-tbody > tr:not(.p-datatable-row-selected):hover {
   background: rgba(142, 160, 240, 0.08);
 }
+
+/* Estados vacíos en todas las tablas: el mismo ícono en círculo azul tenue arriba del aviso de siempre.
+   Mientras carga (esqueleto) no se muestra. Las pantallas con texto propio usan EstadoVacio. */
+.p-datatable-empty-message > td:not(:has(.p-skeleton, .estado-vacio))::before {
+  content: '\e961';
+  font-family: 'primeicons';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0 auto 0.5rem;
+  border-radius: 9999px;
+  background: #eef1fc;
+  color: #283d98;
+  font-size: 1rem;
+}
+.app-dark .p-datatable-empty-message > td:not(:has(.p-skeleton, .estado-vacio))::before {
+  background: rgba(142, 160, 240, 0.14);
+  color: #8ea0f0;
+}
