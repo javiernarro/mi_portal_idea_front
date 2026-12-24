@@ -1,0 +1,31 @@
+name: Espejo institucional
+
+# Cada vez que se sube una rama al repositorio personal, su contenido se copia a la misma rama
+# del repositorio institucional en un solo commit con el nombre de Javier.
+# Solo corre en el personal; en el institucional este archivo no hace nada.
+on:
+  push:
+    branches-ignore: [publicar-te5t, actas]
+
+concurrency:
+  group: espejo-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  espejo:
+    if: github.repository_owner == 'javiernarro' && github.event.deleted == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: personal
+          fetch-depth: 1
+      - name: Copiar al institucional
+        env:
+          DESTINO: ljaviernarro/${{ github.event.repository.name }}
+          LLAVE: ${{ secrets.ESPEJO_LLAVE }}
+          NOMBRE: ${{ secrets.ESPEJO_NOMBRE }}
+          CORREO: ${{ secrets.ESPEJO_CORREO }}
+          RAMA: ${{ github.ref_name }}
+          MENSAJE: ${{ github.event.head_commit.message }}
+        run: bash personal/.github/espejo.sh
