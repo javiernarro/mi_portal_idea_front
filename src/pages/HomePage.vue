@@ -9,6 +9,7 @@ import { verificarPermiso } from '@/guards/verificarPermiso'
 import TarjetaInicio from '@/components/inicio/components/TarjetaInicio.vue'
 import ListaProximas from '@/components/inicio/components/ListaProximas.vue'
 import AvisosInicio from '@/components/inicio/components/AvisosInicio.vue'
+import EfectoTemporada from '@/components/inicio/components/EfectoTemporada.vue'
 import { getMisDatos, getTablero } from '@/components/inicio/services/inicio'
 
 const conTablero = verificarPermiso('Inicio.Tablero')
@@ -117,10 +118,11 @@ const partesDona = computed(() => {
         aria-hidden="true"
         class="absolute -right-6 top-1/2 -translate-y-1/2 h-[150%] max-w-none opacity-[0.12] pointer-events-none select-none hidden sm:block"
       />
-      <h1 class="relative text-3xl! font-bold! m-0! text-white!">
+      <EfectoTemporada />
+      <h1 class="relative z-[2] text-3xl! font-bold! m-0! text-white!">
         Bienvenido<span v-if="nombre" class="text-3xl! font-bold">, {{ nombre }}</span>
       </h1>
-      <p class="relative m-0 mt-1 text-white/85 first-letter:uppercase">Centro de Entrenamiento Komatsu · {{ hoy }}</p>
+      <p class="relative z-[2] m-0 mt-1 text-white/85 first-letter:uppercase">Centro de Entrenamiento Komatsu · {{ hoy }}</p>
     </section>
 
     <p v-if="fallo" class="m-0 text-sm! text-neutral-600 dark:text-zinc-300 bg-white dark:bg-zinc-800 rounded-xl px-5 py-4">
