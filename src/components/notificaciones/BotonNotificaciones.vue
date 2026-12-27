@@ -95,6 +95,12 @@ const ir = (n: INotificacion) => {
 
 // "hace 2 horas" en la última semana; antes, la fecha ("12-sep-2026")
 const hace = (f: string) => fechaNotificacion(f)
+
+// Javier (27-dic-2026): "Pendiente" solo cuando la persona tiene algo que hacer. El aviso de una capacitación
+// nueva es informativo para quien no puede inscribir personal (CONSULTA, técnico): ese va al calendario.
+const pideAccion = (n: INotificacion) =>
+  !!n.fija &&
+  !(['cursos.lugares', 'cursos.pocos'].includes(n.tipo) && !n.enlace?.startsWith('/lista-alumnos'))
 </script>
 
 <template>
@@ -150,7 +156,7 @@ const hace = (f: string) => fechaNotificacion(f)
                 <span class="text-sm font-medium text-neutral-800 dark:text-zinc-100">{{
                   n.titulo
                 }}</span>
-                <v-tag v-if="n.fija" value="Pendiente" severity="warn" class="text-xs" />
+                <v-tag v-if="pideAccion(n)" value="Pendiente" severity="warn" class="text-xs" />
               </span>
               <span class="text-sm text-neutral-600 dark:text-zinc-300">{{ n.mensaje }}</span>
               <span v-if="!n.fija" class="text-xs text-neutral-400 dark:text-zinc-500">{{

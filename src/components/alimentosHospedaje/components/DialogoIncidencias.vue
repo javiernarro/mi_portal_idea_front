@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 // Incidencias de un dormitorio (Javier, 9-dic-2026): del dormitorio completo, de una cama o de la regadera
 // (solo VIP). Se cierran como resueltas o no resueltas, siempre con justificación; todo queda en bitácora.
@@ -115,7 +116,7 @@ const fecha = (v: string | null) => (v ? v.slice(0, 16).replace('T', ' ') : '')
       responsiveLayout="scroll"
       :loading="isLoading"
       paginator
-      :rows="10"
+      :rows="FILAS_POR_PAGINA" :rowsPerPageOptions="OPCIONES_FILAS"
     >
       <template #empty><EsqueletoTabla v-if="isLoading" /><template v-else>Sin incidencias registradas.</template></template>
       <v-column header="Dónde">

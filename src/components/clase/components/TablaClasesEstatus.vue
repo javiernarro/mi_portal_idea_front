@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 // Lista de una pestaña de Capacitaciones (Javier, 22-dic-2026). El servidor filtra y pagina, y solo manda las
 // columnas de la tabla (revisión te5t: antes se pedían todas las clases y se filtraban aquí, tardaba ~4 s).
@@ -14,7 +15,7 @@ export type Pestana = 'pendientes' | 'enCurso' | 'porCalificar' | 'finalizadas'
 const props = defineProps<{ pestana: Pestana }>()
 
 const pagina = ref(0)
-const tamano = ref(15)
+const tamano = ref(FILAS_POR_PAGINA)
 
 // Empieza con "getClases" para que se actualice junto con el calendario al crear, modificar o eliminar
 const { data, isLoading } = useQuery({
@@ -69,7 +70,7 @@ const calificar = (id: number) => router.push({ name: 'calificar-clase', params:
     size="small"
     paginator
     :rows="tamano"
-    :rowsPerPageOptions="[15, 30, 50]"
+    :rowsPerPageOptions="OPCIONES_FILAS"
     rowHover
     class="cursor-pointer"
     @page="alPaginar"

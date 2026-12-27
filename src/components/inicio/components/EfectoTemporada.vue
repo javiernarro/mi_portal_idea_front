@@ -2,28 +2,25 @@
 // Efecto de temporada en la bienvenida de Inicio (Javier, 24-dic-2026): nieve, año nuevo, Día de la Bandera,
 // seguridad, Día de las Madres, Día del Maestro, fiestas patrias, Halloween y Día de Muertos.
 // Se repite solo cada año en las mismas fechas, sin calendario que mantener, y sale ENCENDIDO para todos.
-// Va detrás del texto. El ícono de la esquina lo apaga o lo enciende; la elección se recuerda en el navegador
-// solo para esa temporada de ese año: el año siguiente vuelve a salir encendido. Con "Reducir movimiento" en
-// el equipo empieza apagado (accesibilidad) y se puede encender con el ícono.
+// Va detrás del texto. El ícono de la esquina lo apaga o lo enciende solo durante la sesión: al volver a
+// iniciar sesión sale encendido (Javier, 27-dic-2026). Con "Reducir movimiento" en el equipo empieza apagado
+// (accesibilidad) y se puede encender con el ícono.
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { iniciarEfecto } from '../efectos/motor'
-import { nombreTemporada, temporadaDe, temporadaForzada } from '../efectos/temporadas'
+import {
+  guardarEfecto,
+  leerEfectoGuardado,
+  nombreTemporada,
+  temporadaDe,
+  temporadaForzada,
+} from '../efectos/temporadas'
 
 const id = temporadaForzada(window.location.search) ?? temporadaDe(new Date())
 const lienzo = ref<HTMLCanvasElement | null>(null)
-const CLAVE = 'inicioEfectoTemporada'
-
-const leer = (): string | null => {
-  try {
-    return localStorage.getItem(CLAVE)
-  } catch {
-    return null
-  }
-}
 const quieto = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
 // Se guarda "apagado:<temporada>:<año>" o "encendido:<temporada>:<año>"; otra temporada u otro año = encendido
 const marca = `${id}:${new Date().getFullYear()}`
-const guardado = leer()
+const guardado = leerEfectoGuardado()
 const encendido = ref(
   id
     ? guardado === `apagado:${marca}`
@@ -48,11 +45,7 @@ const aplicar = () => {
 }
 const alternar = () => {
   encendido.value = !encendido.value
-  try {
-    localStorage.setItem(CLAVE, `${encendido.value ? 'encendido' : 'apagado'}:${marca}`)
-  } catch {
-    /* sin almacenamiento local: solo dura esta visita */
-  }
+  guardarEfecto(`${encendido.value ? 'encendido' : 'apagado'}:${marca}`)
 }
 watch(encendido, aplicar)
 onMounted(aplicar)

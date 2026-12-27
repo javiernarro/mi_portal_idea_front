@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 // "¿Te sirvió?" y dudas de los usuarios sobre cada video (Javier, 16-dic-2026). Se muestran como texto.
 import { useQuery } from '@tanstack/vue-query'
@@ -28,8 +29,8 @@ const atender = async (o: Opinion) => {
     v-model:filters="filters"
     :globalFilterFields="['nombre', 'numero', 'perfil', 'video', 'duda']"
     paginator
-    :rows="20"
-    :rowsPerPageOptions="[20, 40, 60]"
+    :rows="FILAS_POR_PAGINA"
+    :rowsPerPageOptions="OPCIONES_FILAS"
   >
     <template #header>
       <v-iconfield>

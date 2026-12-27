@@ -12,6 +12,7 @@ import { computed } from 'vue'
 import { pregunta } from '@/helper/mensajes'
 import { aplicarTemaDelUsuario, restablecerTemaClaro } from '@/composables/useModoOscuro'
 import { mostrarPantallaEntrada, ocultarPantallaEntrada } from '@/helper/pantallaEntrada'
+import { olvidarEfectoTemporada } from '@/components/inicio/efectos/temporadas'
 
 const useAuth = () => {
   const authStore = useAuthStore()
@@ -39,6 +40,8 @@ const useAuth = () => {
         life: 3000,
       })
       guardarSesion(payload)
+      // Animación de temporada de Inicio: encendida en cada inicio de sesión (Javier, 27-dic-2026)
+      olvidarEfectoTemporada()
       // Tutoriales (22-dic-2026): el estado de tutoriales viene de GET /sesion
       if (!payload.debeCambiarPassword) await refrescarSesion()
       aplicarTemaDelUsuario()

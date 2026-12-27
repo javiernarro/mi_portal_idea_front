@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 // Avisos y noticias de Inicio (Javier, 22-dic-2026). El texto se muestra como texto, nunca como HTML.
 import { computed, ref } from 'vue'
@@ -210,7 +211,7 @@ const SEVERIDAD: Record<string, string> = { 'Se muestra': 'success', Programado:
       <div class="flex justify-end">
         <v-button icon="pi pi-plus" label="Nuevo aviso" size="small" @click="nuevo" />
       </div>
-      <v-datatable :value="todos ?? []" :loading="cargandoTodos" size="small" paginator :rows="8" dataKey="id">
+      <v-datatable :value="todos ?? []" :loading="cargandoTodos" size="small" paginator :rows="FILAS_POR_PAGINA" :rowsPerPageOptions="OPCIONES_FILAS" dataKey="id">
         <template #empty><EsqueletoTabla v-if="cargandoTodos" :renglones="4" /><template v-else>Todavía no hay avisos.</template></template>
         <v-column field="titulo" header="Título" />
         <v-column header="Vigencia">

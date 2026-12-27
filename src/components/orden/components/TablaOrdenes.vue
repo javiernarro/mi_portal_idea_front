@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import { verificarPermiso } from '@/guards/verificarPermiso'
 import useEliminar from '../composables/useEliminar'
@@ -25,8 +26,8 @@ const { empresas, buscarEmpresa } = useEmpresasPorNombre()
     v-model:filters="filters"
     :globalFilterFields="['referencia']"
     paginator
-    :rows="20"
-    :rowsPerPageOptions="[20, 40, 60]"
+    :rows="FILAS_POR_PAGINA"
+    :rowsPerPageOptions="OPCIONES_FILAS"
     :loading="isLoading"
   >
     <template #header>

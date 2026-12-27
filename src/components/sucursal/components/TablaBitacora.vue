@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import { useRoute } from 'vue-router'
 import useBitacora from '../composables/useBitacora'
@@ -16,8 +17,8 @@ const { data: bitacora, isLoading: obteniendo } = useBitacora(+params.id!)
     class="p-datatable-sm"
     responsiveLayout="scroll"
     paginator
-    :rows="10"
-    :rowsPerPageOptions="[5, 10, 20, 50]"
+    :rows="FILAS_POR_PAGINA"
+    :rowsPerPageOptions="OPCIONES_FILAS"
     :loading="obteniendo"
   >
     <template #empty>

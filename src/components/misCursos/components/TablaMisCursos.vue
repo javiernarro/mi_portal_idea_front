@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import type { IClaseEmpleado } from '@/components/clase/interfaces/clase_empleado'
 import type { PropsTabla } from '../interface/propsTabla'
@@ -162,8 +163,8 @@ const filters = ref({
     v-model:filters="filters"
     :globalFilterFields="['clase.curso.nombre']"
     paginator
-    :rows="10"
-    :rowsPerPageOptions="[5, 10, 20, 50]"
+    :rows="FILAS_POR_PAGINA"
+    :rowsPerPageOptions="OPCIONES_FILAS"
     :loading="cargando"
   >
     <template #header>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 // Activación y exentos (Javier, 22-dic-2026). Nada se bloquea hasta que se calculan y guardan los exentos
 // y se activan los tutoriales; aplican desde la fecha indicada (4-ene-2027).
@@ -188,8 +189,8 @@ const fechaCorta = (f?: string | null) => (f ? moment(f).format('DD/MM/YYYY HH:m
           class="p-datatable-sm mt-3"
           responsiveLayout="scroll"
           paginator
-          :rows="20"
-          :rowsPerPageOptions="[20, 40, 60]"
+          :rows="FILAS_POR_PAGINA"
+          :rowsPerPageOptions="OPCIONES_FILAS"
         >
           <template #empty> No se encontraron datos. </template>
           <v-column selectionMode="multiple" />
@@ -230,8 +231,8 @@ const fechaCorta = (f?: string | null) => (f ? moment(f).format('DD/MM/YYYY HH:m
         v-model:filters="filtroExentos"
         :globalFilterFields="['numero', 'nombre', 'perfil', 'motivo']"
         paginator
-        :rows="20"
-        :rowsPerPageOptions="[20, 40, 60]"
+        :rows="FILAS_POR_PAGINA"
+        :rowsPerPageOptions="OPCIONES_FILAS"
       >
         <template #header>
           <div class="grid grid-cols-12 gap-3 items-end">

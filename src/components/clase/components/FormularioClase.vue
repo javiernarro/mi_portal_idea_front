@@ -25,7 +25,10 @@ import type { Props } from '../interfaces/props'
 import { verificarPermiso } from '@/guards/verificarPermiso'
 import { useAgentesActivos } from '@/components/agente/composables/useAgentes'
 
-const { clase, guardar } = defineProps<Props>()
+const { clase, guardar, ver } = defineProps<Props>()
+const puedeGuardar = computed(
+  () => (clase?.estatus === 'pendiente' || clase?.estatus === undefined) && ver === false,
+)
 const { empresas, buscarEmpresa } = useEmpresasPorNombre()
 const { tipoClase, tipoCurso, tieneOrden, division } = useDatos()
 const { ubicaciones } = useUbicaciones()
@@ -735,10 +738,11 @@ onMounted(() => {
     </section>
 
     <div class="flex justify-end gap-3">
+      <!-- Javier (27-dic-2026): si solo se consulta (no hay Guardar), el botón dice "Cerrar" -->
       <v-button
         icon="pi pi-times"
-        label="Cancelar"
-        severity="danger"
+        :label="puedeGuardar ? 'Cancelar' : 'Cerrar'"
+        :severity="puedeGuardar ? 'danger' : 'secondary'"
         size="small"
         text
         @click="cancelar"
@@ -750,7 +754,7 @@ onMounted(() => {
         size="small"
         type="submit"
         :loading="pendiente"
-        v-if="(clase?.estatus === 'pendiente' || clase?.estatus === undefined) && ver === false"
+        v-if="puedeGuardar"
       />
     </div>
   </form>

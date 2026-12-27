@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import { verificarPermiso } from '@/guards/verificarPermiso'
@@ -23,8 +24,8 @@ const { eliminar } = useEliminar()
     v-model:filters="filters"
     :globalFilterFields="['clave', 'nombre']"
     paginator
-    :rows="20"
-    :rowsPerPageOptions="[20, 40, 60]"
+    :rows="FILAS_POR_PAGINA"
+    :rowsPerPageOptions="OPCIONES_FILAS"
     :loading="obteniendo"
   >
     <template #header>

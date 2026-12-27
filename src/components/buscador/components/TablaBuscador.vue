@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 // Buscador de capacitaciones (Javier, 9-dic-2026): búsqueda sencilla arriba y búsqueda avanzada en ventana.
 // Mismo diseño que las tablas de Empleados y Consulta Re-Cat.
@@ -97,6 +98,9 @@ const recortado = computed(() => !!resultado.value && resultado.value.total > re
 // Javier (22-dic-2026): "pendiente" se muestra como "Programado"
 const estatusTexto = (estatus: string) =>
   estatus === 'pendiente' ? 'Programado' : estatus ? estatus[0]!.toUpperCase() + estatus.slice(1) : ''
+// Javier (27-dic-2026): mismos colores que el semáforo de Capacitaciones
+const severidadEstatus = (estatus: string) =>
+  estatus === 'pendiente' ? 'info' : estatus === 'en curso' ? 'warn' : estatus === 'finalizada' ? 'success' : 'secondary'
 const severidadEstado = (estado: string) =>
   estado === 'Acreditado' ? 'success' : estado === 'No acreditado' ? 'danger' : 'secondary'
 
@@ -226,8 +230,8 @@ const verEnCalendario = (fila: { fechaInicio: string }) =>
     responsiveLayout="scroll"
     rowHover
     paginator
-    :rows="20"
-    :rowsPerPageOptions="[20, 40, 60]"
+    :rows="FILAS_POR_PAGINA"
+    :rowsPerPageOptions="OPCIONES_FILAS"
     :loading="cargando"
   >
     <template #empty>
@@ -239,7 +243,7 @@ const verEnCalendario = (fila: { fechaInicio: string }) =>
     <v-column field="fechaInicio" header="Fecha" sortable />
     <v-column field="estatus" header="Progreso" sortable>
       <template #body="{ data }: { data: IFilaCapacitacion }">
-        <v-tag :value="estatusTexto(data.estatus)" severity="info" class="w-full" />
+        <v-tag :value="estatusTexto(data.estatus)" :severity="severidadEstatus(data.estatus)" class="w-full" />
       </template>
     </v-column>
     <v-column field="instructor" header="Instructor" sortable />
@@ -270,8 +274,8 @@ const verEnCalendario = (fila: { fechaInicio: string }) =>
     responsiveLayout="scroll"
     rowHover
     paginator
-    :rows="20"
-    :rowsPerPageOptions="[20, 40, 60]"
+    :rows="FILAS_POR_PAGINA"
+    :rowsPerPageOptions="OPCIONES_FILAS"
     :loading="cargando"
   >
     <template #empty>
@@ -284,7 +288,7 @@ const verEnCalendario = (fila: { fechaInicio: string }) =>
     <v-column field="fechaInicio" header="Fecha" sortable />
     <v-column field="estatus" header="Progreso" sortable>
       <template #body="{ data }: { data: IFilaPersona }">
-        <v-tag :value="estatusTexto(data.estatus)" severity="info" class="w-full" />
+        <v-tag :value="estatusTexto(data.estatus)" :severity="severidadEstatus(data.estatus)" class="w-full" />
       </template>
     </v-column>
     <v-column field="calificacion" header="Calificación" sortable />

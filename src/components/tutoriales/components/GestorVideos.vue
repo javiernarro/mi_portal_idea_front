@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 // Gestor de videos de tutoriales (permiso Tutoriales.Administrar, Javier 22-dic-2026): carga del MP4,
 // clasificador por perfil, capítulos, subtítulos, novedad y banco de preguntas.
@@ -388,8 +389,8 @@ const alCerrarPreguntas = () => {
     v-model:filters="filters"
     :globalFilterFields="['titulo', 'perfilesTexto', 'permisoRequerido']"
     paginator
-    :rows="20"
-    :rowsPerPageOptions="[20, 40, 60]"
+    :rows="FILAS_POR_PAGINA"
+    :rowsPerPageOptions="OPCIONES_FILAS"
     :loading="isLoading"
     dataKey="id"
   >

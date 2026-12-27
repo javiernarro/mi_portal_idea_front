@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 // Reporte de auditoría de tutoriales (permiso Tutoriales.Reporte, Javier 22-dic-2026)
 import { computed, ref } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
@@ -153,8 +154,8 @@ const verDetalle = async (p: FilaReportePersona) => {
         responsiveLayout="scroll"
         rowHover
         paginator
-        :rows="20"
-        :rowsPerPageOptions="[20, 40, 60]"
+        :rows="FILAS_POR_PAGINA"
+        :rowsPerPageOptions="OPCIONES_FILAS"
       >
         <template #header>
           <div class="grid grid-cols-12 gap-4">
@@ -320,8 +321,8 @@ const verDetalle = async (p: FilaReportePersona) => {
         responsiveLayout="scroll"
         rowHover
         paginator
-        :rows="20"
-        :rowsPerPageOptions="[20, 40, 60]"
+        :rows="FILAS_POR_PAGINA"
+        :rowsPerPageOptions="OPCIONES_FILAS"
       >
         <template #empty> No se encontraron datos. </template>
         <v-column field="pregunta" header="Pregunta" sortable />

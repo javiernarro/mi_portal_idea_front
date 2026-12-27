@@ -54,3 +54,34 @@ export function temporadaForzada(busqueda: string): IdTemporada | null {
 
 export const nombreTemporada = (id: IdTemporada) =>
   TEMPORADAS.find((t) => t.id === id)?.nombre ?? ''
+
+// Javier (27-dic-2026): la animación sale encendida en cada inicio de sesión. Si la persona la apaga, solo
+// dura esa sesión (en esta pestaña); al volver a iniciar sesión, o al abrir de nuevo el navegador, sale encendida.
+export const CLAVE_EFECTO = 'inicioEfectoTemporada'
+
+export const leerEfectoGuardado = (): string | null => {
+  try {
+    return sessionStorage.getItem(CLAVE_EFECTO)
+  } catch {
+    return null
+  }
+}
+
+export const guardarEfecto = (valor: string) => {
+  try {
+    sessionStorage.setItem(CLAVE_EFECTO, valor)
+  } catch {
+    /* sin almacenamiento: solo dura esta visita */
+  }
+}
+
+/** Al iniciar sesión: la animación vuelve a salir encendida. También limpia lo que se guardaba antes para siempre. */
+export const olvidarEfectoTemporada = () => {
+  for (const almacen of [() => sessionStorage, () => localStorage]) {
+    try {
+      almacen().removeItem(CLAVE_EFECTO)
+    } catch {
+      /* sin almacenamiento */
+    }
+  }
+}

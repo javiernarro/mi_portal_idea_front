@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import type { DataTableFilterEvent } from 'primevue/datatable'
@@ -56,8 +57,8 @@ const exportCSV = () => {
     v-model:filters="filters"
     :globalFilterFields="['nombreCompleto', 'email', 'usuario', 'idUsuario']"
     paginator
-    :rows="20"
-    :rowsPerPageOptions="[20, 40, 60]"
+    :rows="FILAS_POR_PAGINA"
+    :rowsPerPageOptions="OPCIONES_FILAS"
     :loading="obteniendo"
     ref="dt"
     @filter="(e: DataTableFilterEvent) => (filtrados = e.filteredValue?.length ?? null)"

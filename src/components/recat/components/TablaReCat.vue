@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import { computed, ref } from 'vue'
 import type { ITecnicoReCat } from '../interfaces/recat'
@@ -44,8 +45,8 @@ const abrir = (t: ITecnicoReCat) => (empleadoId.value = t.id)
     responsiveLayout="scroll"
     rowHover
     paginator
-    :rows="20"
-    :rowsPerPageOptions="[20, 40, 60]"
+    :rows="FILAS_POR_PAGINA"
+    :rowsPerPageOptions="OPCIONES_FILAS"
     :loading="isLoading"
     sortField="nombre"
     :sortOrder="1"
