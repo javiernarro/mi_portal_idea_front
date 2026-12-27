@@ -84,3 +84,23 @@ export const observaciones = (title: string) => {
     })
   })
 }
+
+/** Pide la contraseña de la cuenta para confirmar una acción delicada; null si se cancela. */
+export const pedirPassword = async (title: string, text: string): Promise<string | null> => {
+  const r = await Swal.fire({
+    title,
+    text,
+    input: 'password',
+    inputAttributes: { autocomplete: 'current-password', autocapitalize: 'off', maxlength: '128' },
+    showCancelButton: true,
+    confirmButtonColor: '#283d98',
+    confirmButtonText: 'Confirmar',
+    cancelButtonColor: '#d33',
+    cancelButtonText: 'Cancelar',
+    preConfirm: (valor) => {
+      if (!valor) Swal.showValidationMessage('Escribe tu contraseña')
+      return valor
+    },
+  })
+  return r.isConfirmed && r.value ? String(r.value) : null
+}

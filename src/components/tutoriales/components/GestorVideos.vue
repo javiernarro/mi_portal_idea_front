@@ -7,7 +7,7 @@ import { computed, ref } from 'vue'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { FilterMatchMode } from '@primevue/core/api'
 import type { AxiosError } from 'axios'
-import { mensajeError, mensajeOk, pregunta } from '@/helper/mensajes'
+import { mensajeError, mensajeOk, pedirPassword, pregunta } from '@/helper/mensajes'
 import { avanzarPaso, iniciarPasos, terminarPasos } from '@/helper/pasos'
 import useDatos from '@/composables/useDatos'
 import ReproductorTutorial from './ReproductorTutorial.vue'
@@ -20,7 +20,9 @@ import {
   postVideo,
   putVideo,
   subirSubtitulos,
+  revisarVideo,
   subirVideo,
+  TEXTO_LIMITES_VIDEO,
   type Capitulo,
   type DatosVideo,
   type VideoGestion,
@@ -148,21 +150,26 @@ const quitarCapitulo = (i: number) => form.value.renglones.splice(i, 1)
 // Video en el mismo paso (Refero 6.3.3): se elige aquí y se sube al guardar con los pasos de siempre
 const mp4Form = ref<File | null>(null)
 const arrastrando = ref(false)
-const validarMp4 = (archivo?: File | null) => {
+const validarMp4 = async (archivo?: File | null) => {
   if (!archivo) return null
-  if (!/\.mp4$/i.test(archivo.name)) return (mensajeError('Elige un video .MP4.'), null)
-  if (archivo.size > 600 * 1024 * 1024) return (mensajeError('El video pasa de 600 MB.'), null)
+  const problema = await revisarVideo(archivo)
+  if (problema) return (mensajeError(problema), null)
   return archivo
 }
-const elegirMp4Form = (e: Event) => {
+const elegirMp4Form = async (e: Event) => {
   const input = e.target as HTMLInputElement
-  mp4Form.value = validarMp4(input.files?.[0]) ?? mp4Form.value
+  const archivo = input.files?.[0]
   input.value = ''
+  mp4Form.value = (await validarMp4(archivo)) ?? mp4Form.value
 }
-const soltarMp4 = (e: DragEvent) => {
+const soltarMp4 = async (e: DragEvent) => {
   arrastrando.value = false
-  mp4Form.value = validarMp4(e.dataTransfer?.files?.[0]) ?? mp4Form.value
+  mp4Form.value = (await validarMp4(e.dataTransfer?.files?.[0])) ?? mp4Form.value
 }
+
+/** Contraseña de la cuenta antes de subir cada video (Javier, 26-dic-2026). */
+const passwordParaSubir = () =>
+  pedirPassword('Confirma con tu contraseña', 'Por seguridad, cada video que subas se confirma con la contraseña de tu cuenta.')
 
 const nuevo = () => {
   form.value = vacio()
@@ -210,6 +217,9 @@ const errores = computed(() => {
 const guardar = async () => {
   intentoGuardar.value = true
   if (Object.keys(errores.value).length) return
+  // Con video elegido se pide la contraseña antes de guardar nada; si se cancela, no se guarda.
+  const password = mp4Form.value ? await passwordParaSubir() : null
+  if (mp4Form.value && !password) return
   guardando.value = true
   const f = form.value
   const datos: DatosVideo = {
@@ -235,7 +245,7 @@ const guardar = async () => {
         ['Enviando el video al servidor', 'Preparando el video protegido'],
         datos.titulo,
       )
-      await subirVideo(id, mp4Form.value, (p) => avanzarPaso(0, '', p))
+      await subirVideo(id, mp4Form.value, password!, (p) => avanzarPaso(0, '', p))
       avanzarPaso(1)
       terminarPasos()
     }
@@ -291,13 +301,8 @@ const abrirArchivos = (v: VideoGestion) => {
   selectorMp4.value++
   selectorSub.value++
 }
-const elegirMp4 = (e: { files: File[] }) => {
-  const archivo = e.files?.[0]
-  mp4.value = null
-  if (!archivo) return
-  if (!/\.mp4$/i.test(archivo.name)) return mensajeError('Elige un video .MP4.')
-  if (archivo.size > 600 * 1024 * 1024) return mensajeError('El video pasa de 600 MB.')
-  mp4.value = archivo
+const elegirMp4 = async (e: { files: File[] }) => {
+  mp4.value = await validarMp4(e.files?.[0])
 }
 const elegirSubtitulos = (e: { files: File[] }) => {
   const archivo = e.files?.[0]
@@ -311,6 +316,8 @@ const elegirSubtitulos = (e: { files: File[] }) => {
 const guardarArchivos = async () => {
   const v = archivosDe.value
   if (!v || (!mp4.value && !subtitulos.value)) return
+  const password = mp4.value ? await passwordParaSubir() : null
+  if (mp4.value && !password) return
   subiendo.value = true
   try {
     if (mp4.value) {
@@ -319,7 +326,7 @@ const guardarArchivos = async () => {
         ['Enviando el video al servidor', 'Preparando el video protegido'],
         v.titulo,
       )
-      await subirVideo(v.id, mp4.value, (p) => avanzarPaso(0, '', p))
+      await subirVideo(v.id, mp4.value, password!, (p) => avanzarPaso(0, '', p))
       avanzarPaso(1)
     }
     if (subtitulos.value) await subirSubtitulos(v.id, subtitulos.value)
@@ -707,7 +714,7 @@ const alCerrarPreguntas = () => {
                   : 'Arrastra el video aquí o da clic'
               }}</span>
               <span class="text-xs! text-neutral-500 dark:text-zinc-400"
-                >MP4 de máximo 600 MB · se cifra al guardar</span
+                >{{ TEXTO_LIMITES_VIDEO }} · se cifra al guardar</span
               >
             </template>
           </label>
@@ -781,7 +788,7 @@ const alCerrarPreguntas = () => {
   >
     <div v-if="archivosDe" class="grid grid-cols-1 gap-3">
       <div>
-        <label>Video MP4 (máximo 600 MB)</label>
+        <label>Video ({{ TEXTO_LIMITES_VIDEO }})</label>
         <p v-if="archivosDe.tieneArchivo" class="m-0 text-sm">
           Actual: {{ formato(archivosDe.duracionSeg) }} · {{ mb(archivosDe.tamanoBytes) }}. Si subes
           otro, lo reemplaza.

@@ -132,10 +132,49 @@ export const postVideo = async (d: DatosVideo) => (await api_mi_portal.post<{ id
 export const putVideo = async (id: number, d: DatosVideo) => (await api_mi_portal.put(`/tutoriales/gestion/videos/${id}`, d)).data
 export const deleteVideo = async (id: number) => (await api_mi_portal.delete(`/tutoriales/gestion/videos/${id}`)).data
 
-/** Sube el MP4 en partes de 8 MB (nginx y el servidor no reciben archivos tan grandes de una vez). */
-export const subirVideo = async (id: number, archivo: File, alAvanzar: (porcentaje: number) => void) => {
+// Límites de los videos (Javier, 26-dic-2026). El servidor los vuelve a revisar: esto solo evita subir de balde.
+export const MAX_VIDEO_BYTES = 1024 * 1024 * 1024
+export const MAX_DURACION_MIN = 20
+export const TEXTO_LIMITES_VIDEO = 'MP4 H.264 + AAC, máximo 1 GB y 20 minutos'
+
+/** Duración del video leída por el navegador (sin subirlo); null si no se puede leer. */
+const duracionLocal = (archivo: File) =>
+  new Promise<number | null>((resolve) => {
+    const url = URL.createObjectURL(archivo)
+    const v = document.createElement('video')
+    const fin = (d: number | null) => {
+      URL.revokeObjectURL(url)
+      resolve(d)
+    }
+    v.preload = 'metadata'
+    v.onloadedmetadata = () => fin(Number.isFinite(v.duration) ? v.duration : null)
+    v.onerror = () => fin(null)
+    v.src = url
+  })
+
+/** Mensaje si el video no se puede subir, o null si está bien. */
+export const revisarVideo = async (archivo: File) => {
+  if (!/\.mp4$/i.test(archivo.name)) return 'Elige un video .MP4 (H.264 + AAC).'
+  if (archivo.size > MAX_VIDEO_BYTES) return 'El video pesa más de 1 GB, el máximo por video.'
+  const d = await duracionLocal(archivo)
+  if (d !== null && d > MAX_DURACION_MIN * 60)
+    return `El video dura más de ${MAX_DURACION_MIN} minutos. Pártelo en videos más cortos.`
+  return null
+}
+
+/**
+ * Sube el MP4 en partes de 8 MB (nginx y el servidor no reciben archivos tan grandes de una vez).
+ * Pide la contraseña de la cuenta en cada video; el servidor la revisa antes de recibir la primera parte.
+ */
+export const subirVideo = async (
+  id: number,
+  archivo: File,
+  password: string,
+  alAvanzar: (porcentaje: number) => void,
+) => {
   const { data } = await api_mi_portal.post<{ cargaId: number; tamanoParte: number }>(`/tutoriales/gestion/videos/${id}/carga`, {
     tamano: archivo.size,
+    password,
   })
   const partes = Math.ceil(archivo.size / data.tamanoParte)
   for (let i = 0; i < partes; i++) {
