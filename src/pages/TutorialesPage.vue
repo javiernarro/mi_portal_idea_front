@@ -1,11 +1,12 @@
 <script setup lang="ts">
 // Mis tutoriales (Javier, 22-dic-2026): inducción obligatoria del perfil, novedades y evaluación.
+// 27-dic-2026 (Javier): sin banner; indicadores en una franja; videos, capítulos y evaluación en una
+// sola columna lateral; al evaluar, el video se hace pequeño y se puede consultar; ¿Te sirvió? al terminar.
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import NavBar from '@/layout/NavBar.vue'
 import TarjetaInicio from '@/components/inicio/components/TarjetaInicio.vue'
-import { leerSesion } from '@/helper/sesionLocal'
 import { refrescarSesion } from '@/helper/sesionLocal'
 import { mensajeError, mensajeOk } from '@/helper/mensajes'
 import ReproductorTutorial from '@/components/tutoriales/components/ReproductorTutorial.vue'
@@ -60,16 +61,66 @@ const novedadPorEvaluar = computed(
 
 const alCompletar = () => void refetch()
 
+// ---------- Evaluación: se abre desde el renglón al final de los capítulos ----------
+const evaluando = ref<{ tipo: 'INDUCCION' | 'NOVEDAD'; videoId?: number } | null>(null)
+// Cambia al reprobar: el servidor reinicia el avance y el reproductor debe empezar de nuevo
+const vuelta = ref(0)
+const renglonEvaluacion = computed(() => {
+  const v = elegido.value
+  if (!v) return null
+  if (v.esNovedad) {
+    if (v.novedadAprobada) return { estado: 'aprobada' as const, texto: 'Aprobada' }
+    if (novedadPorEvaluar.value) return { estado: 'lista' as const, texto: 'Lista para contestar' }
+    if (v.pendiente && !v.completado)
+      return { estado: 'cerrada' as const, texto: 'Se abre al terminar el video' }
+    return null
+  }
+  if (!induccion.value.length) return null
+  if (data.value?.induccionAprobada) return { estado: 'aprobada' as const, texto: 'Aprobada' }
+  if (evaluacionInduccion.value) return { estado: 'lista' as const, texto: 'Lista para contestar' }
+  const faltan = induccion.value.length - vistos.value
+  return {
+    estado: 'cerrada' as const,
+    texto:
+      induccion.value.length === 1
+        ? 'Se abre al terminar el video'
+        : `Se abre al ver los ${induccion.value.length} videos (faltan ${faltan})`,
+  }
+})
+const comenzarEvaluacion = () => {
+  const v = elegido.value
+  if (!v || renglonEvaluacion.value?.estado !== 'lista') return
+  evaluando.value = v.esNovedad ? { tipo: 'NOVEDAD', videoId: v.id } : { tipo: 'INDUCCION' }
+}
+
 const alTerminarEvaluacion = async (r: ResultadoEvaluacion) => {
   await refrescarSesion()
   await refetch()
   queryClient.invalidateQueries()
-  if (r.aprobada) mensajeOk('Evaluación aprobada')
-  else if (r.repetir[0]) elegidoId.value = r.repetir[0].id
+  if (!r.aprobada && r.repetir[0]) elegidoId.value = r.repetir[0].id
 }
+const alCerrarEvaluacion = (r: ResultadoEvaluacion | null) => {
+  evaluando.value = null
+  if (r && !r.aprobada) vuelta.value++
+  if (r?.aprobada) mensajeOk('Evaluación aprobada')
+}
+
+// ---------- Capítulos en la columna lateral (el reproductor avisa dónde va) ----------
+const reproductor = ref<{ irA: (s: number) => void } | null>(null)
+const pos = ref({ actual: 0, permitidoHasta: 0 })
+watch(elegidoId, () => (pos.value = { actual: 0, permitidoHasta: 0 }))
+const capActual = computed(() => {
+  let i = -1
+  elegido.value?.capitulos.forEach((c, n) => {
+    if (pos.value.actual >= c.segundo) i = n
+  })
+  return i
+})
+const capCerrado = (seg: number) => seg > pos.value.permitidoHasta
 
 // ---------- ¿Te sirvió? / Tengo otra duda ----------
 const duda = ref('')
+const conDuda = ref(false)
 const enviandoOpinion = ref(false)
 const opinado = ref<Record<number, boolean>>({})
 const opinar = async (util: boolean | null) => {
@@ -79,6 +130,7 @@ const opinar = async (util: boolean | null) => {
     await postOpinion(elegido.value.id, util, duda.value.trim() || null)
     opinado.value[elegido.value.id] = true
     duda.value = ''
+    conDuda.value = false
     mensajeOk('¡Gracias! Tu comentario llegó al Administrador')
   } catch {
     mensajeError('No se pudo enviar tu comentario.')
@@ -106,10 +158,6 @@ const subtitulo = (v: MiVideo) => {
   return partes.join(' · ')
 }
 
-const nombre = computed(() => {
-  const d = leerSesion()?.data
-  return (d?.primerNombre ?? '').toLowerCase().replace(/(^|\s)\S/g, (l: string) => l.toUpperCase())
-})
 const listaVideos = computed(() => [
   ...induccion.value.map((v, i) => ({ ...v, numero: i + 1 })),
   ...novedades.value.map((v) => ({ ...v, numero: 0 })),
@@ -122,90 +170,91 @@ const irAInicio = () => router.push('/home')
   <NavBar titulo="Tutoriales" />
 
   <div class="flex flex-col gap-3">
-    <!-- Mismo banner que Inicio (Javier, 22-dic-2026: reutilizar los elementos que ya tiene el portal) -->
+    <!-- Indicadores en una franja (Javier, 27-dic-2026: sin banner y ocupando menos espacio) -->
     <section
-      class="mov-entrada relative overflow-hidden rounded-xl bg-[#283d98] text-white px-7 py-5 shadow-2xs"
-      aria-label="Tutoriales"
+      class="mov-entrada bg-white dark:bg-zinc-800 rounded-xl shadow-2xs px-4 py-2.5 flex flex-wrap items-center gap-x-6 gap-y-2"
+      aria-label="Tu avance"
     >
-      <img
-        src="/logo-idea-blanco.svg"
-        alt=""
-        aria-hidden="true"
-        class="absolute -right-6 top-1/2 -translate-y-1/2 h-[150%] max-w-none opacity-[0.12] pointer-events-none select-none hidden sm:block"
-      />
-      <h1 class="relative text-3xl! font-bold! m-0! text-white!">
-        Bienvenido<span v-if="nombre" class="text-3xl! font-bold">, {{ nombre }}</span>
-      </h1>
-      <p class="relative m-0 mt-1 text-white/85">
-        {{
-          bloqueado
-            ? 'Antes de usar el portal mira los videos de tu perfil y aprueba la evaluación. Si sales, al volver continúas donde te quedaste.'
-            : 'Tus videos de inducción y novedades quedan aquí por si tienes dudas.'
-        }}
-      </p>
-    </section>
-
-    <!-- Mismas tarjetas de indicadores que Inicio -->
-    <div v-if="isLoading" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <div v-for="i in 3" :key="i" class="bg-white dark:bg-zinc-800 rounded-xl p-5">
-        <v-skeleton width="50%" height="0.8rem" class="mb-3" />
-        <v-skeleton width="40%" height="2rem" class="mb-2" />
-        <v-skeleton width="70%" height="0.8rem" />
-      </div>
-    </div>
-    <div v-else class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-      <TarjetaInicio titulo="Inducción" :orden="1">
-        <div
-          class="text-4xl! font-bold tracking-tight text-[#283d98] dark:text-[#8ea0f0] leading-tight tabular-nums"
-        >
-          {{ vistos }} de {{ induccion.length }}
-        </div>
-        <div class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1">videos vistos</div>
-        <!-- Un segmento por video (Refero 6.4.2) -->
-        <div v-if="induccion.length" class="flex gap-1 mt-2" aria-hidden="true">
+      <template v-if="isLoading">
+        <v-skeleton v-for="i in 3" :key="i" width="10rem" height="1.4rem" />
+      </template>
+      <template v-else>
+        <div class="flex items-center gap-2">
           <span
-            v-for="v in induccion"
-            :key="v.id"
-            class="h-1 flex-1 rounded-full"
+            class="text-xs! font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400"
+            >Inducción</span
+          >
+          <b class="text-lg! text-[#283d98] dark:text-[#8ea0f0] tabular-nums"
+            >{{ vistos }} de {{ induccion.length }}</b
+          >
+          <span class="text-xs! text-neutral-500 dark:text-zinc-400">videos vistos</span>
+          <span v-if="induccion.length" class="flex gap-1 w-20" aria-hidden="true">
+            <span
+              v-for="v in induccion"
+              :key="v.id"
+              class="h-1 flex-1 rounded-full"
+              :class="
+                v.completado ? 'bg-[#283d98] dark:bg-[#8ea0f0]' : 'bg-neutral-200 dark:bg-zinc-700'
+              "
+            ></span>
+          </span>
+        </div>
+        <span
+          class="hidden sm:block h-6 w-px bg-neutral-200 dark:bg-zinc-700"
+          aria-hidden="true"
+        ></span>
+        <div class="flex items-center gap-2">
+          <span
+            class="text-xs! font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400"
+            >Novedades</span
+          >
+          <b class="text-lg! text-[#283d98] dark:text-[#8ea0f0] tabular-nums">{{
+            pendientesNovedad
+          }}</b>
+          <span class="text-xs! text-neutral-500 dark:text-zinc-400">obligatorias pendientes</span>
+        </div>
+        <span
+          class="hidden sm:block h-6 w-px bg-neutral-200 dark:bg-zinc-700"
+          aria-hidden="true"
+        ></span>
+        <div class="flex items-center gap-2">
+          <span
+            class="text-xs! font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400"
+            >Evaluación</span
+          >
+          <b
+            class="text-lg!"
             :class="
-              v.completado ? 'bg-[#283d98] dark:bg-[#8ea0f0]' : 'bg-neutral-200 dark:bg-zinc-700'
+              data?.induccionAprobada
+                ? 'text-green-600 dark:text-green-400'
+                : 'text-[#283d98] dark:text-[#8ea0f0]'
             "
-          ></span>
+            >{{
+              !induccion.length ? 'No aplica' : data?.induccionAprobada ? 'Aprobada' : 'Pendiente'
+            }}</b
+          >
+          <span v-if="induccion.length" class="text-xs! text-neutral-500 dark:text-zinc-400"
+            >se aprueba con 100</span
+          >
         </div>
-      </TarjetaInicio>
-      <TarjetaInicio titulo="Novedades" :orden="2">
-        <div
-          class="text-4xl! font-bold tracking-tight text-[#283d98] dark:text-[#8ea0f0] leading-tight tabular-nums"
-        >
-          {{ pendientesNovedad }}
-        </div>
-        <div class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1">obligatorias pendientes</div>
-      </TarjetaInicio>
-      <TarjetaInicio titulo="Evaluación" :orden="3">
-        <template v-if="data?.induccionAprobada" #acciones>
-          <v-button icon="pi pi-home" label="Ir a Inicio" size="small" @click="irAInicio" />
-        </template>
-        <div
-          class="text-4xl! font-bold tracking-tight leading-tight"
-          :class="
-            induccion.length && !data?.induccionAprobada && vistos < induccion.length
-              ? 'text-neutral-500 dark:text-zinc-400'
-              : 'text-[#283d98] dark:text-[#8ea0f0]'
-          "
-        >
-          {{ !induccion.length ? 'No aplica' : data?.induccionAprobada ? 'Aprobada' : 'Pendiente' }}
-        </div>
-        <div class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1">
-          {{
-            !induccion.length
-              ? 'tu perfil no tiene videos de inducción'
-              : !data?.induccionAprobada && vistos < induccion.length
-                ? `se abre al ver ${induccion.length === 1 ? 'el video' : `los ${induccion.length} videos`} · se aprueba con 100`
-                : 'se aprueba con 100'
-          }}
-        </div>
-      </TarjetaInicio>
-    </div>
+        <span class="flex-1"></span>
+        <v-button
+          v-if="data?.induccionAprobada"
+          icon="pi pi-home"
+          label="Ir a Inicio"
+          size="small"
+          @click="irAInicio"
+        />
+        <p v-if="bloqueado" class="basis-full m-0 text-xs! text-neutral-600 dark:text-zinc-300">
+          <i
+            class="pi pi-info-circle text-[#283d98] dark:text-[#8ea0f0] mr-1"
+            aria-hidden="true"
+          ></i>
+          Antes de usar el portal mira los videos de tu perfil y aprueba la evaluación. Si sales, al
+          volver continúas donde te quedaste.
+        </p>
+      </template>
+    </section>
 
     <TarjetaInicio v-if="!isLoading && !data?.videos.length" :orden="2">
       <p class="text-sm! text-neutral-500 dark:text-zinc-400 m-0 py-4">
@@ -213,23 +262,149 @@ const irAInicio = () => router.push('/home')
       </p>
     </TarjetaInicio>
 
-    <div v-else-if="!isLoading" class="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-3 items-start">
-      <!-- Lista con el mismo estilo que "Próximas capacitaciones" de Inicio -->
-      <TarjetaInicio titulo="Videos" :orden="2">
+    <div
+      v-else-if="!isLoading && elegido"
+      class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-3 items-start"
+    >
+      <!-- Video (y, al evaluar, video pequeño a un lado de las preguntas) -->
+      <TarjetaInicio :titulo="elegido.titulo" :orden="2">
+        <p v-if="elegido.descripcion" class="text-sm! text-neutral-500 dark:text-zinc-400 m-0 mb-3">
+          {{ elegido.descripcion }}
+        </p>
+        <div
+          class="grid gap-4 items-start"
+          :class="evaluando ? 'xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]' : 'grid-cols-1'"
+        >
+          <div class="min-w-0" :class="evaluando ? 'xl:sticky xl:top-3' : ''">
+            <ReproductorTutorial
+              ref="reproductor"
+              :key="`${elegido.id}-${vuelta}`"
+              :video="elegido"
+              capitulos-aparte
+              @completado="alCompletar"
+              @avance="(m: number) => alAvanzar(elegido!.id, m)"
+              @estado="(s) => (pos = s)"
+            >
+              <!-- ¿Te sirvió? en el momento en que termina el video (Javier, 27-dic-2026) -->
+              <template #final="{ repetir }">
+                <div class="w-full max-w-md grid gap-3 text-center">
+                  <template v-if="!opinado[elegido.id]">
+                    <p class="m-0 text-lg! font-semibold">¿Te sirvió este video?</p>
+                    <div class="flex justify-center gap-3">
+                      <v-button
+                        icon="pi pi-thumbs-up"
+                        label="Sí"
+                        size="small"
+                        severity="success"
+                        :disabled="enviandoOpinion"
+                        @click="opinar(true)"
+                      />
+                      <v-button
+                        icon="pi pi-thumbs-down"
+                        label="No"
+                        size="small"
+                        severity="danger"
+                        :disabled="enviandoOpinion"
+                        @click="opinar(false)"
+                      />
+                      <v-button
+                        icon="pi pi-question-circle"
+                        label="Tengo una duda"
+                        size="small"
+                        severity="secondary"
+                        :disabled="enviandoOpinion"
+                        @click="conDuda = !conDuda"
+                      />
+                    </div>
+                    <div v-if="conDuda" class="grid gap-2 text-left">
+                      <v-textarea
+                        :id="`duda-${elegido.id}`"
+                        v-model="duda"
+                        rows="2"
+                        maxlength="500"
+                        autoResize
+                        fluid
+                        placeholder="Escribe tu duda"
+                        aria-label="Tu duda"
+                      />
+                      <div class="flex justify-end">
+                        <v-button
+                          icon="pi pi-send"
+                          label="Enviar duda"
+                          size="small"
+                          :disabled="!duda.trim() || enviandoOpinion"
+                          @click="opinar(null)"
+                        />
+                      </div>
+                    </div>
+                  </template>
+                  <p v-else class="m-0">
+                    <i class="pi pi-check-circle text-green-400 mr-1"></i>¡Gracias! Tu comentario
+                    llegó al Administrador.
+                  </p>
+                  <div class="flex justify-center gap-3">
+                    <v-button
+                      icon="pi pi-replay"
+                      label="Ver de nuevo"
+                      size="small"
+                      text
+                      class="text-white!"
+                      @click="repetir"
+                    />
+                    <v-button
+                      v-if="renglonEvaluacion?.estado === 'lista' && !evaluando"
+                      icon="pi pi-check-square"
+                      label="Comenzar evaluación"
+                      size="small"
+                      @click="comenzarEvaluacion"
+                    />
+                  </div>
+                </div>
+              </template>
+            </ReproductorTutorial>
+          </div>
+          <div v-if="evaluando" class="min-w-0">
+            <div
+              class="text-xs! font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400 mb-2"
+            >
+              {{
+                evaluando.tipo === 'NOVEDAD'
+                  ? 'Preguntas de la novedad'
+                  : 'Evaluación de tu inducción'
+              }}
+            </div>
+            <p class="text-xs! text-neutral-500 dark:text-zinc-400 m-0 mb-3">
+              Si tienes duda, puedes regresar el video mientras contestas.
+            </p>
+            <EvaluacionTutorial
+              :key="`e${evaluando.tipo}${evaluando.videoId ?? ''}`"
+              :tipo="evaluando.tipo"
+              :video-id="evaluando.videoId"
+              :titulo="elegido.titulo"
+              auto-iniciar
+              @terminada="alTerminarEvaluacion"
+              @cerrar="alCerrarEvaluacion"
+            />
+          </div>
+        </div>
+      </TarjetaInicio>
+
+      <!-- Columna lateral: videos, capítulos y evaluación (Javier, 27-dic-2026: todo de un lado) -->
+      <TarjetaInicio titulo="Videos" :orden="3">
         <ul class="list-none p-0 m-0 divide-y divide-neutral-200 dark:divide-zinc-700">
           <li
             v-for="v in listaVideos"
             :key="v.id"
-            class="flex items-center gap-3 py-2.5 px-2 -mx-2 rounded-lg cursor-pointer group transition-colors duration-200"
+            class="flex items-center gap-3 py-2 px-2 -mx-2 rounded-lg cursor-pointer group transition-colors duration-200"
             :class="v.id === elegidoId ? 'bg-[#eef1fc] dark:bg-[#8ea0f0]/10' : ''"
             role="button"
             tabindex="0"
             :aria-current="v.id === elegidoId"
-            @click="elegidoId = v.id"
-            @keydown.enter="elegidoId = v.id"
+            @click="!evaluando && (elegidoId = v.id)"
+            @keydown.enter="!evaluando && (elegidoId = v.id)"
           >
             <div
-              class="w-8 h-8 shrink-0 rounded-full flex items-center justify-center text-sm! font-semibold transition-colors duration-200"
+              class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-xs! font-semibold transition-colors duration-200"
               :class="
                 v.id === elegidoId
                   ? 'bg-[#283d98] text-white dark:bg-[#8ea0f0] dark:text-zinc-900'
@@ -279,93 +454,113 @@ const irAInicio = () => router.push('/home')
             </span>
           </li>
         </ul>
-      </TarjetaInicio>
 
-      <div v-if="elegido" class="flex flex-col gap-3 min-w-0">
-        <TarjetaInicio :titulo="elegido.titulo" :orden="3">
-          <p
-            v-if="elegido.descripcion"
-            class="text-sm! text-neutral-500 dark:text-zinc-400 m-0 mb-3"
+        <template v-if="elegido.capitulos.length">
+          <div
+            class="text-xs! font-semibold uppercase tracking-wider text-neutral-500 dark:text-zinc-400 mt-4 mb-1"
           >
-            {{ elegido.descripcion }}
+            Capítulos
+          </div>
+          <ul class="list-none p-0 m-0 divide-y divide-neutral-200 dark:divide-zinc-700">
+            <li v-for="(c, n) in elegido.capitulos" :key="c.segundo">
+              <button
+                type="button"
+                class="w-full flex items-center gap-2 px-2 py-1.5 rounded-md text-left text-sm! transition-colors duration-200"
+                :class="[
+                  n === capActual ? 'bg-[#eef1fc] dark:bg-[#8ea0f0]/14 font-semibold' : '',
+                  capCerrado(c.segundo)
+                    ? 'text-neutral-400 dark:text-zinc-500 cursor-not-allowed'
+                    : 'hover:bg-neutral-100 dark:hover:bg-zinc-700',
+                ]"
+                :disabled="capCerrado(c.segundo)"
+                @click="reproductor?.irA(c.segundo)"
+              >
+                <i
+                  class="pi text-xs!"
+                  :class="
+                    n === capActual
+                      ? 'pi-play-circle text-[#283d98] dark:text-[#8ea0f0]'
+                      : capCerrado(c.segundo)
+                        ? 'pi-lock'
+                        : 'pi-check-circle text-green-600 dark:text-green-400'
+                  "
+                ></i>
+                <span class="tabular-nums text-neutral-500 dark:text-zinc-400 w-9">{{
+                  minSeg(c.segundo)
+                }}</span>
+                <span class="truncate">{{ c.titulo }}</span>
+              </button>
+            </li>
+          </ul>
+          <p class="text-xs! text-neutral-500 dark:text-zinc-400 mt-1 mb-0">
+            Los capítulos aún no vistos se desbloquean al llegar a ellos.
           </p>
-          <ReproductorTutorial
-            :key="elegido.id"
-            :video="elegido"
-            @completado="alCompletar"
-            @avance="(m: number) => alAvanzar(elegido!.id, m)"
-          />
-        </TarjetaInicio>
+        </template>
 
-        <!-- ¿Te sirvió? -->
-        <TarjetaInicio
-          v-if="elegido.completado && !opinado[elegido.id]"
-          titulo="¿Te sirvió este video?"
-          :orden="4"
+        <!-- Evaluación: el usuario sabe desde el inicio que al final hay preguntas -->
+        <div
+          v-if="renglonEvaluacion"
+          class="mt-3 flex items-center gap-2 rounded-lg px-3 py-2"
+          :class="
+            renglonEvaluacion.estado === 'lista'
+              ? 'bg-[#eef1fc] dark:bg-[#8ea0f0]/14'
+              : 'bg-neutral-100 dark:bg-zinc-700/50'
+          "
         >
-          <div class="grid grid-cols-1 gap-3">
-            <div class="flex gap-3">
-              <v-button
-                icon="pi pi-thumbs-up"
-                label="Si"
-                size="small"
-                severity="success"
-                :disabled="enviandoOpinion"
-                @click="opinar(true)"
-              />
-              <v-button
-                icon="pi pi-thumbs-down"
-                label="No"
-                size="small"
-                severity="danger"
-                :disabled="enviandoOpinion"
-                @click="opinar(false)"
-              />
-            </div>
-            <div>
-              <label :for="`duda-${elegido.id}`">¿Tienes otra duda? Escríbela aquí</label>
-              <v-textarea
-                :id="`duda-${elegido.id}`"
-                fluid
-                v-model="duda"
-                rows="2"
-                maxlength="500"
-                autoResize
-              />
-            </div>
-            <div class="flex justify-end">
-              <v-button
-                icon="pi pi-send"
-                label="Enviar duda"
-                size="small"
-                :disabled="!duda.trim() || enviandoOpinion"
-                @click="opinar(null)"
-              />
+          <i
+            class="pi"
+            :class="{
+              'pi-lock text-neutral-400 dark:text-zinc-500': renglonEvaluacion.estado === 'cerrada',
+              'pi-check-square text-[#283d98] dark:text-[#8ea0f0]':
+                renglonEvaluacion.estado === 'lista',
+              'pi-check-circle text-green-600 dark:text-green-400':
+                renglonEvaluacion.estado === 'aprobada',
+            }"
+            aria-hidden="true"
+          ></i>
+          <div class="min-w-0 flex-1">
+            <div class="text-sm! font-semibold text-neutral-800 dark:text-zinc-100">Evaluación</div>
+            <div class="text-xs! text-neutral-500 dark:text-zinc-400">
+              {{ evaluando ? 'En curso' : renglonEvaluacion.texto }} · se aprueba con 100
             </div>
           </div>
-        </TarjetaInicio>
-
-        <!-- Evaluación de la novedad elegida -->
-        <TarjetaInicio v-if="novedadPorEvaluar" titulo="Preguntas de la novedad" :orden="4">
-          <EvaluacionTutorial
-            :key="`n${elegido.id}`"
-            tipo="NOVEDAD"
-            :video-id="elegido.id"
-            :titulo="elegido.titulo"
-            @terminada="alTerminarEvaluacion"
+          <v-button
+            v-if="renglonEvaluacion.estado === 'lista' && !evaluando"
+            label="Comenzar"
+            size="small"
+            @click="comenzarEvaluacion"
           />
-        </TarjetaInicio>
-      </div>
-    </div>
+        </div>
 
-    <!-- Evaluación de la inducción (cuando ya vio todos los videos) -->
-    <TarjetaInicio v-if="evaluacionInduccion" titulo="Evaluación de tu inducción" :orden="4">
-      <EvaluacionTutorial
-        tipo="INDUCCION"
-        titulo="Ya viste todos los videos"
-        @terminada="alTerminarEvaluacion"
-      />
-    </TarjetaInicio>
+        <!-- ¿Te sirvió? por si no contestó al terminar el video -->
+        <div
+          v-if="elegido.completado && !opinado[elegido.id] && !evaluando"
+          class="mt-3 flex items-center gap-2 text-sm!"
+        >
+          <span class="flex-1 text-neutral-600 dark:text-zinc-300">¿Te sirvió este video?</span>
+          <v-button
+            icon="pi pi-thumbs-up"
+            size="small"
+            text
+            severity="success"
+            aria-label="Sí me sirvió"
+            v-tooltip.top="'Sí'"
+            :disabled="enviandoOpinion"
+            @click="opinar(true)"
+          />
+          <v-button
+            icon="pi pi-thumbs-down"
+            size="small"
+            text
+            severity="danger"
+            aria-label="No me sirvió"
+            v-tooltip.top="'No'"
+            :disabled="enviandoOpinion"
+            @click="opinar(false)"
+          />
+        </div>
+      </TarjetaInicio>
+    </div>
   </div>
 </template>
 

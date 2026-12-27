@@ -10,8 +10,13 @@ import type Hls from 'hls.js'
 import { leerSesion } from '@/helper/sesionLocal'
 import { postAvance, urlListaVideo, urlSubtitulos, type MiVideo } from '../services/tutoriales'
 
-const props = defineProps<{ video: MiVideo; revision?: boolean }>()
-const emit = defineEmits<{ (e: 'completado'): void; (e: 'avance', maxVisto: number): void }>()
+// capitulosAparte (Javier, 27-dic-2026): la página muestra los capítulos en su columna lateral.
+const props = defineProps<{ video: MiVideo; revision?: boolean; capitulosAparte?: boolean }>()
+const emit = defineEmits<{
+  (e: 'completado'): void
+  (e: 'avance', maxVisto: number): void
+  (e: 'estado', s: { actual: number; permitidoHasta: number }): void
+}>()
 
 const contenedor = ref<HTMLDivElement>()
 const elVideo = ref<HTMLVideoElement>()
@@ -25,6 +30,8 @@ const conSubtitulos = ref(true)
 const pantallaCompleta = ref(false)
 const error = ref('')
 const cargando = ref(true)
+// Al terminar se muestra lo que la página ponga en el slot "final" (¿Te sirvió?)
+const terminado = ref(false)
 let hls: Hls | null = null
 let ultimoAviso = 0
 let enviando = false
@@ -61,6 +68,9 @@ const capActual = computed(() => {
   })
   return i
 })
+watch([actual, permitidoHasta], () =>
+  emit('estado', { actual: actual.value, permitidoHasta: permitidoHasta.value }),
+)
 const porcentaje = (s: number) => (duracion.value ? Math.min(100, (s * 100) / duracion.value) : 0)
 
 // ---------- Avance al servidor (cada 5 s, al pausar y al terminar) ----------
@@ -118,6 +128,12 @@ const irA = (seg: number) => {
   if (!props.revision && seg > permitidoHasta.value) return
   v.currentTime = seg
 }
+const verDeNuevo = () => {
+  terminado.value = false
+  irA(0)
+  void elVideo.value?.play()
+}
+defineExpose({ irA })
 const clicBarra = (e: MouseEvent) => {
   const barra = e.currentTarget as HTMLElement
   const r = barra.getBoundingClientRect()
@@ -207,6 +223,7 @@ const alPausar = () => {
 
 const alTerminar = () => {
   reproduciendo.value = false
+  terminado.value = true
   void avisar(true)
 }
 </script>
@@ -215,7 +232,7 @@ const alTerminar = () => {
   <!-- Refero (Javier, 23-dic-2026): capítulos en lista a un lado del video -->
   <div
     class="grid gap-4"
-    :class="video.capitulos.length ? 'lg:grid-cols-[minmax(0,1fr)_14rem]' : ''"
+    :class="video.capitulos.length && !capitulosAparte ? 'lg:grid-cols-[minmax(0,1fr)_14rem]' : ''"
   >
     <div
       ref="contenedor"
@@ -232,7 +249,7 @@ const alTerminar = () => {
         disableremoteplayback
         @contextmenu="sinMenu"
         @click="alternar"
-        @play="reproduciendo = true"
+        @play="((reproduciendo = true), (terminado = false))"
         @pause="alPausar"
         @timeupdate="alActualizar"
         @seeking="alBuscar"
@@ -260,9 +277,17 @@ const alTerminar = () => {
         {{ nombre }}
       </div>
 
+      <!-- Al terminar: lo que ponga la página (¿Te sirvió?), sobre el video -->
+      <div
+        v-if="terminado && $slots.final && !cargando && !error"
+        class="absolute inset-0 flex items-center justify-center p-4 bg-black/70 text-white z-10"
+      >
+        <slot name="final" :repetir="verDeNuevo" />
+      </div>
+
       <!-- Pantalla de inicio / pausa: botón azul con "Continuar desde" -->
       <button
-        v-if="!reproduciendo && !cargando && !error"
+        v-if="!reproduciendo && !cargando && !error && !(terminado && $slots.final)"
         type="button"
         class="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white bg-black/30 cursor-pointer"
         :aria-label="actual > 0 ? `Continuar desde ${formato(actual)}` : 'Reproducir'"
@@ -385,7 +410,7 @@ const alTerminar = () => {
     </div>
 
     <!-- Capítulos: ✓ vistos, ▶ actual, candado los que aún no se ven (no se puede adelantar) -->
-    <aside v-if="video.capitulos.length">
+    <aside v-if="video.capitulos.length && !capitulosAparte">
       <div
         class="text-[11px]! font-semibold tracking-wider uppercase text-neutral-500 dark:text-zinc-400 mb-1"
       >
