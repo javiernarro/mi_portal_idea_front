@@ -5,6 +5,7 @@ import { useAuthStore } from '@/stores/auth'
 import { computed, ref, watch } from 'vue'
 import { getMiHospedaje } from '@/components/alimentosHospedaje/services/alimentosHospedaje'
 import PiePortal from './PiePortal.vue'
+import AyudaTutorial from '@/components/tutoriales/components/AyudaTutorial.vue'
 import useModoOscuro from '@/composables/useModoOscuro'
 import {
   verificarPermiso,
@@ -252,6 +253,7 @@ const onToggleCollapse = () => {
     </div>
   </div>
 
+  <AyudaTutorial v-if="autenticado" :activo="autenticado" />
   <v-toast position="bottom-right" group="br" />
 </template>
 

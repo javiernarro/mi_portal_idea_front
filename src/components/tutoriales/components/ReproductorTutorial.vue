@@ -270,7 +270,7 @@ const alTerminar = () => {
       <!-- Marca de agua: nombre del usuario -->
       <div
         v-if="nombre"
-        class="pointer-events-none absolute text-white/35 text-sm md:text-base font-semibold tracking-wide transition-all duration-300 drop-shadow"
+        class="marca-agua pointer-events-none absolute text-white/55 text-sm md:text-base font-semibold tracking-wide transition-all duration-300"
         :class="POSICIONES[posicion]"
         aria-hidden="true"
       >
@@ -455,6 +455,12 @@ const alTerminar = () => {
 </template>
 
 <style scoped>
+/* Marca de agua (Javier, 27-dic-2026): se lee sobre pantallas blancas y oscuras */
+.marca-agua {
+  text-shadow:
+    0 0 2px rgba(0, 0, 0, 0.55),
+    0 1px 3px rgba(0, 0, 0, 0.35);
+}
 /* Barra: azul lo visto, gris claro hasta donde puede regresar, rayado lo que aún no se ve */
 .barra-video {
   background: repeating-linear-gradient(

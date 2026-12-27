@@ -15,6 +15,7 @@ export interface MiVideo {
   obligatorio: boolean
   subtitulos: boolean
   publicadoEn: string | null
+  permisoRequerido: string | null
   capitulos: Capitulo[]
   posicionSeg: number
   maxVistoSeg: number
@@ -228,6 +229,14 @@ export const postPropuestaExentos = async (fechaAplicacion: string) =>
 export const getExentos = async () => (await api_mi_portal.get<PersonaExenta[]>('/tutoriales/gestion/exentos')).data
 export const postExentos = async (empleados: number[], motivo: string | null) =>
   (await api_mi_portal.post('/tutoriales/gestion/exentos', { empleados, motivo })).data
+/** Quitar la exención a una lista de números de empleado (Javier, 27-dic-2026). */
+export interface ResultadoQuitarExentos {
+  quitados: { numero: string; nombre: string }[]
+  noEranExentos: { numero: string; nombre: string }[]
+  noEncontrados: string[]
+}
+export const postQuitarExentos = async (numeros: string) =>
+  (await api_mi_portal.post<ResultadoQuitarExentos>('/tutoriales/gestion/exentos/quitar', { numeros })).data
 export const deleteExento = async (empleadoId: number) => (await api_mi_portal.delete(`/tutoriales/gestion/exentos/${empleadoId}`)).data
 export const postBuscarPersonas = async (texto: string) =>
   (await api_mi_portal.post<PersonaExenta[]>('/tutoriales/gestion/personas', { texto })).data

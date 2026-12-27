@@ -15,6 +15,8 @@ import {
   postBuscarPersonas,
   postExentos,
   postPropuestaExentos,
+  postQuitarExentos,
+  type ResultadoQuitarExentos,
   putConfiguracion,
   type PersonaExenta,
 } from '../services/tutoriales'
@@ -121,6 +123,26 @@ const quitar = (p: PersonaExenta) =>
   pregunta('¿Estás seguro?', `${p.nombre} tendrá que ver su inducción.`).then(async () => {
     await deleteExento(p.empleadoId!)
     await Promise.all([refetchExentos(), refetchConfig()])
+  })
+
+// ---------- Quitar exención por lista (Javier, 27-dic-2026: quien no asistió al webinar) ----------
+const listaNumeros = ref('')
+const quitandoLista = ref(false)
+const resultadoLista = ref<ResultadoQuitarExentos | null>(null)
+const cuantosNumeros = () => new Set(listaNumeros.value.split(/[\s,;]+/).filter((n) => /^\d+$/.test(n))).size
+const quitarLista = () =>
+  pregunta('¿Quitar la exención?', `${cuantosNumeros()} números: quien esté exento tendrá que ver su inducción.`).then(async () => {
+    quitandoLista.value = true
+    try {
+      resultadoLista.value = await postQuitarExentos(listaNumeros.value)
+      listaNumeros.value = ''
+      mensajeOk(`Exención quitada a ${resultadoLista.value.quitados.length} personas`)
+      await Promise.all([refetchExentos(), refetchConfig()])
+    } catch (e) {
+      mensajeError(textoError(e, 'No se pudo quitar la exención.'))
+    } finally {
+      quitandoLista.value = false
+    }
   })
 
 const fechaCorta = (f?: string | null) => (f ? moment(f).format('DD/MM/YYYY HH:mm') : '')
@@ -268,6 +290,37 @@ const fechaCorta = (f?: string | null) => (f ? moment(f).format('DD/MM/YYYY HH:m
           </template>
         </v-column>
       </v-datatable>
+    </v-fieldset>
+
+    <v-fieldset legend="Quitar exención por lista">
+      <div class="grid grid-cols-1 gap-3">
+        <p class="m-0">
+          Pega los números de empleado (uno por renglón, o separados por coma), por ejemplo quienes no asistieron al
+          webinar. Quien esté exento tendrá que ver su inducción y aprobar la evaluación.
+        </p>
+        <v-textarea v-model="listaNumeros" rows="4" fluid autoResize aria-label="Números de empleado" placeholder="30001234" />
+        <div class="flex justify-end">
+          <v-button
+            icon="pi pi-user-minus"
+            :label="`Quitar exención (${cuantosNumeros()})`"
+            size="small"
+            severity="danger"
+            :disabled="!cuantosNumeros()"
+            :loading="quitandoLista"
+            @click="quitarLista"
+          />
+        </div>
+        <div v-if="resultadoLista" class="grid grid-cols-1 gap-1 text-sm!">
+          <span><strong>{{ resultadoLista.quitados.length }}</strong> ya no están exentos.</span>
+          <span v-if="resultadoLista.noEranExentos.length">
+            {{ resultadoLista.noEranExentos.length }} no estaban exentos:
+            {{ resultadoLista.noEranExentos.map((x) => `${x.numero} ${x.nombre}`).join(', ') }}
+          </span>
+          <span v-if="resultadoLista.noEncontrados.length" class="text-red-600 dark:text-red-400">
+            No se encontraron: {{ resultadoLista.noEncontrados.join(', ') }}
+          </span>
+        </div>
+      </div>
     </v-fieldset>
   </div>
 </template>

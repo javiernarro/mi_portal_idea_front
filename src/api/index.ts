@@ -76,7 +76,7 @@ api_mi_portal.interceptors.response.use(
       const videoId = Number(error.response.data?.videoId)
       if (window.location.pathname !== '/tutoriales')
         window.location.assign(
-          Number.isInteger(videoId) ? `/tutoriales?video=${videoId}` : '/tutoriales',
+          Number.isInteger(videoId) ? `/tutoriales?video=${videoId}&motivo=funcion` : '/tutoriales',
         )
       return Promise.reject(error)
     }

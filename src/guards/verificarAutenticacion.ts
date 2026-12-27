@@ -31,7 +31,7 @@ export const verificarAutenticacion = async (
   const bloqueada = sesion?.funcionesEnTutorial.find((f) => f.permiso === to.meta.ruta_permitida)
   if (isAutenticated && bloqueada) {
     authStore.setAutenticado(true)
-    return next({ path: '/tutoriales', query: { video: String(bloqueada.videoId) } })
+    return next({ path: '/tutoriales', query: { video: String(bloqueada.videoId), motivo: 'funcion' } })
   }
 
   if (to.matched.some((record) => record.meta.ruta_permitida)) {

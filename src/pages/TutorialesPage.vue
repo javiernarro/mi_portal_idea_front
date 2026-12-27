@@ -3,7 +3,7 @@
 // 27-dic-2026 (Javier): sin banner; indicadores en una franja; videos, capítulos y evaluación en una
 // sola columna lateral; al evaluar, el video se hace pequeño y se puede consultar; ¿Te sirvió? al terminar.
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import NavBar from '@/layout/NavBar.vue'
 import TarjetaInicio from '@/components/inicio/components/TarjetaInicio.vue'
@@ -19,7 +19,6 @@ import {
 } from '@/components/tutoriales/services/tutoriales'
 
 const route = useRoute()
-const router = useRouter()
 const queryClient = useQueryClient()
 const { data, isLoading, refetch } = useQuery({
   queryKey: ['misTutoriales'],
@@ -163,7 +162,6 @@ const listaVideos = computed(() => [
   ...novedades.value.map((v) => ({ ...v, numero: 0 })),
 ])
 const pendientesNovedad = computed(() => data.value?.estado.novedadesPendientes.length ?? 0)
-const irAInicio = () => router.push('/home')
 </script>
 
 <template>
@@ -238,13 +236,18 @@ const irAInicio = () => router.push('/home')
           >
         </div>
         <span class="flex-1"></span>
-        <v-button
-          v-if="data?.induccionAprobada"
-          icon="pi pi-home"
-          label="Ir a Inicio"
-          size="small"
-          @click="irAInicio"
-        />
+        <p
+          v-if="route.query.motivo === 'funcion' && elegido?.pendiente"
+          class="basis-full m-0 text-xs! text-neutral-600 dark:text-zinc-300"
+        >
+          <i
+            class="pi pi-info-circle text-[#283d98] dark:text-[#8ea0f0] mr-1"
+            aria-hidden="true"
+          ></i>
+          Para usar esa función, primero mira «{{ elegido.titulo }}» ({{
+            minSeg(elegido.duracionSeg)
+          }}) y aprueba sus preguntas. Después vuelves a donde estabas.
+        </p>
         <p v-if="bloqueado" class="basis-full m-0 text-xs! text-neutral-600 dark:text-zinc-300">
           <i
             class="pi pi-info-circle text-[#283d98] dark:text-[#8ea0f0] mr-1"
