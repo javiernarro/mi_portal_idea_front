@@ -1,5 +1,5 @@
 import axios from 'axios'
-import Swal from 'sweetalert2'
+import Swal from '@/helper/swal'
 import { borrarSesion, leerSesion } from '@/helper/sesionLocal'
 
 export const apiUrl = import.meta.env.VITE_API_URL
@@ -75,13 +75,15 @@ api_mi_portal.interceptors.response.use(
     if (error.response?.status === 403 && error.response.data?.name === 'TutorialPendiente') {
       const videoId = Number(error.response.data?.videoId)
       if (window.location.pathname !== '/tutoriales')
-        window.location.assign(Number.isInteger(videoId) ? `/tutoriales?video=${videoId}` : '/tutoriales')
+        window.location.assign(
+          Number.isInteger(videoId) ? `/tutoriales?video=${videoId}` : '/tutoriales',
+        )
       return Promise.reject(error)
     }
     if (error.response?.status === 403) {
       Swal.fire({
         icon: 'warning',
-        title: 'Oops...',
+        title: 'Atención',
         text: error.response.data.mensaje,
       })
     } else {

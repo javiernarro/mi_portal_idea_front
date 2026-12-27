@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import Swal from 'sweetalert2'
+import Swal from '@/helper/swal'
 
 // fijo: en la pantalla de inicio de sesión va pegado abajo
 const { fijo = false } = defineProps<{ fijo?: boolean }>()

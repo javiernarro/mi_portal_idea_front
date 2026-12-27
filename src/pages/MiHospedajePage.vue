@@ -2,7 +2,7 @@
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
-import Swal from 'sweetalert2'
+import Swal from '@/helper/swal'
 import NavBar from '@/layout/NavBar.vue'
 import DialogoReglamento from '@/components/alimentosHospedaje/components/DialogoReglamento.vue'
 import type { IMiReserva } from '@/components/alimentosHospedaje/interfaces/alimentosHospedaje'

@@ -79,8 +79,8 @@ import {
   Toast,
   ToastService,
   ToggleSwitch,
-  Tooltip,
 } from 'primevue'
+import { TooltipPortal } from '@/helper/tooltip'
 
 import App from './App.vue'
 import router from './router'
@@ -149,8 +149,34 @@ app.use(PrimeVue, {
     dayNames: ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'],
     dayNamesShort: ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'],
     dayNamesMin: ['Do', 'Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá'],
-    monthNames: ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'],
-    monthNamesShort: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+    monthNames: [
+      'Enero',
+      'Febrero',
+      'Marzo',
+      'Abril',
+      'Mayo',
+      'Junio',
+      'Julio',
+      'Agosto',
+      'Septiembre',
+      'Octubre',
+      'Noviembre',
+      'Diciembre',
+    ],
+    monthNamesShort: [
+      'ene',
+      'feb',
+      'mar',
+      'abr',
+      'may',
+      'jun',
+      'jul',
+      'ago',
+      'sep',
+      'oct',
+      'nov',
+      'dic',
+    ],
     firstDayOfWeek: 1,
     today: 'Hoy',
     clear: 'Limpiar',
@@ -177,7 +203,7 @@ app.use(Particles, {
   },
 })
 
-app.directive('tooltip', Tooltip)
+app.directive('tooltip', TooltipPortal)
 app.directive('styleclass', StyleClass)
 app.directive('ripple', Ripple)
 

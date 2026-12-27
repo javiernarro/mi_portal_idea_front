@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import Swal from 'sweetalert2'
+import Swal from '@/helper/swal'
 import { mensajeOk } from '@/helper/mensajes'
 import { useAccionesAH } from '../composables/useAlimentosHospedaje'
 import { aFechaLocal, aISO } from '../helpers/fechas'

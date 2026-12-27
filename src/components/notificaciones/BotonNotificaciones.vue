@@ -2,8 +2,15 @@
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { AVISO_MISMA_PAGINA, getNotificaciones, getPendientes, marcarLeidas, type INotificacion } from './servicios'
+import {
+  AVISO_MISMA_PAGINA,
+  getNotificaciones,
+  getPendientes,
+  marcarLeidas,
+  type INotificacion,
+} from './servicios'
 import { verificarPermiso } from '@/guards/verificarPermiso'
+import { fechaNotificacion } from './fechaNotificacion'
 
 // Bandeja de notificaciones: sin número, solo un punto rojo cuando hay algo sin leer.
 const router = useRouter()
@@ -86,24 +93,8 @@ const ir = (n: INotificacion) => {
   else router.push(enlace)
 }
 
-// "hace 5 minutos", "hace 2 horas"... (la fecha llega en hora local del servidor)
-const relativo = new Intl.RelativeTimeFormat('es', { numeric: 'auto' })
-const hace = (f: string) => {
-  const s = Math.round((new Date(f.replace(' ', 'T')).getTime() - Date.now()) / 1000)
-  const pasos: [number, Intl.RelativeTimeFormatUnit][] = [
-    [60, 'second'],
-    [60, 'minute'],
-    [24, 'hour'],
-    [30, 'day'],
-    [12, 'month'],
-  ]
-  let v = s
-  for (const [n, u] of pasos) {
-    if (Math.abs(v) < n) return relativo.format(v, u)
-    v = Math.round(v / n)
-  }
-  return relativo.format(v, 'year')
-}
+// "hace 2 horas" en la última semana; antes, la fecha ("12-sep-2026")
+const hace = (f: string) => fechaNotificacion(f)
 </script>
 
 <template>

@@ -1,4 +1,4 @@
-import Swal from 'sweetalert2'
+import Swal from './swal'
 
 export const mensajeOk = (payload: string) => {
   Swal.fire({
@@ -21,7 +21,7 @@ export const mensajeOkClick = (payload: string) => {
 export const mensajeError = (payload: string | undefined) => {
   Swal.fire({
     icon: 'error',
-    title: 'Oops...',
+    title: 'No se pudo completar',
     text: payload,
   })
 }
@@ -29,7 +29,7 @@ export const mensajeError = (payload: string | undefined) => {
 export const mensajeWarning = (payload: string | undefined) => {
   Swal.fire({
     icon: 'warning',
-    title: 'Oops...',
+    title: 'Atención',
     text: payload,
   })
 }

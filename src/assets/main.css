@@ -111,6 +111,39 @@ body {
   color: #e4e4e7;
 }
 
+/* Botones de las alertas con el diseño del portal (Javier, 27-dic-2026): Aceptar en el azul de la marca,
+   Cancelar como texto rojo. Va con !important porque la librería pone el color en línea. */
+.swal2-popup .swal2-actions .swal2-styled {
+  border-radius: 6px;
+  font-weight: 500;
+}
+
+.swal2-popup .swal2-styled.swal2-confirm {
+  background-color: #283d98 !important;
+}
+
+.swal2-popup .swal2-styled.swal2-confirm:focus-visible {
+  box-shadow: 0 0 0 3px rgba(40, 61, 152, 0.45);
+}
+
+.swal2-popup .swal2-styled.swal2-cancel {
+  background-color: transparent !important;
+  color: #ef4444;
+}
+
+.swal2-popup .swal2-styled.swal2-cancel:hover {
+  background-color: rgba(239, 68, 68, 0.08) !important;
+  background-image: none;
+}
+
+.swal2-popup .swal2-styled.swal2-cancel:focus-visible {
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.35);
+}
+
+.app-dark .swal2-popup .swal2-styled.swal2-cancel {
+  color: #f87171;
+}
+
 /* Pulido (Javier, 23-dic-2026): el aviso de tabla vacía se ve igual en todo el portal, centrado y en gris neutro.
    El esqueleto de carga (EsqueletoTabla) ocupa todo el ancho, así que solo se centra el texto. */
 .p-datatable-empty-message > td {
