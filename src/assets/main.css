@@ -111,6 +111,17 @@ body {
   color: #e4e4e7;
 }
 
+/* Aviso de videos obligatorios con letra grande, para leerse sin batallar (Javier, 28-dic-2026) */
+.swal2-popup.aviso-grande .swal2-title {
+  font-size: 26px !important;
+}
+
+.swal2-popup.aviso-grande .swal2-html-container,
+.swal2-popup.aviso-grande .swal2-confirm {
+  font-size: 18px !important;
+  line-height: 1.5;
+}
+
 /* Botones de las alertas con el diseño del portal (Javier, 27-dic-2026): Aceptar en el azul de la marca,
    Cancelar como texto rojo. Va con !important porque la librería pone el color en línea. */
 .swal2-popup .swal2-actions .swal2-styled {

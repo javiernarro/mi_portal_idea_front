@@ -42,6 +42,12 @@ const useAuth = () => {
       guardarSesion(payload)
       // Animación de temporada de Inicio: encendida en cada inicio de sesión (Javier, 27-dic-2026)
       olvidarEfectoTemporada()
+      // El aviso de videos obligatorios vuelve a salir en cada inicio de sesión
+      try {
+        sessionStorage.removeItem('tutoriales-aviso-obligatorio')
+      } catch {
+        /* sin almacenamiento */
+      }
       // Tutoriales (22-dic-2026): el estado de tutoriales viene de GET /sesion
       if (!payload.debeCambiarPassword) await refrescarSesion()
       aplicarTemaDelUsuario()

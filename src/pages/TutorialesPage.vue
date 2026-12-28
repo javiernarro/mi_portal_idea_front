@@ -9,6 +9,7 @@ import NavBar from '@/layout/NavBar.vue'
 import TarjetaInicio from '@/components/inicio/components/TarjetaInicio.vue'
 import { refrescarSesion } from '@/helper/sesionLocal'
 import { mensajeError, mensajeOk } from '@/helper/mensajes'
+import Swal from '@/helper/swal'
 import ReproductorTutorial from '@/components/tutoriales/components/ReproductorTutorial.vue'
 import EvaluacionTutorial from '@/components/tutoriales/components/EvaluacionTutorial.vue'
 import {
@@ -48,6 +49,25 @@ watch(
 )
 
 const bloqueado = computed(() => !!data.value?.estado.bloqueado)
+
+// Aviso de videos obligatorios en mensaje emergente con letra grande (Javier, 28-dic-2026).
+// Se muestra una vez por sesión, la primera vez que la persona entra aquí con el portal bloqueado.
+const AVISO_OBLIGATORIO = 'tutoriales-aviso-obligatorio'
+watch(
+  bloqueado,
+  (b) => {
+    if (!b || sessionStorage.getItem(AVISO_OBLIGATORIO)) return
+    sessionStorage.setItem(AVISO_OBLIGATORIO, '1')
+    void Swal.fire({
+      icon: 'info',
+      title: 'Videos obligatorios',
+      text: 'Antes de usar el portal mira los videos de tu perfil y aprueba la evaluación. Si sales, al volver continúas donde te quedaste.',
+      customClass: { popup: 'aviso-grande' },
+      allowOutsideClick: false,
+    })
+  },
+  { immediate: true },
+)
 const vistos = computed(() => induccion.value.filter((v) => v.completado).length)
 const evaluacionInduccion = computed(() => !!data.value?.estado.evaluacionInduccionPendiente)
 const novedadPorEvaluar = computed(
@@ -247,14 +267,6 @@ const pendientesNovedad = computed(() => data.value?.estado.novedadesPendientes.
           Para usar esa función, primero mira «{{ elegido.titulo }}» ({{
             minSeg(elegido.duracionSeg)
           }}) y aprueba sus preguntas. Después vuelves a donde estabas.
-        </p>
-        <p v-if="bloqueado" class="basis-full m-0 text-xs! text-neutral-600 dark:text-zinc-300">
-          <i
-            class="pi pi-info-circle text-[#283d98] dark:text-[#8ea0f0] mr-1"
-            aria-hidden="true"
-          ></i>
-          Antes de usar el portal mira los videos de tu perfil y aprueba la evaluación. Si sales, al
-          volver continúas donde te quedaste.
         </p>
       </template>
     </section>
