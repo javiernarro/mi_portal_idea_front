@@ -34,7 +34,7 @@ const useOrdenes = () => {
   ])
 
   const descargar = async (nombre: string) => {
-    const { data } = await api_mi_portal.get(`/orden/file/${nombre}`, {
+    const { data } = await api_mi_portal.get(`/orden/file/${encodeURIComponent(nombre)}`, {
       responseType: 'blob',
     })
 
@@ -42,7 +42,8 @@ const useOrdenes = () => {
   }
 
   const abrirOdescargar = (blob: Blob) => {
-    const fileURL = URL.createObjectURL(blob)
+    // La evidencia de una orden siempre es PDF: se abre como PDF aunque la respuesta diga otro tipo
+    const fileURL = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }))
     window.open(fileURL, '_blank') // abrir en nueva pestaña
   }
 

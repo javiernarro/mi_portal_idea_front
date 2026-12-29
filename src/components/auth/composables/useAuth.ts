@@ -80,6 +80,8 @@ const useAuth = () => {
       // Punto 12: cierra la sesión también en el servidor
       await salir().catch(() => undefined)
       borrarSesion()
+      // El código de Caseta guardado no debe pasar a la siguiente cuenta que entre en esta pestaña
+      sessionStorage.removeItem('ah-caseta')
       restablecerTemaClaro()
       authStore.setAutenticado(false)
       router.push('/')

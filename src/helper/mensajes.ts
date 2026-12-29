@@ -1,10 +1,13 @@
 import Swal from './swal'
 
+// Los títulos van en titleText (texto) y no en title (HTML): así un nombre o folio que venga del servidor
+// nunca se interpreta como etiquetas.
+
 export const mensajeOk = (payload: string) => {
   Swal.fire({
     position: 'top-end',
     icon: 'success',
-    title: payload,
+    titleText: payload,
     showConfirmButton: false,
     timer: 1500,
   })
@@ -12,7 +15,7 @@ export const mensajeOk = (payload: string) => {
 
 export const mensajeOkClick = (payload: string) => {
   Swal.fire({
-    title: payload,
+    titleText: payload,
     icon: 'success',
     draggable: true,
   })
@@ -42,7 +45,7 @@ export const pregunta = (
 ) => {
   return new Promise((resolve) => {
     Swal.fire({
-      title,
+      titleText: title,
       text,
       icon: 'warning',
       showCancelButton: true,
@@ -61,7 +64,7 @@ export const pregunta = (
 export const observaciones = (title: string) => {
   return new Promise((resolve) => {
     Swal.fire({
-      title,
+      titleText: title,
       input: 'text',
       inputAttributes: {
         autocapitalize: 'off',
@@ -88,7 +91,7 @@ export const observaciones = (title: string) => {
 /** Pide la contraseña de la cuenta para confirmar una acción delicada; null si se cancela. */
 export const pedirPassword = async (title: string, text: string): Promise<string | null> => {
   const r = await Swal.fire({
-    title,
+    titleText: title,
     text,
     input: 'password',
     inputAttributes: { autocomplete: 'current-password', autocapitalize: 'off', maxlength: '128' },
