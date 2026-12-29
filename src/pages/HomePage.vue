@@ -11,8 +11,11 @@ import ListaProximas from '@/components/inicio/components/ListaProximas.vue'
 import AvisosInicio from '@/components/inicio/components/AvisosInicio.vue'
 import EfectoTemporada from '@/components/inicio/components/EfectoTemporada.vue'
 import { getMisDatos, getTablero } from '@/components/inicio/services/inicio'
+import TarjetaCotizaciones from '@/components/cotizacion/components/TarjetaCotizaciones.vue'
 
 const conTablero = verificarPermiso('Inicio.Tablero')
+// Tarjeta de cotizaciones solo para quien cotiza (Javier y Felipe)
+const conCotizaciones = verificarPermiso('Cotizaciones.Ver')
 
 const { data: tablero, isLoading: cargandoTablero, isError: falloTablero } = useQuery({
   queryKey: ['inicioTablero'],
@@ -211,7 +214,7 @@ const partesDona = computed(() => {
         <AvisosInicio :orden="4" />
       </div>
 
-      <div class="fila-baja grid grid-cols-1 lg:grid-cols-3 gap-3 shrink-0">
+      <div class="fila-baja grid grid-cols-1 gap-3 shrink-0" :class="conCotizaciones ? 'lg:grid-cols-2 xl:grid-cols-4' : 'lg:grid-cols-3'">
         <TarjetaInicio :titulo="`Cursos más impartidos ${tablero.anio}`" :orden="3">
           <p v-if="!cursosAnio.length" class="text-sm! text-neutral-500 dark:text-zinc-400 m-0">Sin capacitaciones este año.</p>
           <div v-for="c in cursosAnio" :key="c.fila.curso" class="flex items-center gap-3 mb-1 last:mb-0">
@@ -282,6 +285,8 @@ const partesDona = computed(() => {
             </div>
           </div>
         </TarjetaInicio>
+
+        <TarjetaCotizaciones v-if="conCotizaciones" :orden="4" />
       </div>
     </template>
 

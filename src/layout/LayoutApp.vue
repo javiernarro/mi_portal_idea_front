@@ -200,6 +200,13 @@ const menu = computed(() => {
       href: '/alimentos-hospedaje',
       hidden: !verificarPermiso('AlimentosHospedaje.Ver'),
     },
+    {
+      title: 'Cotizaciones',
+      icon: 'pi pi-file-edit',
+      href: '/cotizaciones',
+      alias: ['/lista-cotizaciones', '/detalle-cotizacion/:id'],
+      hidden: !verificarPermiso('Cotizaciones.Ver'),
+    },
   ]
 })
 

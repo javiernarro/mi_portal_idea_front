@@ -14,6 +14,7 @@ import { misCursosRutas } from '@/components/misCursos/router'
 import { modeloRutas } from '@/components/modelo/router'
 import { ocupacionRutas } from '@/components/ocupacion/router'
 import { ordenRutas } from '@/components/orden/router'
+import { cotizacionRutas } from '@/components/cotizacion/router'
 import { perfilRutas } from '@/components/perfil/router'
 import { puestoRutas } from '@/components/puesto/router'
 import { requerimientoRutas } from '@/components/requerimiento/router'
@@ -123,6 +124,10 @@ const router = createRouter({
     {
       ...ordenRutas,
       path: '/ordenes',
+    },
+    {
+      ...cotizacionRutas,
+      path: '/cotizaciones',
     },
     {
       ...perfilRutas,
