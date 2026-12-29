@@ -38,12 +38,24 @@ const useOrdenes = () => {
       responseType: 'blob',
     })
 
-    abrirOdescargar(data)
+    abrirOdescargar(data, nombre)
   }
 
-  const abrirOdescargar = (blob: Blob) => {
-    // La evidencia de una orden siempre es PDF: se abre como PDF aunque la respuesta diga otro tipo
-    const fileURL = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }))
+  // El tipo del archivo sale de su extensión (las mismas que acepta el servidor) y no de la respuesta,
+  // para que nunca se abra como página. Lo que no esté en la lista se descarga.
+  const TIPOS: Record<string, string> = {
+    pdf: 'application/pdf',
+    png: 'image/png',
+    jpg: 'image/jpeg',
+    jpeg: 'image/jpeg',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  }
+
+  const abrirOdescargar = (blob: Blob, nombre: string) => {
+    const extension = nombre.split('.').pop()?.toLowerCase() ?? ''
+    const tipo = TIPOS[extension] ?? 'application/octet-stream'
+    const fileURL = URL.createObjectURL(new Blob([blob], { type: tipo }))
     window.open(fileURL, '_blank') // abrir en nueva pestaña
   }
 
