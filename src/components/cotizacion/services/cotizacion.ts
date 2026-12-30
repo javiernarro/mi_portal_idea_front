@@ -147,10 +147,10 @@ export interface ICatalogos {
     vigenciaDias: number
     evaluacion: string
     incluye: string
-    tarifa: number
-    contingencia: number
-    margen: number
-    redondeo: number
+    tarifa?: number
+    contingencia?: number
+    margen?: number
+    redondeo?: number
   }
 }
 

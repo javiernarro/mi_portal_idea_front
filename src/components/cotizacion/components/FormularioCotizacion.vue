@@ -273,13 +273,16 @@ const base = computed(() => {
     redondeo: p?.redondeo ?? 100,
   }
 })
+// Sin Cotizaciones.Costeo el servidor no manda tarifa ni márgenes: el precio se ve al guardar
 const estimado = computed(() =>
-  estimarCosteo({
-    ...base.value,
-    horas: f.horas,
-    moneda: f.moneda as Moneda,
-    renglones: f.renglones,
-  }),
+  !verCosteo
+    ? null
+    : estimarCosteo({
+        ...base.value,
+        horas: f.horas,
+        moneda: f.moneda as Moneda,
+        renglones: f.renglones,
+      }),
 )
 const tcTexto = computed(() => {
   const c = props.cotizacion
@@ -888,7 +891,11 @@ const hoy = hoyIso()
           </p>
         </template>
         <p v-else class="m-0 text-sm! text-neutral-500 dark:text-zinc-400">
-          Sin tipo de cambio todavía no hay precio.
+          {{
+            verCosteo
+              ? 'Sin tipo de cambio todavía no hay precio.'
+              : 'El precio se calcula al guardar.'
+          }}
         </p>
         <div
           v-if="empresaElegida"
