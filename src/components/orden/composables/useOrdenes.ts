@@ -54,7 +54,7 @@ const useOrdenes = () => {
 
   const abrirOdescargar = (blob: Blob, nombre: string) => {
     const extension = nombre.split('.').pop()?.toLowerCase() ?? ''
-    const tipo = TIPOS[extension] ?? 'application/octet-stream'
+    const tipo = Object.prototype.hasOwnProperty.call(TIPOS, extension) ? TIPOS[extension] : 'application/octet-stream'
     const fileURL = URL.createObjectURL(new Blob([blob], { type: tipo }))
     window.open(fileURL, '_blank') // abrir en nueva pestaña
   }

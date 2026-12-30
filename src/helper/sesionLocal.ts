@@ -91,7 +91,7 @@ export const escucharSalidaEnOtrasPestanas = (alSalir: () => void) => {
   try {
     new BroadcastChannel(CANAL).onmessage = (e) => {
       if (e.data === 'salir') {
-        sesion = null
+        borrarSesion(false)
         alSalir()
       }
     }
