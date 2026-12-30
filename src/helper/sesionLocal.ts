@@ -69,6 +69,12 @@ export const actualizarSesion = (cambios: Partial<Sesion>) => {
 export const borrarSesion = (avisarPestanas = true) => {
   const habia = sesion !== null
   sesion = null
+  // El código de Caseta de Alimentos y Hospedaje no debe quedar para la siguiente persona (cualquier forma de salir)
+  try {
+    sessionStorage.removeItem('ah-caseta')
+  } catch {
+    /* sin almacenamiento */
+  }
   if (habia && avisarPestanas) {
     try {
       const c = new BroadcastChannel(CANAL)
