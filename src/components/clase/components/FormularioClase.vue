@@ -19,6 +19,7 @@ import moment from 'moment'
 import { ErrorMessage, Field, useForm } from 'vee-validate'
 import { computed, onMounted, ref, watch } from 'vue'
 import { VALORES_INICIALES_CLASE as INICIAL } from '../helpers/valoresIniciales'
+import { getEmpleado } from '@/components/empleado/services/empleado'
 import { schema } from '../helpers/schema'
 import type { IClase } from '../interfaces/clase'
 import type { Props } from '../interfaces/props'
@@ -234,11 +235,31 @@ const nombreAreaTematica = ref<string>(
   clase ? (clase.areaTematica?.nombre ?? '') : INICIAL.areaTematica.nombre,
 )
 const nombreRepresentanteEmpresa = ref<string>(
-  clase ? formatearNombre(clase.representanteEmpresa!) : INICIAL.representanteEmpresa.nombre,
+  clase ? formatearNombre(clase.representanteEmpresa!) : '',
 )
 const nombreRepresentanteEmpleados = ref<string>(
-  clase ? formatearNombre(clase.representanteEmpleados!) : INICIAL.representanteEmpleados.nombre,
+  clase ? formatearNombre(clase.representanteEmpleados!) : '',
 )
+
+// Nombres de los representantes por defecto: se piden a la API (con sesión) en lugar de estar escritos aquí
+const nombreDe = async (id: number) => {
+  try {
+    return formatearNombre(await getEmpleado(id))
+  } catch {
+    return ''
+  }
+}
+const ponerRepresentantesIniciales = async () => {
+  const [empresa, empleados] = await Promise.all([
+    nombreDe(INICIAL.representanteEmpresa.id),
+    nombreDe(INICIAL.representanteEmpleados.id),
+  ])
+  if (values.representanteEmpresaId === INICIAL.representanteEmpresa.id)
+    nombreRepresentanteEmpresa.value = empresa
+  if (values.representanteEmpleadosId === INICIAL.representanteEmpleados.id)
+    nombreRepresentanteEmpleados.value = empleados
+}
+if (!clase) void ponerRepresentantesIniciales()
 
 const seleccionarRepresentanteEmpresa = (empleado: IEmpleado) => {
   setFieldValue('representanteEmpresaId', empleado.id)
@@ -256,9 +277,8 @@ const seleccionarEmpresa = (empresa: IEmpresa) => {
   nombreEmpresa.value = empresa.razonSocial
   if (empresa.id === INICIAL.empresa.id) {
     setFieldValue('representanteEmpresaId', INICIAL.representanteEmpresa.id)
-    nombreRepresentanteEmpresa.value = INICIAL.representanteEmpresa.nombre
     setFieldValue('representanteEmpleadosId', INICIAL.representanteEmpleados.id)
-    nombreRepresentanteEmpleados.value = INICIAL.representanteEmpleados.nombre
+    void ponerRepresentantesIniciales()
   }
 }
 

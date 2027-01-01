@@ -10,6 +10,7 @@ import router from '@/router'
 import type { IAuthResponse } from '../interfaces/authResponse'
 import { computed } from 'vue'
 import { pregunta } from '@/helper/mensajes'
+import Swal from '@/helper/swal'
 import { aplicarTemaDelUsuario, restablecerTemaClaro } from '@/composables/useModoOscuro'
 import { mostrarPantallaEntrada, ocultarPantallaEntrada } from '@/helper/pantallaEntrada'
 import { olvidarEfectoTemporada } from '@/components/inicio/efectos/temporadas'
@@ -75,10 +76,34 @@ const useAuth = () => {
     },
   })
 
+  /** true si el servidor cerró la sesión (o ya no existía: 401). */
+  const cerrarEnServidor = async () => {
+    try {
+      await salir()
+      return true
+    } catch (e) {
+      return (e as AxiosError)?.response?.status === 401
+    }
+  }
+
   const logout = () => {
     pregunta('¿Deseas salir del sistema?', '', 'Aceptar').then(async () => {
-      // Punto 12: cierra la sesión también en el servidor
-      await salir().catch(() => undefined)
+      // Punto 12: cierra la sesión también en el servidor. Si el servidor no confirma, se avisa y se
+      // puede reintentar: la sesión sigue abierta en el servidor aunque la página salga (B-102).
+      while (!(await cerrarEnServidor())) {
+        const r = await Swal.fire({
+          titleText: 'No se pudo cerrar la sesión en el servidor',
+          text: 'Tu sesión podría seguir abierta en esta computadora. Revisa tu conexión y vuelve a intentarlo. Si sales de todos modos, cierra el navegador al terminar.',
+          icon: 'warning',
+          showCancelButton: true,
+          confirmButtonColor: '#283d98',
+          cancelButtonColor: '#d33',
+          confirmButtonText: 'Reintentar',
+          cancelButtonText: 'Salir de todos modos',
+          allowOutsideClick: false,
+        })
+        if (!r.isConfirmed) break
+      }
       borrarSesion()
       // El código de Caseta guardado no debe pasar a la siguiente cuenta que entre en esta pestaña
       sessionStorage.removeItem('ah-caseta')

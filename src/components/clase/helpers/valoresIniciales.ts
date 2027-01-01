@@ -8,6 +8,7 @@ export const VALORES_INICIALES_CLASE = {
   ubicacion: { id: 1, nombre: 'CENTRO DE ENTRENAMIENTO SALTILLO' },
   ocupacion: { id: 17, nombre: '4.1 MECANICA' },
   areaTematica: { id: 5, nombre: '1000 PRODUCCION GENERAL' },
-  representanteEmpresa: { id: 19, nombre: 'ALAN TARIK BERUMEN BERMUDEZ' },
-  representanteEmpleados: { id: 20, nombre: 'HUGO DE JESUS FUENTES TANGUMA' },
+  // Solo el id: el nombre se pide a la API con la sesión iniciada (no queda escrito en la página publicada)
+  representanteEmpresa: { id: 19 },
+  representanteEmpleados: { id: 20 },
 } as const

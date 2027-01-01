@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { exportarSeguro } from '@/helper/csvSeguro'
 import { FILAS_POR_PAGINA, OPCIONES_FILAS } from '@/helper/paginacion'
 import EstadoPunto from '@/components/comunes/EstadoPunto.vue'
 import EsqueletoTabla from '@/components/esqueletos/EsqueletoTabla.vue'
@@ -41,6 +42,7 @@ const filtrosAplicados = computed(() => {
   return lista
 })
 const quitarTodos = () => filtrosAplicados.value.forEach((f) => f.quitar())
+// P-8/M-038: los textos que Excel tomaría como fórmula salen con apóstrofo
 const exportCSV = () => {
   dt.value.exportCSV()
 }
@@ -56,6 +58,7 @@ const exportCSV = () => {
     rowHover
     v-model:filters="filters"
     :globalFilterFields="['nombreCompleto', 'email', 'usuario', 'idUsuario']"
+    :exportFunction="exportarSeguro"
     paginator
     :rows="FILAS_POR_PAGINA"
     :rowsPerPageOptions="OPCIONES_FILAS"
