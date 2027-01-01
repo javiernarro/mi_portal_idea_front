@@ -11,5 +11,7 @@ export const auth = async (payload: IAuth) => {
 
 /** Punto 12: cierra la sesión en el servidor (borra la cookie). */
 export const salir = async () => {
-  await api_mi_portal.post('/salir')
+  // El interceptor responde sin valor a un 403 (solo muestra el aviso): sin respuesta no se da por cerrada
+  const r = await api_mi_portal.post('/salir')
+  return !!r && r.status >= 200 && r.status < 300
 }

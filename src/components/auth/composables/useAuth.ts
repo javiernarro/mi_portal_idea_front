@@ -79,8 +79,7 @@ const useAuth = () => {
   /** true si el servidor cerró la sesión (o ya no existía: 401). */
   const cerrarEnServidor = async () => {
     try {
-      await salir()
-      return true
+      return await salir()
     } catch (e) {
       return (e as AxiosError)?.response?.status === 401
     }

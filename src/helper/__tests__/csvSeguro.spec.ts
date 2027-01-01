@@ -10,6 +10,10 @@ describe('CSV seguro (P-8/M-038)', () => {
     expect(valorCsvSeguro('JUAN PÉREZ')).toBe('JUAN PÉREZ')
     expect(valorCsvSeguro(5)).toBe(5)
     expect(valorCsvSeguro(null)).toBe(null)
-    expect(exportarSeguro({ data: { email: '=1+1' }, field: 'email' })).toBe("'=1+1")
+    // Forma real de PrimeVue: data = valor de la celda
+    expect(exportarSeguro({ data: '=1+1', field: 'email' })).toBe("'=1+1")
+    expect(exportarSeguro({ data: 'Taller "Norte"', field: 'nombre' })).toBe('Taller ""Norte""')
+    expect(exportarSeguro({ data: 30008654, field: 'numero' })).toBe('30008654')
+    expect(exportarSeguro({ data: null, field: 'x' })).toBe('')
   })
 })

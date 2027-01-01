@@ -5,6 +5,11 @@ export const valorCsvSeguro = (valor: unknown) => {
   return /^[=+\-@\t\r]/.test(valor) ? `'${valor}` : valor
 }
 
-/** Para la propiedad exportFunction de las tablas de PrimeVue. */
-export const exportarSeguro = ({ data, field }: { data: Record<string, unknown>; field: string }) =>
-  valorCsvSeguro(data?.[field])
+/**
+ * Para la propiedad exportFunction de las tablas de PrimeVue. PrimeVue pasa en `data` el valor de la celda
+ * (no el renglón) y, con exportFunction, no duplica las comillas: aquí se hace.
+ */
+export const exportarSeguro = ({ data }: { data: unknown; field?: string }) => {
+  const v = valorCsvSeguro(data)
+  return v === null || v === undefined ? '' : String(v).replace(/"/g, '""')
+}
