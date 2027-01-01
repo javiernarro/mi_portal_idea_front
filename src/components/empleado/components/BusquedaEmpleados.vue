@@ -12,6 +12,7 @@ const {
   instructor: instructorProp,
   registrado = false,
   nombre: nombreEmpleado,
+  alVaciar,
 } = defineProps<PropsBusquedaEmpleados>()
 
 const empleadoSeleccionado = ref<IEmpleado | null>(null)
@@ -56,8 +57,10 @@ const submit = () => {
       optionLabel="nombreCompleto"
       @update:modelValue="
         (empleado: IEmpleado) => {
-          if (typeof empleado === 'object') {
+          if (empleado && typeof empleado === 'object') {
             seleccionarEmpleado(empleado)
+          } else if (!empleado || (typeof empleado === 'string' && !String(empleado).trim())) {
+            alVaciar?.()
           }
         }
       "

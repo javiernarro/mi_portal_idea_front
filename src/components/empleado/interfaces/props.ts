@@ -17,4 +17,6 @@ export interface PropsBusquedaEmpleados {
   registrado?: boolean
   invalid?: boolean
   seleccionarEmpleado: (empleado: IEmpleado) => void
+  /** Se llama cuando se borra el texto del campo (por ejemplo, para quitar el "Depende de"). */
+  alVaciar?: () => void
 }

@@ -68,6 +68,11 @@ const seleccionarEmpleado = (empleado: IEmpleado) => {
   setFieldValue('padreId', empleado.id)
 }
 
+// Corrida 3 (M-029): al borrar el nombre de "Depende de" se quita la relación (se manda 0)
+const quitarJefe = () => {
+  setFieldValue('padreId', 0)
+}
+
 const onFileSelect = (event: FileUploadSelectEvent) => {
   const file = event.files?.[0] ?? null
   setFieldValue('file', file)
@@ -543,6 +548,7 @@ const onSubmit = handleSubmit((values) => {
             <BusquedaEmpleados
               :nombre="formatearNombre(empleado?.hijos[0]?.padre!)"
               :seleccionarEmpleado="seleccionarEmpleado"
+              :alVaciar="quitarJefe"
               :boton="false"
             />
             <ErrorMessage name="padreId" class="text-red-500" />
