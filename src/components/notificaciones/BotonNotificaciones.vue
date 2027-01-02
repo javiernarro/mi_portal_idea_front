@@ -11,6 +11,7 @@ import {
 } from './servicios'
 import { verificarPermiso } from '@/guards/verificarPermiso'
 import { fechaNotificacion } from './fechaNotificacion'
+import { agruparNotificaciones, tonoNotificacion, type Tono } from './agruparNotificaciones'
 
 // Bandeja de notificaciones: sin número, solo un punto rojo cuando hay algo sin leer.
 const router = useRouter()
@@ -32,6 +33,7 @@ onBeforeUnmount(() => clearInterval(reloj))
 
 const abrir = async (e: Event) => {
   panel.value.toggle(e)
+  filtro.value = 'todas'
   cargando.value = true
   lista.value = (await getNotificaciones().catch(() => [])) ?? []
   cargando.value = false
@@ -42,31 +44,29 @@ const abrir = async (e: Event) => {
   }
 }
 
-// Bloques por tipo de notificación (el tipo empieza con la categoría: "hospedaje.llegada", "cursos.inscripcion"...)
-// Cada bloque usa el mismo ícono que su sección en el menú del portal.
-const CATEGORIAS = [
-  { clave: 'hospedaje', titulo: 'Hospedaje y alimentos', icono: 'pi pi-building' },
-  { clave: 'cursos', titulo: 'Cursos e inscripciones', icono: 'pi pi-star' },
-  { clave: 'instructores', titulo: 'Instructores', icono: 'pi pi-graduation-cap' },
-  // Alertas de seguridad (solo las recibe el Administrador): bloqueos, dos dispositivos, descargas, reactivaciones
-  { clave: 'seguridad', titulo: 'Seguridad', icono: 'pi pi-shield' },
-] as const
-const OTRAS = { clave: 'otras', titulo: 'Otras', icono: 'pi pi-inbox' }
+const bloques = computed(() => agruparNotificaciones(lista.value))
 
-const bloques = computed(() => {
-  const grupos = [...CATEGORIAS, OTRAS].map((c) => ({
-    ...c,
-    items: [] as INotificacion[],
-  }))
-  for (const n of lista.value) {
-    const clave = n.tipo.split('.')[0]
-    ;(grupos.find((g) => g.clave === clave) ?? grupos[grupos.length - 1]!).items.push(n)
-  }
-  // Los avisos fijos van primero en su bloque, y los bloques con avisos fijos van hasta arriba
-  const conFijas = (g: { items: INotificacion[] }) => Number(g.items.some((n) => n.fija))
-  for (const g of grupos) g.items.sort((a, b) => Number(!!b.fija) - Number(!!a.fija))
-  return grupos.filter((g) => g.items.length).sort((a, b) => conFijas(b) - conFijas(a))
-})
+// Refresco de la campana (Javier, 2-ene-2027): filtros por sección arriba para no bajar por toda la lista,
+// y en "Todas" cada sección muestra solo sus primeros avisos.
+const POR_SECCION = 4
+const filtro = ref<string>('todas')
+const visibles = computed(() =>
+  filtro.value === 'todas'
+    ? bloques.value.map((b) => ({ ...b, mostrar: b.items.slice(0, POR_SECCION), resto: Math.max(0, b.items.length - POR_SECCION) }))
+    : bloques.value.filter((b) => b.clave === filtro.value).map((b) => ({ ...b, mostrar: b.items, resto: 0 })),
+)
+const elegir = (clave: string) => {
+  filtro.value = clave
+}
+
+// Ícono y color por tono: los mismos semáforos que ya usa el portal (azul de marca, verde, ámbar, rojo)
+const ESTILO: Record<Tono, { icono: string; clase: string }> = {
+  accion: { icono: 'pi pi-clock', clase: 'bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-300' },
+  exito: { icono: 'pi pi-check', clase: 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300' },
+  alerta: { icono: 'pi pi-exclamation-circle', clase: 'bg-red-50 text-red-600 dark:bg-red-950/60 dark:text-red-300' },
+  info: { icono: 'pi pi-info', clase: 'bg-[#283d98]/8 text-[#283d98] dark:bg-[#8ea0f0]/15 dark:text-[#8ea0f0]' },
+}
+const estilo = (n: INotificacion) => ESTILO[tonoNotificacion(n, pideAccion(n))]
 
 // Avisos guardados antes de que tuvieran sección: se llevan a la sección de su tipo
 const ENLACE_POR_TIPO: Record<string, string> = { cursos: '/lista-clases', seguridad: '/empleados' }
@@ -120,52 +120,82 @@ const pideAccion = (n: INotificacion) =>
   </button>
 
   <v-popover ref="panel">
-    <div class="w-[340px] max-w-[85vw] flex flex-col">
+    <div class="w-[380px] max-w-[88vw] flex flex-col">
       <div class="font-semibold text-neutral-800 dark:text-zinc-100 pb-2">Notificaciones</div>
       <EsqueletoTabla v-if="cargando" :renglones="3" />
-      <div
-        v-else-if="!lista.length"
-        class="text-sm text-neutral-500 dark:text-zinc-400 py-4 text-center"
-      >
+      <div v-else-if="!lista.length" class="text-sm text-neutral-500 dark:text-zinc-400 py-4 text-center">
         No tienes notificaciones.
       </div>
-      <div v-else class="flex flex-col max-h-[420px] overflow-y-auto -mx-2">
-        <template v-for="b in bloques" :key="b.clave">
-          <div
-            class="sticky top-0 z-10 flex items-center gap-2 px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#283d9a] dark:text-[#8ea0f0] bg-white dark:bg-zinc-900 border-b border-neutral-200 dark:border-zinc-700"
-          >
-            <i :class="b.icono" />
-            <span>{{ b.titulo }}</span>
-          </div>
+      <template v-else>
+        <!-- Filtros por sección, con cuántos avisos tiene cada una -->
+        <div class="flex flex-wrap gap-1.5 pb-2 border-b border-neutral-200 dark:border-zinc-700" role="tablist" aria-label="Secciones">
           <button
-            v-for="n in b.items"
-            :key="n.id"
+            v-for="c in [{ clave: 'todas', titulo: 'Todas', icono: 'pi pi-list', total: lista.length }, ...bloques.map((b) => ({ clave: b.clave, titulo: b.titulo, icono: b.icono, total: b.items.length }))]"
+            :key="c.clave"
             type="button"
-            :class="[
-              'text-left px-2 py-2 rounded-md hover:bg-neutral-100 dark:hover:bg-zinc-800 flex gap-2',
-              destino(n) ? 'cursor-pointer' : 'cursor-default',
-            ]"
-            @click="ir(n)"
+            role="tab"
+            :aria-selected="filtro === c.clave"
+            class="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs! cursor-pointer border transition-colors duration-150"
+            :class="
+              filtro === c.clave
+                ? 'bg-[#283d98] border-[#283d98] text-white dark:bg-[#8ea0f0] dark:border-[#8ea0f0] dark:text-zinc-900'
+                : 'border-neutral-200 text-neutral-600 hover:bg-neutral-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800'
+            "
+            @click="elegir(c.clave)"
           >
-            <span
-              class="mt-1.5 w-2 h-2 rounded-full shrink-0"
-              :class="n.fija || !n.leidaEn ? 'bg-red-500' : 'bg-transparent'"
-            ></span>
-            <span class="flex flex-col">
-              <span class="flex items-center gap-2">
-                <span class="text-sm font-medium text-neutral-800 dark:text-zinc-100">{{
-                  n.titulo
-                }}</span>
-                <v-tag v-if="pideAccion(n)" value="Pendiente" severity="warn" class="text-xs" />
-              </span>
-              <span class="text-sm text-neutral-600 dark:text-zinc-300">{{ n.mensaje }}</span>
-              <span v-if="!n.fija" class="text-xs text-neutral-400 dark:text-zinc-500">{{
-                hace(n.createdAt)
-              }}</span>
-            </span>
+            <i :class="c.icono" class="text-[11px]!" />
+            <span>{{ c.titulo }}</span>
+            <span class="tabular-nums opacity-75">{{ c.total }}</span>
           </button>
-        </template>
-      </div>
+        </div>
+        <div class="flex flex-col max-h-[420px] overflow-y-auto -mx-2 pt-1">
+          <template v-for="b in visibles" :key="b.clave">
+            <div
+              class="sticky top-0 z-10 flex items-center gap-2 px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-[#283d9a] dark:text-[#8ea0f0] bg-white dark:bg-zinc-900"
+            >
+              <i :class="b.icono" />
+              <span>{{ b.titulo }}</span>
+            </div>
+            <button
+              v-for="n in b.mostrar"
+              :key="n.id"
+              type="button"
+              :class="[
+                'text-left mx-1 mb-1 px-2 py-2 rounded-lg border border-neutral-100 dark:border-zinc-800 hover:bg-neutral-50 dark:hover:bg-zinc-800 flex gap-2.5 transition-colors duration-150',
+                destino(n) ? 'cursor-pointer' : 'cursor-default',
+              ]"
+              @click="ir(n)"
+            >
+              <span class="relative shrink-0 w-8 h-8 rounded-lg flex items-center justify-center" :class="estilo(n).clase">
+                <i :class="estilo(n).icono" class="text-sm!" />
+                <span
+                  v-if="n.fija || !n.leidaEn"
+                  class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white dark:ring-zinc-900"
+                  aria-label="Sin leer"
+                ></span>
+              </span>
+              <span class="flex flex-col min-w-0 flex-1">
+                <span class="flex items-start gap-2">
+                  <span class="text-sm font-semibold text-neutral-800 dark:text-zinc-100 flex-1">{{ n.titulo }}</span>
+                  <v-tag v-if="pideAccion(n)" value="Pendiente" severity="warn" class="text-xs shrink-0" />
+                  <span v-else-if="!n.fija" class="text-[11px]! text-neutral-400 dark:text-zinc-500 whitespace-nowrap shrink-0 pt-0.5">{{
+                    hace(n.createdAt)
+                  }}</span>
+                </span>
+                <span class="text-[13px]! leading-snug text-neutral-600 dark:text-zinc-300">{{ n.mensaje }}</span>
+              </span>
+            </button>
+            <button
+              v-if="b.resto"
+              type="button"
+              class="mx-1 mb-2 px-2 py-1 text-xs! font-medium text-left text-[#283d98] dark:text-[#8ea0f0] hover:underline cursor-pointer"
+              @click="elegir(b.clave)"
+            >
+              Ver {{ b.resto }} más de {{ b.titulo.toLowerCase() }}
+            </button>
+          </template>
+        </div>
+      </template>
     </div>
   </v-popover>
 </template>

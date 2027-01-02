@@ -9,6 +9,7 @@ import { verificarPermiso } from '@/guards/verificarPermiso'
 import TarjetaInicio from '@/components/inicio/components/TarjetaInicio.vue'
 import ListaProximas from '@/components/inicio/components/ListaProximas.vue'
 import AvisosInicio from '@/components/inicio/components/AvisosInicio.vue'
+import ListaRecibidas from '@/components/inicio/components/ListaRecibidas.vue'
 import EfectoTemporada from '@/components/inicio/components/EfectoTemporada.vue'
 import { getMisDatos, getTablero } from '@/components/inicio/services/inicio'
 import TarjetaCotizaciones from '@/components/cotizacion/components/TarjetaCotizaciones.vue'
@@ -290,12 +291,16 @@ const partesDona = computed(() => {
       </div>
     </template>
 
-    <!-- Sin tablero (Técnico y Cliente): sus próximas capacitaciones y los avisos -->
+    <!-- Sin tablero (Técnico y Cliente): sus próximas capacitaciones y los avisos.
+         Javier (2-ene-2027): CLIENTE y otras empresas no ven avisos internos; ven sus capacitaciones recibidas. -->
     <div v-else-if="!conTablero && mios" class="grid grid-cols-1 lg:grid-cols-2 gap-3">
       <TarjetaInicio titulo="Mis próximas capacitaciones" :orden="2">
         <ListaProximas :clases="mios.proximas" vacio="No tienes capacitaciones programadas." />
       </TarjetaInicio>
-      <AvisosInicio :orden="3" />
+      <AvisosInicio v-if="mios.veAvisos !== false" :orden="3" />
+      <TarjetaInicio v-else titulo="Mis capacitaciones recibidas" :orden="3">
+        <ListaRecibidas :clases="mios.recibidas ?? []" />
+      </TarjetaInicio>
     </div>
   </div>
 </template>

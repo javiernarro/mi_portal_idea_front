@@ -31,11 +31,22 @@ export interface Tablero {
   calificacion: { total: number; acreditadas: number; porCalificar: number; noAcreditadas: number; porcentaje: number }
 }
 
+export interface ClaseRecibida {
+  id: number
+  fechaInicio: string
+  curso: string
+  calificacion: number | null
+  resultado: 'Acreditada' | 'No acreditada' | 'Por calificar'
+}
+
 export interface MisDatos {
   cursos: number
   acreditadas: number
   horas: number
   proximas: ProximaClase[]
+  /** false para CLIENTE y personal de otras empresas: no ven los avisos internos */
+  veAvisos?: boolean
+  recibidas?: ClaseRecibida[]
 }
 
 export interface Aviso {
