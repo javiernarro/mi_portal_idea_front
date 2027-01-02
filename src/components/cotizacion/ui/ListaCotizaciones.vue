@@ -5,6 +5,7 @@ import { verificarPermiso } from '@/guards/verificarPermiso'
 import TablaCotizaciones from '../components/TablaCotizaciones.vue'
 import GestionCartas from '../components/GestionCartas.vue'
 import ParametrosCotizador from '../components/ParametrosCotizador.vue'
+import EtiquetaTipoCambio from '../components/EtiquetaTipoCambio.vue'
 
 const vistas = computed(() =>
   [
@@ -25,29 +26,32 @@ const activa = ref<'cotizaciones' | 'cartas' | 'parametros'>('cotizaciones')
   <v-card>
     <template #title></template>
     <template #content>
-      <nav
-        class="inline-flex flex-wrap items-center gap-1 bg-neutral-50 dark:bg-zinc-800 p-1 rounded-lg border border-neutral-200/70 dark:border-zinc-700 mb-3"
-        role="tablist"
-        aria-label="Vista de cotizaciones"
-      >
-        <button
-          v-for="v in vistas"
-          :key="v.id"
-          type="button"
-          role="tab"
-          :aria-selected="activa === v.id"
-          class="flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs! font-medium transition-colors duration-150 cursor-pointer"
-          :class="
-            activa === v.id
-              ? 'bg-white text-neutral-900 shadow-2xs dark:bg-zinc-700 dark:text-zinc-50'
-              : 'text-neutral-700 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-700'
-          "
-          @click="activa = v.id"
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <nav
+          class="inline-flex flex-wrap items-center gap-1 bg-neutral-50 dark:bg-zinc-800 p-1 rounded-lg border border-neutral-200/70 dark:border-zinc-700"
+          role="tablist"
+          aria-label="Vista de cotizaciones"
         >
-          <i :class="v.icono" class="text-xs!" aria-hidden="true"></i>
-          <span>{{ v.texto }}</span>
-        </button>
-      </nav>
+          <button
+            v-for="v in vistas"
+            :key="v.id"
+            type="button"
+            role="tab"
+            :aria-selected="activa === v.id"
+            class="flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs! font-medium transition-colors duration-150 cursor-pointer"
+            :class="
+              activa === v.id
+                ? 'bg-white text-neutral-900 shadow-2xs dark:bg-zinc-700 dark:text-zinc-50'
+                : 'text-neutral-700 hover:bg-white dark:text-zinc-300 dark:hover:bg-zinc-700'
+            "
+            @click="activa = v.id"
+          >
+            <i :class="v.icono" class="text-xs!" aria-hidden="true"></i>
+            <span>{{ v.texto }}</span>
+          </button>
+        </nav>
+        <EtiquetaTipoCambio />
+      </div>
       <TablaCotizaciones v-if="activa === 'cotizaciones'" />
       <GestionCartas v-else-if="activa === 'cartas'" />
       <ParametrosCotizador v-else />
